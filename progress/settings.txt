@@ -1,0 +1,1 @@
+Fertig. Vier Einstellungsbereiche, automatische Speicherung, Tastentausch und Modellvorschauen in Chromium getestet. Auch bei 375 Pixel Breite passt die Oberfläche.

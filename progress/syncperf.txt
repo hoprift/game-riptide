@@ -1,0 +1,1 @@
+Frostwerk bündelt 96 wiederholte Modelle in 12 Gruppen. Vier Tests für die Bewegungsübertragung, Standby, Schritte und das Laden der Map sind bestanden.

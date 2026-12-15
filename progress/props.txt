@@ -1,0 +1,1 @@
+Alle sieben Forma-Modelle laden. 78 Kollisionsboxen gesetzt, alle drei Sichtlinien vom Start zu den Trainingszielen geprüft und frei.

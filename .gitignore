@@ -1,0 +1,8 @@
+node_modules/
+backend/target/
+dist/
+debug.log
+progress/*.png
+progress/*.jpg
+progress/*.webm
+progress/log.json

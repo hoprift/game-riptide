@@ -1,0 +1,150 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Vector3 } from 'three'
+import { createLoadout, createRecoil, catalog, spreadAngle, scatter, damageAt, knife } from './gameplay.js'
+
+test('Burst climbs, drifts sideways, settles and restarts predictably',()=>{
+  for(const fps of [30,60,144]){
+    const r=createRecoil()
+    const frames=Math.round(fps*.083)
+    const shot=aim=>{
+      r.push(1,aim)
+      for(let f=0;f<frames;f++)r.update(1/fps)
+      return r.y
+    }
+    const first=shot(0)
+    for(let i=0;i<5;i++)shot(0)
+    assert.ok(r.y>4*first && r.x>.008)
+    for(let i=0;i<24;i++)shot(0)
+    assert.ok(r.y<=.13 && Math.abs(r.x)<=.045)
+    for(let i=0;i<fps*2;i++)r.update(1/fps)
+    assert.ok(r.y<.00001 && Math.abs(r.x)<.00001)
+    assert.ok(Math.abs(shot(0)-first)<.00001)
+    r.reset()
+    assert.ok(shot(1)<first)
+  }
+})
+
+test('Empty sound and shake share a cooldown without delaying manual reload',()=>{
+  let clicks=0
+  const item=createLoadout(name=>{if(name==='empty')clicks++})
+  while(item.ammo)item.shoot()
+  item.shoot()
+  for(let i=0;i<59;i++){
+    item.update(.01)
+    item.shoot()
+  }
+  assert.equal(clicks,1)
+  item.update(.01)
+  item.shoot()
+  assert.equal(clicks,2)
+  assert.ok(item.refill())
+})
+
+test('Empty stays empty until explicit reload completes', () => {
+  const events = []
+  const loadout = createLoadout((...args) => events.push(args))
+  for (let i=0; i<knife; i++) {
+    const secondary=i===0||i===4
+    loadout.equip(secondary?[1,i]:[i,0])
+    loadout.switchTo(secondary?1:0)
+    loadout.update(catalog[i].draw)
+    assert.equal(loadout.refill(),false)
+    for (let j=0; j<loadout.max; j++) assert.ok(loadout.shoot())
+    assert.equal(loadout.shoot(),false)
+    assert.deepEqual(events.at(-1),['empty',i])
+    loadout.update(30)
+    assert.equal(loadout.ammo,0)
+    assert.equal(loadout.reload,0)
+    assert.ok(loadout.refill())
+    loadout.update(.65)
+    assert.ok(loadout.reload>0 && loadout.reload<1)
+    assert.equal(loadout.refill(),false)
+    assert.equal(loadout.shoot(),false)
+    assert.deepEqual(events.at(-1),['reload',i])
+    loadout.update(catalog[i].reload-.65)
+    assert.equal(loadout.ammo,loadout.max)
+    assert.equal(loadout.reload,0)
+  }
+})
+
+test('Switch cancels reload and preserves separate ammo counts', () => {
+  const loadout = createLoadout()
+  loadout.switchTo(1)
+  loadout.update(1)
+  loadout.shoot()
+  loadout.refill()
+  loadout.update(.9)
+  loadout.switchTo(0)
+  loadout.update(1)
+  assert.deepEqual([0,1].map(loadout.ammoAt),[30,7])
+  assert.equal(loadout.reload,0)
+  loadout.shoot()
+  loadout.update(2)
+  assert.equal(loadout.ammo,29)
+  loadout.switchTo(1)
+  assert.equal(loadout.ammo,7)
+})
+
+test('Zoom narrows spread, jumping widens it even at full zoom', () => {
+  for (let index=0; index<knife; index++) {
+    const hip = spreadAngle({index})
+    assert.ok(spreadAngle({index,aim:1}) < hip)
+    assert.ok(spreadAngle({index,aim:1,grounded:false}) > hip)
+    assert.ok(spreadAngle({index,speed:8.6}) > hip)
+    assert.ok(spreadAngle({index,speed:2.2,sneak:true}) < hip)
+  }
+})
+
+test('Scatter preserves unit direction within cone even at vertical pitch', () => {
+  for (const axis of [new Vector3(0,0,-1),new Vector3(0,1,0),new Vector3(1,-2,3).normalize()]) {
+    for (const r of [0,.5,1]) {
+      const direction = axis.clone()
+      assert.equal(scatter(direction,.1,()=>r),direction)
+      assert.ok(Math.abs(direction.length()-1)<1e-8)
+      assert.ok(Math.abs(axis.dot(direction)-(1-r*(1-Math.cos(.1))))<1e-8)
+    }
+  }
+})
+
+test('Only one primary and one secondary can be equipped, swapping preserves counts',()=>{
+  const kit=createLoadout()
+  for(const pair of [[0,1],[1,2],[4,0],[1],[2,4,0],[1,5],null]) assert.equal(kit.equip(pair),false)
+  assert.equal(kit.switchTo(3),false)
+  assert.equal(kit.index,1)
+  kit.shoot()
+  for(const a of [1,2,3])for(const b of [0,4]){
+    assert.ok(kit.equip([a,b]))
+    assert.deepEqual([0,1].map(kit.modelAt),[a,b])
+  }
+  kit.equip([1,0])
+  assert.equal(kit.ammo,29)
+  kit.switchTo(1)
+  kit.equip([3,4])
+  kit.restart()
+  assert.equal(kit.slot,0)
+  assert.deepEqual([0,1].map(kit.modelAt),[3,4])
+  assert.deepEqual([0,1].map(kit.ammoAt),[5,6])
+  kit.equip([1,0])
+  assert.equal(kit.ammo,30)
+})
+
+test('Falloff, close range, permanent third slot and draw timing',()=>{
+  for(const [i,item] of catalog.entries()){
+    assert.equal(damageAt(i,item.falloffStart),item.body)
+    assert.equal(damageAt(i,0,true),item.head)
+    assert.equal(damageAt(i,item.falloffEnd+1),Math.round(item.body*item.minFactor))
+  }
+  assert.equal(damageAt(4,12,true),0)
+  assert.equal(damageAt(knife,2),0)
+  const kit=createLoadout()
+  kit.switchTo(2)
+  assert.ok(kit.equip([3,4]))
+  assert.equal(kit.index,knife)
+  assert.equal(kit.shoot(),false)
+  kit.update(catalog[knife].draw)
+  assert.ok(kit.shoot()&&kit.shoot())
+  assert.equal(kit.refill(),false)
+  kit.restart()
+  assert.equal(kit.modelAt(2),knife)
+})

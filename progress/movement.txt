@@ -1,0 +1,1 @@
+Vier Bewegungstests bestanden. Sprint, Slide, Sprungpuffer, Ducken und Kollisionen funktionieren. Stufen und Wände bei 20, 60 und 144 FPS geprüft.

@@ -1,0 +1,1 @@
+{"s":"sh-momiji-petal","from":"new","script":"new Momiji petal\ncolors #b72f25 #1c253a #efa949\n\nbox#leaf size=.092,.009,.052 at=0,.005,0 c=#f36a24 yaw=45\nbox#leaflet size=.08,.012,.05 at=.04,.011,0 c=#f8a032 yaw=-49\n","check":true}

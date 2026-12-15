@@ -1,0 +1,93 @@
+import {catalog} from './gameplay.js'
+
+// WebSocket preserves order, but adjacent updates can arrive together. Sample
+// on the sender's timeline a little over one network frame behind the newest.
+const channels=['x','y','z','pitch','speed','aim','forward','strafe','vertical','land']
+const rounded=[...channels,'yaw','reload','mantle','fire']
+export function createMotionBuffer(){
+  const frames=[]
+  const out={}
+  let offset=Infinity
+  function reset(){
+    frames.length=0
+    offset=Infinity
+  }
+  function push(data,now){
+    const stamp=Number.isFinite(data.stamp)?data.stamp:now
+    const last=frames.at(-1)
+    if(last){
+      if(stamp<=last.stamp)return false
+      // Rebase after idle, background throttling or a discontinuity. Never
+      // sweep the avatar across the entire arena to catch up.
+      if(stamp-last.stamp>200||now-last.received>250||
+         Math.hypot(data.x-last.x,data.y-last.y,data.z-last.z)>3)reset()
+    }
+    // Let the clock estimate converge slowly upward as network delay rises.
+    offset=Math.min(offset+.35,now-stamp)
+    // Whitelist animation fields. Never expose arbitrary socket keys to the rig.
+    const frame={stamp,received:now,index:data.index,steps:data.steps,surface:data.surface,
+      slide:!!data.slide,sneak:!!data.sneak,grounded:data.grounded!==false,silent:!!data.silent}
+    for(const key of rounded)frame[key]=Number.isFinite(data[key])?data[key]:0
+    frame.draw=Number.isFinite(data.draw)?Math.max(0,Math.min(1,data.draw)):1
+    frame.emoteTime=Number.isFinite(data.emoteTime)&&data.emoteTime>=0&&data.emoteTime<8?data.emoteTime:undefined
+    frames.push(frame)
+    if(frames.length>10)frames.shift()
+    return true
+  }
+  function sample(now){
+    if(!frames.length)return null
+    const at=now-offset-55
+    while(frames.length>1&&frames[1].stamp<=at)frames.shift()
+    const [a,b]=frames
+    Object.assign(out,a)
+    if(a.emoteTime!=null){
+      out.emoteTime+=Math.max(0,at-a.stamp)/1000
+      if(out.emoteTime>=8)out.emoteTime=undefined
+    }
+    if(b&&at>a.stamp){
+      const t=(at-a.stamp)/(b.stamp-a.stamp)
+      for(const key of channels){
+        const x=a[key]??0
+        out[key]=x+((b[key]??0)-x)*t
+      }
+      const delta=b.yaw-a.yaw
+      out.yaw=a.yaw+Math.atan2(Math.sin(delta),Math.cos(delta))*t
+      // Completion returns progress to zero. Do not rewind the animation.
+      for(const key of ['reload','mantle']){
+        const x=a[key]||0,y=b[key]||0
+        out[key]=x+((y<x?1:y)-x)*t
+      }
+    }
+    out.fire=Math.max(0,(a.fire||0)-Math.max(0,at-a.stamp)/((catalog[a.index]?.animation??.15)*1000))
+    if(now-a.received>220){
+      out.speed=out.strafe=out.forward=out.land=0
+    }
+    return out
+  }
+  return {push,sample,reset}
+}
+
+// Keep a heartbeat for stationary players, preserving animation edges even
+// when they fall between the regular 20 Hz position samples.
+export function createPoseSender(){
+  let sent,last=-Infinity
+  function update(local,now,publish){
+    const elapsed=now-last
+    const edge=!sent||(local.emoteTime!=null)!==(sent.emoteTime!=null)||local.fire===1||local.steps!==sent.steps||
+      local.index!==sent.index||local.grounded!==sent.grounded||local.silent!==sent.silent
+    if(elapsed<(edge?12:50))return
+    if(!edge&&elapsed<300&&!local.speed&&!sent.speed&&
+       local.x===sent.x&&local.y===sent.y&&local.z===sent.z&&local.yaw===sent.yaw&&
+       Math.abs(local.pitch-sent.pitch)<.0001&&Math.abs(local.aim-sent.aim)<.001&&
+       local.sneak===sent.sneak&&local.draw===sent.draw&&!local.reload&&!sent.reload&&!local.fire&&!sent.fire&&
+       !local.land&&!sent.land&&!local.mantle&&!sent.mantle)return
+    const packet={type:'pose',...local,stamp:Math.round(now*10)/10}
+    for(const key of rounded){
+      if(typeof packet[key]==='number')packet[key]=Math.round(packet[key]*10000)/10000
+    }
+    if(publish(packet)===false)return
+    last=now
+    sent=local
+  }
+  return {update,reset(){last=-Infinity;sent=undefined}}
+}

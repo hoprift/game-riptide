@@ -1,0 +1,33 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Momiji · Riptide Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:4vw;background:#091621;color:#fff8ed;font:600 16px/1.5 system-ui}header,section{display:flex;align-items:center;justify-content:space-between;gap:16px}a,b{color:#74fadc;text-decoration:none}b,small{font:800 12px monospace;letter-spacing:2px;text-transform:uppercase}h1{font:italic 1000 clamp(58px,9vw,108px)/1 Arial;letter-spacing:-.08em;margin:28px 0 14px}main{display:grid;grid-template-columns:2.5fr 1fr;gap:30px}img{width:100%;border-radius:14px;display:block}figure{margin:0 0 24px}figcaption,time{color:#99b2bf;font:600 13px monospace}figcaption{margin-top:8px}article{padding:16px 0;border-top:1px solid #ffffff24}article:first-child time{color:#ff9677}p{margin:6px 0}#placeholder{background:linear-gradient(145deg,#28394c,#932f32);border-radius:14px;aspect-ratio:16/9;display:grid;place-items:center} @media(max-width:740px){main{grid-template-columns:1fr}}
+</style>
+<header><b>● Riptide Studio</b><a href="/">Zum Spiel ↗</a></header>
+<section><h1>MOMIJI</h1><small>1 gegen 1　/　Bergtempel</small></section>
+<main><div id="shots"><div id="placeholder">Erste Aufnahme in Arbeit</div></div><aside id="feed"></aside></main>
+<script>
+let next=111,busy=false
+async function refresh(){
+ if(busy)return
+ busy=true
+ try{
+ const history=await fetch('/progress/log.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>[])
+ const entries=history.filter(h=>['newmap','momiji'].includes(h.name)).reverse()
+ if(!entries.length)entries.push({msg:'Momiji · Der Tempelhof entsteht.',time:Date.now()})
+ feed.replaceChildren(...entries.map(h=>{
+ const item=document.createElement('article'),label=document.createElement('time'),p=document.createElement('p')
+ label.textContent=new Date(h.time).toLocaleTimeString('de-DE')+' · '+(h.name==='momiji'?'SPIEL':'KARTE')
+ p.textContent=h.msg;item.append(label,p);return item}))
+ while(next<=119){
+ const url='/live/'+next+'-Momiji.jpg'
+ const response=await fetch(url,{method:'HEAD',cache:'no-store'})
+ if(!response.ok||!response.headers.get('content-type')?.startsWith('image/'))break
+ const pic=new Image(),fig=document.createElement('figure'),cap=document.createElement('figcaption')
+ pic.src=url;pic.alt='Momiji · Ansicht '+(next-110);await pic.decode()
+ cap.textContent=pic.alt;fig.append(pic,cap);document.getElementById('placeholder')?.remove();shots.prepend(fig);next++
+ }
+ }finally{busy=false}
+}
+refresh();setInterval(refresh,3500)
+</script></html>

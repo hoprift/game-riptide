@@ -1,0 +1,201 @@
+#party-entry,#party-room{
+  --inset:clamp(10px,1.3vw,16px);
+  padding:0;
+  background:var(--ui-ink);
+  overflow:auto;
+  scrollbar-width:thin;
+}
+#party-entry{width:min(440px,94vw);max-width:94vw;max-height:94dvh}
+.pt-fields{display:grid;gap:14px;padding:0 var(--inset)}
+.pt-fields label{display:grid;gap:5px;font-weight:700}
+.pt-fields input,#party-link{
+  padding:11px 14px;
+  min-width:0;width:100%;
+  border-radius:8px;
+  border:1px solid var(--ui-line);
+  background:var(--ui-surface);
+  color:white;
+  font:700 16px var(--ui-font);
+}
+#party-code{letter-spacing:.18em}
+#party-code::placeholder{letter-spacing:normal}
+#party-status,#party-note{font-size:13px;color:var(--ui-muted)}
+#party-entry footer button{flex:1;padding-inline:5px;font-size:clamp(14px,4vw,18px)}
+.pt-map{
+  padding:16px;
+  display:grid;
+  align-content:end;
+  min-height:clamp(76px,15vh,128px);
+  border-radius:var(--ui-radius);
+  background:linear-gradient(45deg,#021325e8,transparent),url('/frostwerk.jpg') center 53%/cover,#203e54;
+  text-shadow:0 2px 6px #001c31;
+}
+.pt-map strong{font-size:28px}
+.pt-maps{display:grid;grid-template-columns:1.28fr 1fr .85fr;gap:6px}
+.pt-maps button{border:0;color:white;font:var(--ui-action);font-size:clamp(14px,1.55vw,19px);text-align:left;opacity:1}
+.pt-maps [data-arena=momiji]{background-image:linear-gradient(0deg,#021325e8,transparent),url('/momiji.jpg')}
+.pt-maps [data-arena=random]{background:linear-gradient(145deg,#294b60,#102338);gap:4px}
+#party-room .pt-maps button{font-size:clamp(13px,1.35vw,16px);min-width:0;justify-items:center;padding:6px 2px}
+.pt-maps button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--mint);color:var(--mint)}
+.pt-maps button:enabled{cursor:pointer}
+.pt-maps button:enabled:hover{filter:brightness(1.2)}
+#party-room:not([hidden]){
+  position:absolute;
+  pointer-events:auto;
+  left:4vw;
+  top:50%;
+  translate:0 -50%;
+  width:min(340px,37vw);
+  max-height:68dvh;
+  display:grid;
+  gap:clamp(8px,1.6vh,14px);
+  padding:var(--inset);
+  background:#061726ee;
+}
+#party-room .pt-map{min-height:clamp(60px,12vh,114px);padding:10px 12px}
+.pt-share,.pt-tools,.pt-goal,#party-players>div{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  justify-content:space-between;
+}
+#party-invite{display:block;font:800 22px/1.1 monospace;letter-spacing:.08em;user-select:all}
+#party-copy,#party-leave{min-height:36px;font-size:14px;gap:6px;padding-inline:10px}
+#party-leave{margin-left:-10px}
+.pt-goal{font-size:14px}
+#party-layout{min-height:36px;font-size:15px;gap:6px;padding:4px 9px;margin-bottom:3px}
+#party-layout span{margin-left:auto;font:700 12px var(--ui-font);text-transform:none;letter-spacing:0}
+#party-layout svg{width:15px}
+.pt-goal button{
+  font:var(--ui-action);
+  color:inherit;
+  font-size:16px;
+  border-radius:7px;
+  width:36px;
+  height:32px;
+  border:0;
+  background:var(--ui-surface);
+  cursor:pointer;
+}
+.pt-goal button:first-child{margin-left:auto}
+.pt-goal button:disabled{cursor:default}
+.pt-goal button:enabled:hover{box-shadow:inset 0 0 0 1px var(--mint)}
+.pt-goal button[aria-pressed=true]{color:var(--ink);background:var(--mint)}
+.pt-camera button{flex:1;white-space:nowrap;font-size:clamp(12px,1.3vw,15px);opacity:1;padding:0 4px}
+#party-players{display:grid;gap:6px}
+#party-players>div{border-left:4px solid var(--mint);background:var(--ui-surface);border-radius:7px;padding:10px}
+#party-players>div+div{border-color:var(--ui-orange)}
+#party-players strong,.duel-score span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#party-players small{color:var(--ui-muted);white-space:nowrap}
+#party-players .pt-check,#party-ping{color:var(--ui-mint)}
+#party-actions:not([hidden]){
+  position:absolute;bottom:4vh;left:50%;translate:-50% 0;
+  display:flex;gap:12px;width:min(92vw,460px)
+}
+#party-actions button{flex:1;min-height:clamp(46px,8vh,64px);font-size:clamp(17px,2vw,24px);padding-inline:6px}
+#party-actions button:disabled{opacity:1;background:#33475b;color:var(--ui-muted);box-shadow:0 4px #0e2238}
+#duel-hud{
+  position:fixed;inset:0;pointer-events:none;z-index:4;
+  --pad:clamp(16px,2.4vw,48px);
+  --health:var(--ui-mint);
+  font:700 15px var(--ui-font);
+  color:white;
+}
+#duel-impact{
+  position:absolute;top:50%;left:50%;translate:-50% -50%;
+  width:clamp(150px,27vmin,300px);opacity:0;
+  filter:drop-shadow(0 1px 2px #4307138c);
+}
+#duel-hud.pt-low::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse closest-side,transparent 82%,#cf132c16 101%,#a3011b5c 141%);
+  opacity:.75;
+}
+@media(prefers-reduced-motion:no-preference){
+  #duel-hud.pt-low::before{animation:duel-pressure 1.8s ease-in-out infinite alternate}
+  @keyframes duel-pressure{from{opacity:.5}to{opacity:.95}}
+}
+#duel-hud[hidden],#duel-hud [hidden],body:has(#start:not([hidden])) #duel-hud{display:none}
+.duel-score,.duel-health{
+  position:absolute;align-items:center;gap:8px;
+  text-shadow:0 1px 3px #031424,0 0 5px #031424aa;
+  font-variant-numeric:tabular-nums;
+}
+.duel-score{
+  top:var(--pad);left:50%;translate:-50% 0;
+  display:grid;grid-template-columns:1fr auto auto auto 1fr;
+  width:max-content;max-width:60vw;font-size:14px;
+  transform-origin:center top;
+}
+.duel-score b,.duel-health b{font:var(--ui-display);font-size:19px}
+#duel-left{color:var(--ui-mint)}
+#duel-right{color:var(--ui-orange)}
+#duel-you{text-align:right}
+.duel-score small{font:var(--ui-action);font-size:11px}
+.duel-health{
+  display:flex;left:var(--pad);bottom:var(--pad);color:var(--health);transition:color .14s;
+  scale:var(--duel-scale,1);transform-origin:left bottom;
+}
+.duel-health svg{width:15px;height:15px;stroke-width:3;filter:drop-shadow(0 1px 2px #031424)}
+.duel-health b{font-size:17px;color:inherit}
+.duel-health div{width:clamp(62px,10vw,128px);height:7px;border-radius:3px;overflow:hidden;background:#071e32a6;box-shadow:0 0 0 1px #03142488,0 1px 3px #03142477}
+@media(min-width:1000px){
+  .duel-score{scale:var(--duel-scale,1);max-width:45vw}
+}
+#duel-bar{display:block;height:100%;background:currentColor;transition:width .14s}
+#duel-result{
+  position:absolute;top:32%;left:50%;translate:-50% -50%;
+  display:grid;text-align:center;gap:7px;padding:15px 26px;
+  background:var(--ui-glass);border-radius:14px;
+}
+#duel-result strong{font-size:clamp(32px,5vw,68px);white-space:nowrap;text-transform:uppercase}
+#duel-result small{white-space:nowrap}
+#duel-result.pt-countdown{
+  top:max(16%,calc(var(--pad) + 32px + min(4vh,34px)));
+  padding:0;background:transparent;
+  text-shadow:0 2px 4px #031424bb,0 0 12px #03142466;
+}
+#duel-result.pt-countdown strong{font-size:min(8vh,68px);line-height:1;font-variant-numeric:tabular-nums}
+body:has(#duel-hud:not([hidden]) .pt-countdown:not([hidden])) #scoreboard{
+  top:max(24%,calc(clamp(16px,2.4vw,48px) + 44px + min(8vh,68px)));
+}
+#duel-hud.pt-finished{
+  pointer-events:auto;
+  background:linear-gradient(180deg,#06172644,#06172688);
+}
+.pt-finished .duel-health{display:none}
+.pt-finished #duel-result{
+  top:50%;width:min(440px,94vw);max-height:92dvh;overflow:auto;
+  padding:clamp(12px,2vw,20px);padding-bottom:calc(clamp(12px,2vw,20px) + var(--ui-button-depth));
+  background:#061726f5;
+}
+.pt-finished #duel-result strong{font-size:clamp(30px,8vw,52px)}
+#duel-consent{
+  margin:12px 0 18px;font-size:14px;color:var(--ui-muted);
+  overflow-wrap:anywhere;
+}
+.duel-actions{display:grid;grid-template-columns:1fr 1.15fr;gap:10px}
+.duel-actions button{padding-inline:6px;font-size:clamp(14px,4vw,18px)}
+#duel-rematch[aria-pressed=true]{background:var(--ui-surface);color:var(--ui-mint)}
+@media(max-width:360px){
+  .duel-actions{grid-template-columns:1fr}
+}
+@media(max-height:650px){
+  #party-room:not([hidden]){gap:7px}
+  #party-players>div{padding-block:6px}
+  #party-room .pt-map{min-height:56px;padding-block:6px}
+}
+@media(max-width:799px){
+  #party-room:not([hidden]){width:min(92vw,340px);left:50%;translate:-50% -50%;max-height:calc(100dvh - 180px)}
+  .duel-score{gap:5px;font-size:12px}
+  .duel-health{gap:5px}
+  .duel-health div{width:14vw}
+  .duel-health b{font-size:15px}
+}
+@media(max-height:480px){
+  #party-room:not([hidden]){max-height:calc(100dvh - 140px)}
+}
+@media(max-width:600px){
+  .duel-score{max-width:90vw}
+  body.duel .rt-metrics{top:calc(var(--pad,16px) + 32px)}
+}

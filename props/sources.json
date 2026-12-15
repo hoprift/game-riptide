@@ -1,0 +1,114 @@
+{
+  "CafeSet": {
+    "id": "0568cdf7-f0f1-4929-a2a5-de3e522f46ad",
+    "lods": [
+      "assets/0568cdf7-f0f1-4929-a2a5-de3e522f46ad-v2/lod0.glb",
+      "assets/0568cdf7-f0f1-4929-a2a5-de3e522f46ad-v2/lod1.glb",
+      "assets/0568cdf7-f0f1-4929-a2a5-de3e522f46ad-v2/lod2.glb"
+    ],
+    "name": "Sole Cafe Set",
+    "revision": 2,
+    "size": [
+      4.5,
+      3.82,
+      4.5
+    ],
+    "triangles": 976
+  },
+  "TricolorePennants": {
+    "id": "129d4549-50a1-4c28-96b5-3df0dc951025",
+    "lods": [
+      "assets/129d4549-50a1-4c28-96b5-3df0dc951025-v1/lod0.glb",
+      "assets/129d4549-50a1-4c28-96b5-3df0dc951025-v1/lod1.glb",
+      "assets/129d4549-50a1-4c28-96b5-3df0dc951025-v1/lod2.glb"
+    ],
+    "name": "Sole Tricolore Pennants",
+    "revision": 1,
+    "size": [
+      34,
+      1.4,
+      0.24
+    ],
+    "triangles": 272
+  },
+  "PiazzaLamp": {
+    "id": "86a048e8-2173-46e8-b1f9-38fbe833a7dd",
+    "lods": [
+      "assets/86a048e8-2173-46e8-b1f9-38fbe833a7dd-v2/lod0.glb",
+      "assets/86a048e8-2173-46e8-b1f9-38fbe833a7dd-v2/lod1.glb",
+      "assets/86a048e8-2173-46e8-b1f9-38fbe833a7dd-v2/lod2.glb"
+    ],
+    "name": "Sole Piazza Lamp",
+    "revision": 2,
+    "size": [
+      1.2,
+      6.62,
+      1.22
+    ],
+    "triangles": 768
+  },
+  "Scooter": {
+    "id": "97b4ac0a-39e8-4a58-916e-cd2c1b3eb2ed",
+    "lods": [
+      "assets/97b4ac0a-39e8-4a58-916e-cd2c1b3eb2ed-v2/lod0.glb",
+      "assets/97b4ac0a-39e8-4a58-916e-cd2c1b3eb2ed-v2/lod1.glb",
+      "assets/97b4ac0a-39e8-4a58-916e-cd2c1b3eb2ed-v2/lod2.glb"
+    ],
+    "name": "Sole Scooter",
+    "revision": 2,
+    "size": [
+      1.07,
+      1.74,
+      2.34
+    ],
+    "triangles": 1276
+  },
+  "PiazzaBench": {
+    "id": "a6912822-3d3f-4ed6-8aee-8588af4b205c",
+    "lods": [
+      "assets/a6912822-3d3f-4ed6-8aee-8588af4b205c-v2/lod0.glb",
+      "assets/a6912822-3d3f-4ed6-8aee-8588af4b205c-v2/lod1.glb",
+      "assets/a6912822-3d3f-4ed6-8aee-8588af4b205c-v2/lod2.glb"
+    ],
+    "name": "Sole Piazza Bench",
+    "revision": 2,
+    "size": [
+      1.03,
+      1.5,
+      3.4
+    ],
+    "triangles": 564
+  },
+  "ProduceCart": {
+    "id": "c1208e3f-0af3-4c58-b45d-0e40d1cb4d75",
+    "lods": [
+      "assets/c1208e3f-0af3-4c58-b45d-0e40d1cb4d75-v1/lod0.glb",
+      "assets/c1208e3f-0af3-4c58-b45d-0e40d1cb4d75-v1/lod1.glb",
+      "assets/c1208e3f-0af3-4c58-b45d-0e40d1cb4d75-v1/lod2.glb"
+    ],
+    "name": "Sole Produce Cart",
+    "revision": 1,
+    "size": [
+      4.16,
+      3.24,
+      1.96
+    ],
+    "triangles": 1308
+  },
+  "FruitCrate": {
+    "id": "e58ecac5-cb22-4069-814b-86dc48c54d00",
+    "lods": [
+      "assets/e58ecac5-cb22-4069-814b-86dc48c54d00-v2/lod0.glb",
+      "assets/e58ecac5-cb22-4069-814b-86dc48c54d00-v2/lod1.glb",
+      "assets/e58ecac5-cb22-4069-814b-86dc48c54d00-v2/lod2.glb"
+    ],
+    "name": "Sole Fruit Crate",
+    "revision": 2,
+    "size": [
+      1.49,
+      1.04,
+      1.12
+    ],
+    "triangles": 1048
+  }
+}

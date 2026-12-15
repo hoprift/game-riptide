@@ -1,0 +1,272 @@
+import './settings.css'
+
+const actions = {
+  Tab:'Spielerliste',
+  KeyW:'Vorwärts', KeyS:'Rückwärts', KeyA:'Nach links', KeyD:'Nach rechts',
+  ShiftLeft:'Sprinten', KeyC:'Ducken / Rutschen', KeyG:'Lautlos gehen', Space:'Springen', KeyV:'Perspektive',
+  Mouse0:'Schießen', Mouse2:'Zielen', KeyR:'Nachladen', KeyM:'Ton umschalten', KeyT:'Emote',
+  KeyB:'Kaufmenü', KeyI:'Waffe ansehen', Digit1:'Slot 1', Digit2:'Slot 2', Digit3:'Slot 3 · Karambit', WheelUp:'Vorherige Waffe', WheelDown:'Nächste Waffe'
+}
+const codes = Object.keys(actions)
+const held = new Set(['Tab','KeyW','KeyS','KeyA','KeyD','ShiftLeft','KeyC','KeyG','Mouse2','Space'])
+const labels = {
+  ShiftLeft:'Shift',ShiftRight:'Shift R',ControlLeft:'Strg',ControlRight:'Strg R',Space:'Leertaste',
+  AltLeft:'Alt',AltRight:'Alt Gr',CapsLock:'Feststell',Backspace:'Zurück',Enter:'Enter',
+  ArrowUp:'↑',ArrowLeft:'←',ArrowRight:'→',ArrowDown:'↓',Mouse0:'M1',Mouse1:'M3',Mouse2:'M2',
+  Mouse3:'M4',Mouse4:'M5',WheelUp:'Rad ↑',WheelDown:'Rad ↓',Delete:'Entf',Insert:'Einfg',
+  PageUp:'Bild ↑', PageDown:'Bild ↓',Home:'Pos1',End:'Ende'
+}
+export function keyLabel(code){
+  return labels[code] || code.replace(/^(Key|Digit)/,'').replace(/^Numpad/,'Num ')
+}
+
+export function drawCrosshair(element, crosshair){
+  const {color,gap,length,thickness,dot,outline}=crosshair
+  element.classList.add('rt-sight')
+  element.style.setProperty('--sight-color',color)
+  element.style.setProperty('--sight-gap',gap+'px')
+  element.style.setProperty('--sight-size',length+'px')
+  element.style.setProperty('--sight-width',thickness+'px')
+  element.style.setProperty('--sight-shadow',outline?'0 0 0 1px #041422d9':'none')
+  element.innerHTML='<span></span>'.repeat(4)+(dot?'<span></span>':'')
+}
+
+const storage='riptide.settings.v1'
+const defaults={
+  volSelf:.55,volOpponent:.8,volShots:.85,volMusic:.3,volWorld:.8,volFeedback:1,
+  variants:[1,1,1,1,1],
+  fps:false, ping:false, shadows:true, hudScale:1, scale:1, sensitivity:1, third:false, muted:false,
+  crosshair:{color:'#ffffff', gap:6, length:7, thickness:2, dot:true, outline:true},
+  bindings:Object.fromEntries(codes.map(key=>[key,key]))
+}
+const ranges={
+  volSelf:[0,1,.01,'Eigene Bewegungen'],volOpponent:[0,1,.01,'Gegnerische Schritte'],
+  volShots:[0,1,.01,'Schüsse'],volMusic:[0,1,.01,'Lobby-Musik'],
+  volWorld:[0,1,.01,'Umgebung'],volFeedback:[0,1,.01,'Treffer & Kaufmenü'],
+  hudScale:[.65,1.5,.05,'HUD-Größe'],scale:[.5,1.5,.05,'Auflösung'],sensitivity:[.1,4,.05,'Mausempfindlichkeit'],
+  gap:[0,20,1,'Abstand'],length:[1,25,1,'Länge'],thickness:[1,8,1,'Stärke']
+}
+const allowed=(action,key)=>!held.has(action)||!key.startsWith('Wheel')
+function load(){
+  const cfg=structuredClone(defaults)
+  try {
+    const saved=JSON.parse(localStorage.getItem(storage))
+    if(!saved)return cfg
+    if(Array.isArray(saved.variants))cfg.variants=cfg.variants.map((v,i)=>saved.variants[i]===0?0:v)
+    for(const obj of [cfg,cfg.crosshair]){
+      const source=obj===cfg?saved:saved.crosshair||{}
+      for(const [name,value] of Object.entries(obj)){
+        const v=source[name]
+        if(typeof v!==typeof value)continue
+        if(typeof value==='boolean')obj[name]=v
+        if(name==='color'&&/^#[a-f0-9]{6}$/i.test(v))obj[name]=v
+        if(ranges[name]&&v>=ranges[name][0]&&v<=ranges[name][1])obj[name]=v
+      }
+    }
+    // Older profiles may already use G or B. Reserve existing bindings first.
+    const occupied=new Set(Object.values(saved.bindings||{}))
+    const keys=codes.map(c=>{
+      if(saved.bindings?.[c]!=null)return saved.bindings[c]
+      const key=[c,'KeyH','KeyP','KeyI','KeyL','Digit3',...codes].find(k=>!occupied.has(k)&&allowed(c,k))
+      occupied.add(key)
+      return key
+    })
+    if(new Set(keys).size===codes.length && keys.every((k,i)=>typeof k==='string' && /^[a-z0-9]{1,24}$/i.test(k) && k!=='Escape' && allowed(codes[i],k))){
+      codes.forEach((c,i)=>cfg.bindings[c]=keys[i])
+    }
+  } catch { /* Storage can be disabled. Keep in-memory controls usable. */ }
+  return cfg
+}
+function slider(key){
+  const [min,max,step,label]=ranges[key]
+  return `<label class="st-row"><span>${label}</span><input type="range" min="${min}" max="${max}" step="${step}" name="${key}"><output data-for="${key}"></output></label>`
+}
+function toggle(key,text){
+  return `<label class="st-row"><span>${text}</span><input type="checkbox" name="${key}"></label>`
+}
+
+export function createSettings(onChange=()=>{},onClose=()=>{}){
+  const cfg=load()
+  const panel=document.createElement('dialog')
+  panel.id='rt-settings'
+  panel.setAttribute('aria-labelledby','st-title')
+  panel.className='ui-panel'
+  const icons=[
+    'M3 4h18v13H3z M8 21h8 M12 17v4',
+    'M2 5h20v14H2z M6 9h.1 M10 9h.1 M14 9h.1 M18 9h.1 M6 12h.1 M10 12h.1 M14 12h.1 M18 12h.1 M8 15h8',
+    'M12 4a8 8 0 1 0 .01 0 M12 1v6 M12 17v6 M1 12h6 M17 12h6 M12 12h.1',
+    'M4 20l5-1 12-12-4-4L5 15z M14 6l4 4 M5 15l4 4',
+    'M6 6l12 12M6 18L18 6',
+    'M4 5v6h6 M4 11a8 8 0 1 1 2 7',
+  ]
+  const icon=i=>`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[i]}"/></svg>`
+  icons.push('M3 9h4l5-4v14l-5-4H3z M16 9a5 5 0 0 1 0 6 M19 6a9 9 0 0 1 0 12')
+  const tabs=['Grafik','Steuerung','Fadenkreuz','Looks','Audio']
+  const volumes=Object.keys(ranges).filter(k=>k.startsWith('vol'))
+  const styles=[
+    ['Deagle','#909aa2','Solar','#b29a73'],
+    ['AK-47','#8b6954','Neon','#647382'],
+    ['SCAR','#b19d7f','Glacier','#b4bdc1'],
+    ['Sniper','#687869','Eclipse','#656176'],
+    ['Pump','#945f4a','Jungle','#858a62']
+  ]
+  const colors=['#ffffff','#68ffdb','#c0ff49','#ffcf33','#ff516d','#cb94ff']
+  panel.innerHTML=`
+    <div class="ui-dialog-header">
+      <h2 tabindex="-1" autofocus id="st-title" class="ui-title">Einstellungen</h2>
+      <button class="ui-button ui-ghost ui-icon" data-close aria-label="Schließen">${icon(4)}</button>
+    </div>
+    <nav aria-label="Bereiche">${tabs.map((name,i)=>`<button data-tab="${i}">${icon(i===4?6:i)}<span>${name}</span></button>`).join('')}</nav>
+    <div class="st-body">
+      <section>
+        <h3 class="ui-label">Bild</h3>
+        ${slider('scale')}
+        ${toggle('shadows','Dynamische Schatten')}
+        <h3 class="ui-label">Spielanzeige</h3>
+        ${slider('hudScale')}
+        ${toggle('fps','FPS anzeigen')}
+        ${toggle('ping','Ping im Duell anzeigen')}
+      </section>
+      <section>
+        <h3 class="ui-label">Maus</h3>
+        ${slider('sensitivity')}
+        <h3 class="ui-label">Tastenbelegung</h3>
+        <p>Taste auswählen, dann neue Eingabe drücken. Bereits belegte Tasten tauschen die Plätze. Esc bricht ab.</p>
+        <div class="st-keys">${codes.map(k=>`<div><span>${actions[k]}</span><button aria-label="${actions[k]}" data-bind="${k}"></button></div>`).join('')}</div>
+      </section>
+      <section>
+        <div class="st-preview"><small class="st-tag">Vorschau</small><div class="st-mark"></div></div>
+        <div class="st-row st-colors"><span>Farbe</span>
+          ${colors.map(c=>`<button data-color="${c}" aria-label="Farbe ${c}" style="background:${c}"></button>`).join('')}
+          <input type="color" aria-label="Eigene Farbe" name="color">
+        </div>
+        ${slider('gap')}${slider('length')}${slider('thickness')}
+        ${toggle('dot','Mittelpunkt')}${toggle('outline','Kontur')}
+      </section>
+      <section>
+        ${styles.map(([name,color,look,accent],slot)=>`
+          <div class="st-looks">
+            <span>${name}</span>
+            ${['Original',look].map((label,variant)=>`
+              <button data-slot="${slot}" data-variant="${variant}" style="--accent:${variant?accent:color}" aria-label="${name} ${label}">
+                <img src="/live/look-${slot}-${variant}.png" alt="">
+                <span>${label}</span>
+              </button>`).join('')}
+          </div>`).join('')}
+      </section>
+      <section><h3 class="ui-label">Lautstärke</h3>${volumes.map(slider).join('')}</section>
+    </div>
+    <div class="ui-dialog-footer st-bottom"><button class="ui-button ui-secondary" data-reset>${icon(5)}Zurücksetzen</button><span role="status"></span><button class="ui-button ui-primary" data-done>Fertig</button></div>`
+  document.body.append(panel)
+  const find=s=>panel.querySelector(s)
+  const all=s=>panel.querySelectorAll(s)
+  const status=find('[role=status]')
+  const group=k=>Object.hasOwn(cfg.crosshair,k)?cfg.crosshair:cfg
+  let tab=0, binding=null
+  // Physical codes stay stable. Show the legends printed on the active keyboard.
+  navigator.keyboard?.getLayoutMap?.().then(layout=>{
+    layout.forEach((value,code)=>{
+      if(value.length===1 && value.trim() && !code.startsWith('Numpad'))labels[code]=value.toUpperCase()
+    })
+    if(panel.open)render()
+    onChange(cfg)
+  }).catch(()=>{})
+  function select(index){
+    tab=index
+    all('[data-tab]').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+    all('section').forEach((el,i)=>el.hidden=i!==index)
+    find('.st-body').scrollTop=0
+    status.textContent=''
+    find('[data-reset]').title=tabs[tab]+' zurücksetzen'
+  }
+  function render(){
+    for(const el of all('input')){
+      const k=el.name,v=group(k)[k]
+      if(el.type==='checkbox') el.checked=v
+      else el.value=v
+      if(el.type==='range'){
+        el.style.setProperty('--value',((v-el.min)/(el.max-el.min)*100)+'%')
+        find('[data-for="'+k+'"]').textContent=volumes.includes(k)||k==='scale'||k==='hudScale'||k==='sensitivity'?Math.round(v*100)+' %':v+' px'
+      }
+    }
+    for(const el of all('[data-bind]')){
+      const k=el.dataset.bind
+      el.textContent=k===binding?'…':keyLabel(cfg.bindings[k])
+      el.classList.toggle('st-active',k===binding)
+    }
+    for(const el of all('[data-color]'))el.setAttribute('aria-pressed',String(el.dataset.color===cfg.crosshair.color))
+    for(const el of all('[data-slot]'))el.setAttribute('aria-pressed',String(cfg.variants[el.dataset.slot]===+el.dataset.variant))
+    drawCrosshair(find('.st-mark'),cfg.crosshair)
+  }
+  function commit(msg='Gespeichert'){
+    status.textContent=msg
+    try {localStorage.setItem(storage,JSON.stringify(cfg))} catch {status.textContent='Nur für diese Sitzung'}
+    render()
+    onChange(cfg)
+  }
+  function close(){
+    binding=null
+    panel.close()
+    onClose()
+  }
+  panel.oncancel=e=>{e.preventDefault();close()}
+  panel.oninput=e=>{
+    const el=e.target
+    group(el.name)[el.name]=el.type==='checkbox'?el.checked:el.type==='range'?el.valueAsNumber:el.value
+    commit()
+  }
+  let suppressClick=false
+  panel.oncontextmenu=e=>e.preventDefault()
+  panel.onauxclick=e=>e.preventDefault()
+  panel.onclick=e=>{
+    if(suppressClick&&e.detail){e.preventDefault();suppressClick=false;return}
+    const btn=e.target.closest('button')
+    if(!btn)return
+    const d=btn.dataset
+    if(d.tab!==undefined)select(+d.tab)
+    if(d.close!==undefined||d.done!==undefined)close()
+    if(d.bind){
+      binding=d.bind
+      status.textContent='Eingabe erwartet …'
+      render()
+    }
+    if(d.color){cfg.crosshair.color=d.color;commit()}
+    if(d.slot!==undefined){cfg.variants[d.slot]=+d.variant;commit()}
+    if(d.reset!==undefined){
+      const base=structuredClone(defaults)
+      for(const k of [['scale','hudScale','fps','ping','shadows'],['bindings','sensitivity'],['crosshair'],['variants'],volumes][tab])cfg[k]=base[k]
+      commit(tabs[tab]+' zurückgesetzt')
+    }
+  }
+  function capture(e){
+    if(e.type==='mousedown')suppressClick=!!binding
+    if(!binding||!panel.open)return
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    if(e.repeat)return
+    const code=e.type==='wheel'?(e.deltaY<0?'WheelUp':'WheelDown'):e.type==='mousedown'?'Mouse'+e.button:e.code
+    if(code==='Escape'){binding=null;render();status.textContent='Abgebrochen';return}
+    if(!code||code==='Unidentified'||code.startsWith('Meta')){status.textContent='Andere Taste wählen';return}
+    const other=codes.find(c=>cfg.bindings[c]===code)
+    if(!allowed(binding,code)||other&&!allowed(other,cfg.bindings[binding])){
+      status.textContent='Zum Halten eine Taste wählen'
+      return
+    }
+    if(other)cfg.bindings[other]=cfg.bindings[binding]
+    cfg.bindings[binding]=code
+    binding=null
+    commit(other?'Belegung getauscht':'Gespeichert')
+  }
+  for(const name of ['keydown','mousedown','wheel'])panel.addEventListener(name,capture,{capture:true,passive:false})
+  return {
+    savePreferences(third,muted){
+      cfg.third=third
+      cfg.muted=muted
+      try{localStorage.setItem(storage,JSON.stringify(cfg))}catch{}
+    },
+    open(){select(tab);render();panel.showModal()},
+    close,
+    get value(){return cfg},
+    get isOpen(){return panel.open}
+  }
+}

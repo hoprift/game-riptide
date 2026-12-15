@@ -1,0 +1,1 @@
+Server läuft. Geprüft sind Hostwechsel, volle Party, Ready-Status, Countdown, Punkte und die automatische Rückkehr für eine neue Partie.

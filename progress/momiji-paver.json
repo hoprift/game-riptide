@@ -1,0 +1,1 @@
+{"s":"sh-momiji-paver","from":"new","script":"new Momiji paver\ncolors #b72f25 #1c253a #efa949\n\nbox#tile size=1.94,.085,1.94 at=0,.0425,0 c=#9e8275\nbox#inset size=1.84,.02,1.84 at=0,.085,0 c=#c5aa95\n","check":true}

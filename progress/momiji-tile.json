@@ -1,0 +1,1 @@
+{"s":"sh-momiji-tile","from":"new","script":"new Momiji tile\ncolors #b72f25 #1c253a #efa949\nbox#base size=1.99,.1,1.99 at=0,.05,0 c=#cfaf94","check":true}

@@ -1,0 +1,1 @@
+Einladung per Link oder Code, Bereitschaft und Rundenziel sind eingebaut. Die Lobby zeigt beide Avatare und markiert den Host mit einem Stern.

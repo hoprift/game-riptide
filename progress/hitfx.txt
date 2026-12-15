@@ -1,0 +1,1 @@
+Trefferfeedback im Browser geprüft. Weiß markiert Körpertreffer, Gold mit Krone Kopftreffer und ein Ring die Eliminierung. Die 3D-Splitter teilen sich einen Zeichenvorgang.

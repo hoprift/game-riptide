@@ -1,0 +1,1 @@
+Stereo-Schritte im Browser geprüft. Gegner klingen in der Nähe lauter und in der Ferne gedämpfter. Der Sprint ist kräftiger, geducktes Laufen leiser. G unterdrückt Schritte.

@@ -1,0 +1,128 @@
+.rt-sight{position:absolute;top:50%;left:50%;width:0;height:0;pointer-events:none}
+.rt-sight>span{position:absolute;display:block;background:var(--sight-color);box-shadow:var(--sight-shadow);border-radius:1px;width:var(--sight-width);height:var(--sight-size);left:calc(var(--sight-width) / -2);top:0;transform-origin:center top;transform:rotate(var(--turn,0deg)) translateY(calc(var(--sight-gap) + var(--spread,0px)))}
+.rt-sight>span:nth-child(2){--turn:90deg}
+.rt-sight>span:nth-child(3){--turn:180deg}
+.rt-sight>span:nth-child(4){--turn:270deg}
+.rt-sight>span:nth-child(5){width:calc(var(--sight-width) + 2px);height:calc(var(--sight-width) + 2px);top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%}
+
+#rt-settings {
+  --pad:clamp(16px,2.4vw,32px);
+  --row:clamp(40px,6.6vh,56px);
+  width:min(896px,96vw);
+  height:min(588px,94dvh);
+  max-width:96vw;
+  max-height:94dvh;
+  background:var(--ui-ink);
+  padding:0;
+  overflow:hidden;
+}
+#rt-settings[open] {
+  display:grid;
+  grid-template: auto minmax(0,1fr) auto / 24% minmax(0,1fr);
+}
+#rt-settings [hidden]{display:none}
+#rt-settings button:where(:not(.ui-button)) {
+  color:inherit;
+  font:inherit;
+  cursor:pointer;
+  background:none;
+  border:0;
+  border-radius:var(--ui-radius);
+}
+#rt-settings nav {
+  padding:22px 12px;
+  background:#061523;
+  border-right:1px solid var(--ui-line);
+}
+#rt-settings nav button {
+  display:flex;align-items:center;gap:12px;
+  width:100%;padding:15px 14px;margin-bottom:6px;
+  color:var(--ui-muted);
+  font:var(--ui-action);font-size:16px;text-transform:uppercase;letter-spacing:-.04em;
+}
+#rt-settings nav button:hover {background:var(--ui-surface);color:white}
+#rt-settings nav button[aria-pressed=true] {color:var(--ui-ink);background:var(--ui-mint);box-shadow:0 3px #097878}
+#rt-settings .st-body {
+  padding:clamp(12px,2.8vh,26px) var(--pad);
+  scrollbar-color:#446071 transparent;
+  scrollbar-width:thin;
+  overflow:auto;
+}
+#rt-settings .st-preview {
+  background:#243949 url('/live/01-CalaSol.jpg') center 53% / cover;
+  height:clamp(98px,18vh,162px);
+  border-radius:var(--ui-radius);
+  position:relative;
+  overflow:hidden;
+  margin-bottom:12px;
+}
+#rt-settings .st-tag {
+  position:absolute;bottom:10px;right:10px;
+  padding:5px 10px;
+  background:var(--ui-glass);border-radius:6px;
+  font-size:11px;
+}
+#rt-settings h3 {margin:20px 0 5px}
+#rt-settings h3:first-child {margin-top:0}
+#rt-settings p {font-size:13px;font-weight:500;line-height:1.55;color:var(--ui-muted);margin:7px 0 16px}
+#rt-settings .st-row {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  min-height:var(--row);
+}
+#rt-settings .st-row+.st-row {border-top:1px solid var(--ui-line)}
+#rt-settings .st-row>span {margin-right:auto}
+#rt-settings output {min-width:62px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ui-mint)}
+#rt-settings input {margin:0;cursor:pointer;appearance:none}
+#rt-settings input[type=range] {
+  width:43%;height:28px;
+  background:linear-gradient(to right,var(--ui-mint) var(--value),#314c60 var(--value)) center/100% 5px no-repeat;
+}
+#rt-settings input[type=range]::-webkit-slider-thumb {
+  appearance:none;width:15px;height:18px;border-radius:5px;
+  background:var(--ui-text);box-shadow:0 2px 6px #0005;
+}
+#rt-settings input[type=range]:hover::-webkit-slider-thumb {background:var(--ui-mint)}
+#rt-settings input[type=checkbox] {
+  width:46px;height:25px;padding:4px;background:#375367;border-radius:7px;
+}
+#rt-settings input[type=checkbox]:checked {background:var(--ui-mint)}
+#rt-settings input[type=checkbox]:before {
+  content:'';display:block;width:17px;height:17px;background:white;border-radius:4px;
+  transition:translate .13s;
+}
+#rt-settings input[type=checkbox]:checked:before {translate:21px 0;background:var(--ui-ink)}
+#rt-settings [data-reset] {font-size:15px;padding-inline:15px}
+#rt-settings [data-done] {min-width:140px}
+#rt-settings [role=status] {font-size:12px;color:var(--ui-mint)}
+#rt-settings .st-keys {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+#rt-settings .st-keys>div {display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--ui-line);gap:10px;padding-block:9px;font-size:14px}
+#rt-settings .st-keys button {background:var(--ui-surface);border:1px solid #ffffff3d;box-shadow:0 2px #ffffff42;min-width:58px;padding:5px 8px;border-radius:6px;font-size:13px}
+#rt-settings .st-keys button:is(:hover,.st-active) {border-color:var(--ui-mint);color:var(--ui-mint)}
+#rt-settings .st-colors button {width:23px;height:23px;border-radius:50%;padding:0}
+#rt-settings .st-colors [aria-pressed=true] {outline:2px solid white;outline-offset:3px}
+#rt-settings input[type=color] {height:29px;width:36px;border:none;background:none}
+#rt-settings .st-looks {display:grid;grid-template-columns:16% 1fr 1fr;gap:10px;align-items:center;margin-bottom:14px}
+#rt-settings .st-looks button {position:relative;padding:6px 0 10px;border:1px solid var(--ui-line);background:#112a3e}
+#rt-settings .st-looks button:hover {border-color:var(--accent)}
+#rt-settings .st-looks button span:before {display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);content:'';margin-right:7px}
+#rt-settings .st-looks button[aria-pressed=true] {border-color:var(--ui-mint);background:#15404a}
+#rt-settings .st-looks [aria-pressed=true]:after {content:'✓';position:absolute;top:5px;right:9px;color:var(--ui-mint)}
+#rt-settings .st-looks img {display:block;width:100%;height:clamp(72px,12vh,102px);object-fit:contain}
+@media(max-width:760px) {
+  #rt-settings[open] {grid-template:auto auto minmax(0,1fr) auto / 1fr}
+  #rt-settings nav {display:flex;padding:5px;border-right:none}
+  #rt-settings nav button {margin:0;justify-content:center;padding:11px 0;font-size:13px;gap:5px}
+  #rt-settings .st-keys {grid-template-columns:1fr}
+}
+@media(max-width:560px) {
+  #rt-settings .st-row {gap:7px;font-size:13px}
+  #rt-settings nav button {font-size:12px}
+  #rt-settings nav svg,#rt-settings .st-bottom svg {display:none}
+  #rt-settings [data-done] {min-width:72px}
+  #rt-settings input[type=range] {width:30%}
+  #rt-settings .st-colors button {width:19px;height:19px}
+  #rt-settings .st-bottom button {font-size:13px;padding:0 7px;min-height:40px}
+  #rt-settings .st-looks {font-size:13px}
+}

@@ -1,0 +1,1 @@
+Sechs Laboreingänge in beiden Richtungen geprüft, beide Fenster sind frei. Alle zehn Forma-Modelle sind mit eigener ID in der Bibliothek gespeichert und ohne Warnungen geprüft.

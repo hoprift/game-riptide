@@ -1,0 +1,1 @@
+{"s":"sh-momiji-spire","from":"new","script":"new Momiji spire\ncolors #b72f25 #1c253a #efa949\n\nlathe#spire profile=0,0/1,0/1,.21/.53,.54/.2,1.49/.09,2.8/0,3 seg=5 c=2\ncyl#band r=.46 h=.09 at=0,.82,0 n=5 step=0,.18,0 c=1\n","check":true}

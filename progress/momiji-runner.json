@@ -1,0 +1,1 @@
+{"s":"sh-momiji-runner","from":"new","script":"new Momiji runner\ncolors #b72f25 #1c253a #efa949\n\nbox#tile size=1.94,.085,1.94 at=0,.0425,0 c=#967566\nbox#inset size=1.83,.02,1.83 at=0,.085,0 c=#d6b49b\nbox#side size=.085,.03,1.94 at=.8,.098,0 c=#a35a3d\nbox#gold size=.025,.03,1.94 at=.7,.098,0 c=2\nbox#diamond size=.17,.03,.17 at=.8,.099,0 yaw=45 c=#a35a3d\n","check":true}

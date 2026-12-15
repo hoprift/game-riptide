@@ -1,0 +1,1 @@
+{"s":"sh-momiji-stone","from":"new","script":"new Momiji stone\ncolors #b72f25 #1c253a #efa949\n\nbox#plinth size=3,1,.95 at=0,.5,0 c=#696071\nbox#band size=3.08,.14,1.04 at=0,.21,0 c=1\nbox#flag size=1,.21,1.13 at=-1.05,1,0 n=3 step=1.05,0,0 c=#a4938a\n","check":true}

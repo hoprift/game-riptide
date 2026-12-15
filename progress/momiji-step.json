@@ -1,0 +1,1 @@
+{"s":"sh-momiji-step","from":"new","script":"new Momiji step\ncolors #b72f25 #1c253a #efa949\n\nbox#body size=3,.28,.55 at=0,.14,0 c=#a78c82\nbox#top size=3.08,.06,.57 at=0,.27,0 c=#e0bc99\n","check":true}

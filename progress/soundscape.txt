@@ -1,0 +1,1 @@
+Schnee, Metall und Stein haben eigene Schrittklänge. Hall, Stereo-Ortung, Wind, Brandung und Stummschaltung wurden mit gerendertem Browser-Audio geprüft.

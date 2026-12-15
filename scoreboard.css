@@ -1,0 +1,17 @@
+#scoreboard{
+  position:fixed;top:24%;left:50%;transform:translateX(-50%);
+  z-index:9;pointer-events:none;width:min(500px,92vw);
+  color:var(--ui-text);
+  font:700 clamp(12px,1.4vw,15px)/1.2 var(--ui-font);font-variant-numeric:tabular-nums
+}
+#scoreboard table{table-layout:fixed;border-spacing:0 4px;width:100%}
+#scoreboard th{color:white;font-size:.81em;text-transform:uppercase;letter-spacing:.04em;text-shadow:0 1px 3px #03101e,0 1px 6px #03101e}
+#scoreboard :is(td,th){padding:8px clamp(5px,1vw,12px);text-align:right}
+#scoreboard thead th{padding-block:2px}
+#scoreboard :is(td,th):first-child{width:42%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:7px 0 0 7px}
+#scoreboard :is(td,th):nth-child(2){width:24%;white-space:nowrap}
+#scoreboard td{background:#191c28e8}
+#scoreboard tr:first-child td{background:#082733eb}
+#scoreboard td:last-child{border-radius:0 7px 7px 0}
+#scoreboard td:first-child{color:var(--ui-orange)}
+#scoreboard tr:first-child td:first-child{color:var(--ui-mint)}

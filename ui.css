@@ -1,0 +1,71 @@
+:root {
+  --ui-mint:#68ffdb;
+  --ui-ink:#081a2b;
+  --ui-orange:#ff8148;
+  --ui-text:#fffef1;
+  --ui-muted:#aec5d0;
+  --ui-line:#c5eaff26;
+  --ui-glass:#061726db;
+  --ui-surface:#10283b;
+  --ui-radius:10px;
+  --ui-button-depth:4px;
+  --ui-font:'Segoe UI',system-ui,sans-serif;
+  --ui-action:italic 1000 18px/1 Arial,sans-serif;
+  --ui-display:italic 1000 32px/1 'Arial Black','Segoe UI',sans-serif;
+}
+
+.ui-panel {
+  background:var(--ui-glass);
+  color:var(--ui-text);
+  border:1px solid var(--ui-line);
+  border-radius:calc(var(--ui-radius) + 4px);
+  box-shadow:0 12px 48px #02122066;
+  font:600 15px/1.35 var(--ui-font);
+}
+.ui-title {font:var(--ui-display);letter-spacing:-.04em;margin:0}
+.ui-label {color:var(--ui-mint);font:800 11px/1.2 var(--ui-font);text-transform:uppercase;letter-spacing:.14em}
+.ui-button {
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  border:0;border-radius:var(--ui-radius);
+  background:var(--button-fill);color:var(--ui-ink);
+  min-height:48px;padding:0 20px;box-sizing:border-box;
+  font:var(--ui-action);letter-spacing:-.05em;text-transform:uppercase;cursor:pointer;
+  box-shadow:0 var(--ui-button-depth) var(--button-edge);
+  transition:background .15s,box-shadow .15s,translate .15s;
+}
+.ui-primary {
+  --button-fill:var(--ui-mint);
+  --button-hover:#a1ffe7;
+  --button-edge:#097878;
+}
+.ui-secondary {
+  --button-fill:#c9cfd5;
+  --button-hover:#e3e7eb;
+  --button-edge:#737e89;
+}
+.ui-button.ui-icon {min-height:42px;width:42px;padding:0}
+.ui-button:hover {background:var(--button-hover);translate:0 -2px}
+.ui-button:active {translate:0 2px;box-shadow:0 2px var(--button-edge)}
+.ui-button.ui-ghost {
+  --button-fill:transparent;
+  --button-hover:var(--ui-line);
+  color:var(--ui-text);
+  box-shadow:none;
+  translate:none;
+}
+.ui-button:disabled {pointer-events:none;opacity:.5}
+.ui-button:focus-visible,.ui-panel :focus-visible {outline:2px solid white;outline-offset:3px}
+.ui-panel::backdrop {background:#0313218a;backdrop-filter:blur(7px)}
+.ui-dialog-header,.ui-dialog-footer {
+  grid-column:1/-1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  --dialog-inset:clamp(10px,1.3vw,16px);
+  padding:var(--dialog-inset);
+  gap:10px;
+}
+.ui-dialog-header .ui-title {font-size:clamp(26px,4vw,36px)}
+.ui-dialog-header .ui-title[tabindex="-1"]:focus {outline:none}
+.ui-dialog-footer {padding-bottom:calc(var(--dialog-inset) + var(--ui-button-depth))}
+

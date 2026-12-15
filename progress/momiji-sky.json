@@ -1,0 +1,1 @@
+{"s":"sh-momiji-sky","from":"new","script":"new Momiji sky\ncolors #b72f25 #1c253a #efa949\nsphere#vault r=1 seg=6 at=0,0,0 c=2","check":true}

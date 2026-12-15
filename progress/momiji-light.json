@@ -1,0 +1,1 @@
+{"s":"sh-momiji-light","from":"new","script":"new Momiji light\ncolors #b72f25 #1c253a #efa949\n\ncyl#string r=.023 h=.62 at=0,1.1,0 c=1\nlathe#paper profile=0,0/.18,0/.27,.12/.32,.4/.27,.68/.18,.8/0,.8 at=0,0,0 c=#ff5925 seg=6\ncyl#band r=.21 h=.14 at=0,.055,0 n=2 step=0,.69,0 c=1\ncyl#cord r=.326 h=.038 at=0,.405,0 c=#ffae4f\n","check":true}

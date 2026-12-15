@@ -1,0 +1,1 @@
+Gemeinsame Komponenten und neuer Einstellungsdialog fertig. Alle vier Bereiche in Chromium bei drei Fenstergrößen geprüft.

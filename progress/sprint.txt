@@ -1,0 +1,1 @@
+Sprint aus drei Richtungen geprüft. Beim Laufen bleibt das Modell unten, beim Zielen sind Kopfneigung und angehobene Arme auch von hinten sichtbar.

@@ -1,0 +1,1 @@
+{"s":"sh-frost-cable","created":["pole","band","head","line","beacon"],"step":1,"tris":436,"size":[45.38,13.28,1.04],"model":{"name":"Frostwerk cable","kind":"assembly","parts":["pole cylinder","band cylinder","head box","line box","beacon cylinder"],"colors":["#ffac19","#14253c","#e4f2fd"]},"status":"passed","lods":[436,234,94],"export":"output/Frostwerk_cable-f83dc95c"}

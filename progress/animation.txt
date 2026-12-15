@@ -1,0 +1,1 @@
+Alle drei Modelle haben eigene Wechselanimationen. Die Effekte laufen in beiden Perspektiven mit beiden Designs. 1.200 Animationsschritte erfolgreich geprüft.

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Riptide — Cala Sol</title>
+  <link rel="stylesheet" href="/ui.css">
+  <link rel="stylesheet" href="/pause.css">
+</head>
+<body class="hide-hud">
+  <div id="lock-error" hidden>Zum Aktivieren der Maus erneut auf Spielen klicken.</div>
+  <div id="mouse-hint" hidden role="status">Klicken, um die Maus wieder zu aktivieren</div>
+  <main id="start" hidden>
+    <div class="pause-menu">
+      <small class="ui-label" id="pause-map">CALA SOL　 /　 SHOOTING RANGE</small>
+      <h1>PAUSE</h1>
+      <nav aria-label="Pause">
+        <button id="resume" class="ui-button ui-primary">
+          <svg viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor"/></svg>
+          Weiterspielen
+        </button>
+        <button id="pause-settings" class="ui-button ui-secondary">
+          <svg viewBox="0 0 24 24"><path d="m9.5 3 .55-1h3.9l.55 1 .35 1.65 1.65.95 2.45-.77 1.98 3.42-1.82 1.8v3.9l1.82 1.8-1.98 3.42-2.45-.77-1.65.95-.85 2.65h-4l-.85-2.65-1.65-.95-2.45.77-1.98-3.42 1.82-1.8v-3.9l-1.82-1.8 1.98-3.42 2.45.77 1.65-.95Z"/><circle cx="12" cy="12" r="3.3"/></svg>
+          Einstellungen
+        </button>
+        <button id="leave" class="ui-button ui-secondary">
+          <svg viewBox="0 0 24 24"><path d="M10 5V3H4v18h6v-2m-1-7h12m-5-5 5 5-5 5"/></svg>
+          Zur Lobby
+        </button>
+      </nav>
+    </div>
+  </main>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>
+

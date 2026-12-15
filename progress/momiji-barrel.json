@@ -1,0 +1,1 @@
+{"s":"sh-momiji-barrel","from":"new","script":"new Momiji barrel\ncolors #b72f25 #1c253a #efa949\n\nlathe#drum profile=0,0/.45,0/.51,.4/.45,.91/0,.91 seg=6 c=#edd2a1\ncyl#band r=.49 h=.08 at=0,.105,0 n=2 step=0,.7,0 c=#432937\nbox#badge size=.26,.26,.045 at=0,.45,.51 yaw=0 roll=45 c=#c94026 mirror=z\ncyl#cap r=.47 h=.055 at=0,.933,0 c=#a98f6c\n","check":true}

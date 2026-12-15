@@ -1,0 +1,1 @@
+Das Abstützen beim Klettern, Landungen und Richtungswechsel sind animiert. Beide Avatar-Detailstufen und fünf Handmodelle im Bewegungsablauf geprüft. Das entfernte Modell benötigt 1.716 statt 8.940 Dreiecke.

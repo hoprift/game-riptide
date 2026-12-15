@@ -1,0 +1,1 @@
+Der Richtungsbogen zeigt eingehende Treffer. Lebensleiste, Zahl und Plus wechseln von Mint über Gold zu Rot. Die dezente Randwarnung beginnt bei 30 Lebenspunkten.
