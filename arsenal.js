@@ -174,6 +174,7 @@ export function createWeapon(index, firstPerson, variant=0) {
   root.scale.setScalar(firstPerson?.0063:.008)
   let phase=0, lean=0, sprint=0, low=0, float=0
   let drift=0, carry=0, quiet=0, compression=0, stride=0
+  let ready=0, handSpeed=0, follow=0, swayLag=0, brakeLag=0
   const handAnchor=new T.Vector3(-4,-1,index===0?-7:-35)
   const contact=new T.Vector3(), pivot=new T.Vector3(), inverse=new T.Quaternion()
   const glove=root.getObjectByName('glove')
@@ -215,7 +216,7 @@ export function createWeapon(index, firstPerson, variant=0) {
       flash.rotation.z=time*69
     }
     if(!firstPerson) {
-      root.rotation.x=.19*kick+.1*pulse+.012*shake-.68*(1-draw)
+      root.rotation.x=.19*kick+.1*pulse+.012*shake
       return
     }
     const damp=T.MathUtils.damp
@@ -232,8 +233,10 @@ export function createWeapon(index, firstPerson, variant=0) {
     const lateral=strafe/8.6, longitudinal=forward/8.6
     drift=damp(drift,lateral,10,dt)
     carry=damp(carry,longitudinal,10,dt)
-    const sway=(.45*drift-lateral)*(1-aim)*(1-dip)
-    const brake=(carry-longitudinal)*(1-aim)*(1-dip)
+    swayLag=damp(swayLag,.45*drift-lateral,28,dt)
+    brakeLag=damp(brakeLag,carry-longitudinal,28,dt)
+    const sway=swayLag*(1-aim)*(1-dip)
+    const brake=brakeLag*(1-aim)*(1-dip)
     const reach=smooth(reload,.04,.32)*(1-smooth(reload,.67,.95))
     const sweep=smooth(reload,start,catchAt)*returnPath
     glove.position.set(-8*reach-dx*sweep,-9*reach-dy*sweep+3*pulse,(index===0?-10:18)*reach+5*sweep)
@@ -241,14 +244,21 @@ export function createWeapon(index, firstPerson, variant=0) {
     glove.visible=true
     sleeve.position.set(3,-6,5)
     sleeve.quaternion.identity()
-    const walk=stride*Math.min(speed*.12,1)*(1-.9*aim)*(1-lean)*(1-.64*low)*(1-dip)*(1-.72*quiet)
+    handSpeed=damp(handSpeed,Math.min(speed*.12,1),15,dt)
+    const walk=stride*handSpeed*(1-.9*aim)*(1-lean)*(1-.64*low)*(1-dip)*(1-.72*quiet)
     const step=Math.sin(phase)
     const relax=1-aim
-    const drive=sprint*relax*(1-dip)*(1-fire)
+    ready=damp(ready,Math.min(1,fire*4),fire>0?21:8,dt)
+    const drive=sprint*relax*(1-dip)*(1-ready)
+    const rest=(1-stride)*relax*(1-dip)*(1-climb)*(1-lean)*(1-ready)
+    const breath=Math.sin(time*2.35)*rest
+    // Let the wrists absorb the step slightly after the shoulders move.
+    const beat=walk*Math.cos(phase*2-.45)
+    follow=damp(follow,beat*.048-compression*.15-float*.085,17,dt)
     const height=index===3?.19:index===4?.13:index===2?.114:.111
     root.position.set(
-      .178*relax+.016*step*walk-.058*dip+.022*lean+.028*step*drive+.026*sway+.045*climb,
-      -height-(.219-height)*relax+.011*Math.cos(2*phase)*walk+.003*Math.sin(time*2.7)*relax+.044*dip+.014*kick
+      .178*relax+.016*step*walk-.058*dip+.022*lean+.028*step*drive+.026*sway+.045*climb+.003*Math.sin(time*1.14)*rest,
+      -height-(.219-height)*relax+.011*Math.cos(2*phase)*walk+.003*breath+.044*dip+.014*kick
         +drive*(.014*Math.cos(2*phase)-.026)-.026*float+.011*pulse-.049*compression*(1-.82*aim)-.15*climb,
       -.374+.042*kick-.020*aim-.018*walk-.03*dip+.02*drive*step-.037*brake+.034*climb
     )
@@ -257,10 +267,23 @@ export function createWeapon(index, firstPerson, variant=0) {
       .128*relax+.025*step*walk+.41*dip+.58*drive+.032*sway-.17*climb,
       -.055*relax-.036*walk*step-.54*dip-.33*lean+.035*kick-.32*drive-.09*low*relax+.075*sway-.19*climb
     )
-    const raising=1-smooth(draw,0,1)
+    // Smooth draw arc with a small catch before the hand returns to rest.
+    const raising=1-smooth(draw,0,.84)
+    const catchWeight=smooth(draw,.5,.82)*(1-smooth(draw,.82,1))
+    root.position.x+=.028*Math.sin(Math.PI*draw)**2
+    root.position.y+=.009*catchWeight
+    root.rotation.x+=.015*catchWeight+.005*breath+.42*follow*relax
+    root.rotation.z+=.015*Math.sin(phase-.45)*walk+.007*Math.sin(time*2.35-.74)*rest
     root.position.y-=.32*raising
     root.rotation.z+=.015*shake-.52*raising
     root.position.x+=.003*shake
+    // Roll about the supporting palm. The cuff trails the motion without
+    // sliding the fingers along the held model or changing reload placement.
+    const flex=(1-reach)*(1-dip)*(1-climb)*(1-raising)
+    pivot.copy(handAnchor).applyQuaternion(glove.quaternion)
+    glove.rotation.x=flex*(follow+.018*breath+.065*step*drive)
+    glove.rotation.y=flex*(.085*sway-.044*step*walk)
+    glove.position.add(pivot).sub(contact.copy(handAnchor).applyQuaternion(glove.quaternion))
     if(inspect>0){
       // Local view only. Lift to profile, turn the top into the light, settle back.
       const release=smooth(inspect,0,.24)*(1-smooth(inspect,2.56,2.8))

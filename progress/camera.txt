@@ -1,0 +1,1 @@
+Kurvenneigung und Beschleunigung sind gedämpft. Die Landung federt einmal nach. Kameratests bei 30, 60 und 144 FPS bestanden.

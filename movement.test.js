@@ -13,6 +13,52 @@ function simulate(boxes=[], fps=60) {
   return { player, run, events }
 }
 
+test('Sprint turns shed old momentum without a speed boost or a long skid',()=>{
+  for(const fps of [20,30,60,144,240]){
+    const {player,run}=simulate([],fps)
+    run(fps,'KeyW','ShiftLeft')
+    const start=player.position.z
+    run(Math.ceil(.15*fps),'KeyD','ShiftLeft')
+    assert.ok(start-player.position.z < .5)
+    assert.ok(player.velocity.x > 7.8 && Math.abs(player.velocity.z)<.13)
+    const keys=new Set(['KeyW','ShiftLeft'])
+    for(let i=0;i<fps;i++){
+      player.update(1/fps,keys,i*.04-Math.PI/2)
+      assert.ok(player.velocity.length()<=8.6+1e-8)
+    }
+    run(Math.ceil(.23*fps))
+    assert.equal(player.velocity.length(),0)
+  }
+})
+
+test('Diagonal runs along a wall preserve the intended parallel speed',()=>{
+  const {player,run}=simulate([new Box3(new Vector3(.34,0,0),new Vector3(1,2,20))])
+  run(60,'KeyD','KeyW','ShiftLeft')
+  assert.ok(Math.abs(player.velocity.z+8.6/Math.SQRT2)<.001)
+  assert.ok(Math.abs(player.position.x)<1e-6)
+})
+
+test('Jump apex, time aloft and landing recovery stay consistent across frame rates',()=>{
+  for(const fps of [20,30,60,144,240]){
+    const {player,run,events}=simulate([],fps)
+    const apex=Math.round(.35*fps)
+    run(apex,'Space')
+    assert.ok(Math.abs(player.position.y-1.47)<.004)
+    const frames=Math.ceil(.7*fps)
+    run(frames-apex-1)
+    assert.ok(!player.grounded)
+    run(1)
+    assert.ok(player.grounded && player.land>.7)
+    for(let i=0;i<Math.ceil(.2*fps);i++){
+      const last=player.land
+      run(1)
+      assert.ok(player.land<=last)
+    }
+    assert.equal(player.land,0)
+    assert.deepEqual(events,['jump','land'])
+  }
+})
+
 test('Jump from sneak only stands until a fresh jump, even with crouch held',()=>{
   for(const fps of [30,60,144]){
     const {player,run,events}=simulate([],fps)

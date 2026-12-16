@@ -1,1 +1,1 @@
-Die gemeinsame Kamera ist mit zwei Clients geprüft. Die persönliche Ansicht bleibt für die Shooting Range gespeichert.
+Alle fünf Bereiche sind integriert. Zwei Spielclients haben Rundenwechsel, Revanche und Kartenwechsel bestanden. Treffer und Ton verwenden jetzt denselben Serienzähler.

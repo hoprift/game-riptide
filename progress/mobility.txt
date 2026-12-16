@@ -1,1 +1,1 @@
-Vorwärts und Springen zieht dich an niedrigen Kanten hoch. Schnellere Richtungswechsel, sanfte Landung und 11 bestandene Bewegungstests bei 20 bis 144 FPS.
+Direktere Richtungswechsel, gleichmäßige Sprünge und weichere Landungen. 16 Bewegungstests bestanden, inklusive Checks mit 20 bis 240 FPS. Wege auf Momiji und Frostwerk geprüft.

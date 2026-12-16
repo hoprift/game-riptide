@@ -4,18 +4,25 @@
 </style><header><b id=state>● STUDIO</b><a href="http://127.0.0.1:5218/" target=_blank>SPIEL ↗</a></header><h1>RIPTIDE</h1><main><div><h3>Aufnahmen</h3><div id=pics>Die ersten Aufnahmen erscheinen hier automatisch.</div><div id=sound></div></div><div><h3>Team</h3><div id=team></div><details><summary>Verlauf</summary><div id=log></div></details></div></main>
 <script>
 const mapView=location.search.includes('map')
+const polish=location.search.includes('polish')
+if(polish){
+ document.getElementById('sound').innerHTML='<h3>Soundcheck · 8 Sekunden</h3><audio controls src="http://127.0.0.1:5218/progress/sounddesign.wav"></audio>'
+ document.title='Riptide · Feinschliff'
+ document.querySelector('h1').textContent='FEINSCHLIFF'
+ document.querySelector('h3').textContent='Bewegung und Feedback'
+}
 if(mapView){
  document.title='Frostwerk · Baustudio'
  document.querySelector('h1').textContent='FROSTWERK'
  document.querySelector('h3').textContent='1 gegen 1　/　Baufortschritt'
  document.querySelector('header a').insertAdjacentHTML('beforebegin','<a href="/">ALLE PROJEKTE</a>')
 }
-const names={emote:'EMOTE',dissolve:'ELIMINIERUNG',footsteps:'SCHRITTE',duelmap:'FROSTWERK',rustparty:'RUST SERVER',partyui:'PARTY UI',range:'TRAININGSAREAL',design:'UI-DESIGN',lobby:'LOBBY',sprint:'SPRINT',variants:'MODELLVARIANTEN',sounddesign:'SOUNDDESIGN',animation:'ANIMATION',gameplay:'GAMEPLAY',settings:'EINSTELLUNGEN',map:'ARENA',props:'PROPS',avatar:'AVATAR',movement:'MOVEMENT',arsenal:'ARSENAL',hud:'HUD',audio:'SOUND',admin:'KOORDINATION'}
+const names={camera:'KAMERA',mobility:'BEWEGUNG',hitfx:'TREFFER & HUD',emote:'EMOTE',dissolve:'ELIMINIERUNG',footsteps:'SCHRITTE',duelmap:'FROSTWERK',rustparty:'RUST SERVER',partyui:'PARTY UI',range:'TRAININGSAREAL',design:'UI-DESIGN',lobby:'LOBBY',sprint:'SPRINT',variants:'MODELLVARIANTEN',sounddesign:'SOUNDDESIGN',animation:'ANIMATION',gameplay:'GAMEPLAY',settings:'EINSTELLUNGEN',map:'ARENA',props:'PROPS',avatar:'AVATAR',movement:'MOVEMENT',arsenal:'ARSENAL',hud:'HUD',audio:'SOUND',admin:'KOORDINATION'}
 function row({name,msg,time}){const el=document.createElement('article');el.innerHTML='<section><b></b><time>'+new Date(time).toLocaleTimeString('de-DE')+'</time></section><p></p>';el.querySelector('b').textContent=names[name]||name;el.querySelector('p').textContent=msg;return el}
 async function refresh(){try{const {history,media,audio}=await(await fetch('/data')).json();state.textContent='● LIVE   '+new Date().toLocaleTimeString('de-DE')
-const all=history.filter(h=>!mapView||["admin","duelmap","rustparty","partyui","dissolve","footsteps","emote"].includes(h.name)).sort((a,b)=>b.time-a.time);team.replaceChildren(...all.filter((x,i)=>all.findIndex(y=>y.name===x.name)===i).map(row));log.replaceChildren(...all.map(row))
-for(const file of media.sort((a,b)=>a.localeCompare(b,'de',{numeric:true}))){if(mapView&&!/^(?:[89]\d|\d{3,})-/.test(file))continue;if(document.getElementById(file))continue;if(!pics.children.length)pics.textContent='';let el=document.createElement(file.endsWith('jpg')?'img':'video');el.id=file;el.src=file;el.title=file.replace(/\.jpg$/,'');el.controls=true;pics.prepend(el)}
-if(!mapView&&audio&&!sound.children.length)sound.innerHTML='<h3>Soundcheck</h3><audio controls src="/audio.wav"></audio>'
+const all=history.filter(h=>polish?["camera","mobility","animation","hitfx","sounddesign","admin"].includes(h.name):!mapView||["admin","duelmap","rustparty","partyui","dissolve","footsteps","emote"].includes(h.name)).sort((a,b)=>b.time-a.time);team.replaceChildren(...all.filter((x,i)=>all.findIndex(y=>y.name===x.name)===i).map(row));log.replaceChildren(...all.map(row))
+for(const file of media.sort((a,b)=>a.localeCompare(b,'de',{numeric:true}))){if(polish&&Number(file.split('-')[0])<130)continue;if(mapView&&!/^(?:[89]\d|\d{3,})-/.test(file))continue;if(document.getElementById(file))continue;if(!pics.children.length)pics.textContent='';let el=document.createElement(file.endsWith('jpg')?'img':'video');el.id=file;el.src=file;el.title=file.replace(/\.jpg$/,'');el.controls=true;if(polish){const label=document.createElement('b');label.textContent=file.split('.')[0].split('-').slice(1).join(' ');pics.prepend(label,el)}else pics.prepend(el)}
+if(!polish&&!mapView&&audio&&!sound.children.length)sound.innerHTML='<h3>Soundcheck</h3><audio controls src="/audio.wav"></audio>'
 }catch{state.textContent='○ OFFLINE'}}
 refresh();setInterval(refresh,2000)
 </script></html>

@@ -2,8 +2,9 @@
 export function createAudio() {
   let ctx, master, mix, effects, noise, muted = false, foot = 1, distantFoot = 1
   const lastContact = [-1, -1]
-  let lastKill = -10, chain = 0, lastShot = -10, reloadBus
+  let lastShot = -10, reloadBus
   let room, bed, active, indoor
+  let lastUI=-1,lastHit=-1,hitRun=0
   const channels={}
   let levels={}, music, loop
   function volumes(config){
@@ -132,7 +133,7 @@ export function createAudio() {
       swell.start()
       sources.push(source,swell)
     }
-    // Mechanical hum at the station, a distant port motor by the water.
+    // Keep small environmental details anchored to the map when turning.
     const point = ctx.createStereoPanner()
     point.connect(gain)
     for (const hz of zone==='mountain'?[]:polar ? [73,147.2] : [52,53.35]) {
@@ -144,7 +145,7 @@ export function createAudio() {
       motor.start()
       sources.push(motor)
     }
-    return {gain,point,zone,sources,lastPan:NaN}
+    return {gain,point,zone,sources,lastPan:NaN,next:ctx.currentTime+3+Math.random()*4}
   }
 
   function environment({zone,indoor:inside,active:playing,yaw=0}) {
@@ -161,6 +162,10 @@ export function createAudio() {
     if (!active) return
     room ??= createRoom()
     bed ??= ambience(zone)
+    if(!inside && now>=bed.next){
+      bed.next=now+9+Math.random()*13
+      play('landmark',zone)
+    }
     if (indoor !== inside) {
       const reflection = inside ? .17 : .035
       if(indoor===undefined)room.gain.setValueAtTime(reflection,now)
@@ -177,13 +182,18 @@ export function createAudio() {
     }
   }
 
-  function remoteStep({distance, pan, speed, sneak = false, surface}) {
-    if (!Number.isFinite(distance) || !Number.isFinite(pan) || distance >= 32) return
+  function remoteStep({distance, pan, speed, sneak = false, surface, silent}) {
+    if (silent || !Number.isFinite(distance) || !Number.isFinite(pan) || distance >= 32) return
     play('step', {distance: Math.max(0, distance), pan, speed, sneak, surface})
   }
 
+  function round({phase,winner,you}){
+    if(phase==='countdown')hitRun=0
+    play('round',{phase,won:winner===you})
+  }
+
   function play(name, index = 0, reloadSeconds=1) {
-    if (!ctx || muted || (active === false && name !== 'purchase')) return
+    if (!ctx || muted || (active === false && !['purchase','ui','round'].includes(name))) return
     const now = ctx.currentTime
     // A switch can cancel an in-progress animation. Fade its queued cues as well.
     if (reloadBus && (name === 'reload' || name === 'switch')) {
@@ -195,7 +205,7 @@ export function createAudio() {
       reloadBus.connect(channels.volSelf)
     }
     let bus = name === 'reload' ? reloadBus : name === 'shot' ? channels.volShots :
-      ['kill','hit','purchase'].includes(name) ? channels.volFeedback : channels.volSelf
+      ['kill','hit','purchase','ui','round'].includes(name) ? channels.volFeedback : channels.volSelf
     const human = 0.96 + Math.random() * 0.08
 
     function voice(source, end, delay, duration, level, pan, attack) {
@@ -211,7 +221,8 @@ export function createAudio() {
         stereo.pan.value = pan
         amp.connect(stereo).connect(bus)
       } else amp.connect(bus)
-      source.start(at, Math.random() * 0.085)
+      if(source.buffer) source.start(at, Math.random() * Math.min(.65,1-duration))
+      else source.start(at)
       source.stop(at + duration)
     }
 
@@ -235,7 +246,56 @@ export function createAudio() {
       voice(src, filter, delay, duration, level, pan, attack)
     }
 
+    // Short, slightly detuned double strike, with a much softer high partial.
+    function pluck(at,hz,length,gain,pan=0){
+      tone(at,hz*1.012,hz,length,gain,'sine',pan,.003)
+      tone(at+.004,hz*2.013,hz*2,length*.48,gain*.31,'sine',-pan)
+      tone(at+.032,hz*.997,hz*.997,length,gain*.23,'sine',-pan,.009)
+    }
     switch (name) {
+      case 'landmark':
+        bus=bed.point
+        if(index==='mountain'){
+          // Small suspended bells in the temple garden.
+          pluck(0,1174.66,1.8,.013)
+          pluck(.18+Math.random()*.32,880,2.1,.009)
+        }else if(index==='arctic'){
+          rush(0,165,440,.95,.026,0,.32)
+          rush(.33,410,95,.95,.042,0,.23)
+        }else{
+          rush(0,390,2100,.92,.061,0,.36)
+          rush(.48,1800,410,.98,.054,0,.29)
+        }
+        break
+      case 'ui':
+        if(now-lastUI<.065)return
+        lastUI=now
+        rush(0,3600*human,880,.036,.105)
+        tone(.002,480*human,170,.061,.084,'triangle')
+        tone(.012,1175*human,1175,.072,.022)
+        break
+      case 'round': {
+        const {phase,won}=index
+        if(phase==='countdown'){
+          rush(0,380,1700,.36,.15,0,.072)
+          pluck(.048,440,.31,.095,-.17)
+          pluck(.141,587.33,.36,.085,.17)
+        }else if(phase==='live'){
+          tone(0,224,69,.19,.19,'triangle')
+          rush(0,3900,620,.13,.22)
+          pluck(.005,880,.24,.135)
+        }else if(phase==='break'||phase==='finished'){
+          const end=phase==='finished'
+          // Leave space for the elimination chord to finish its attack.
+          const t=won?.48:.12
+          const notes=won?[293.66,440,587.33,739.99,880]:[329.63,293.66,220,196,146.83]
+          rush(t,won?290:1380,won?3400:175,.68,.18,0,.14)
+          tone(t+.07,won?146.83:110,won?146.83:73.42,end?1.82:.86,.175,'sine',0,.05)
+          for(let i=0;i<(end?5:2);i++)
+            pluck(t+i*.123,notes[i],end?1.21:.57,.129-i*.012,i%2?.28:-.28)
+        }
+        break
+      }
       case 'slash':
         rush(.025,360,2600,.18,.39,.2,.04)
         rush(.095,2400,270,.21,.25,-.28,.018)
@@ -289,18 +349,26 @@ export function createAudio() {
         if (!burst) rush(.19, 630, 137, .53, .2, -.15)
         break
       }
-      case 'hit':
-        rush(.018, 4200, 1100, .056, .44)
-        tone(.018, 1200 * human, 465, .081, .33, 'triangle')
-        tone(.037, 1580, 1568, .134, .115)
+      case 'hit': {
+        hitRun=now-lastHit<.42?Math.min(hitRun+1,3):0
+        lastHit=now
+        const pitch=[1,1.122,1.26,1.335][hitRun]
+        rush(.008,4200*human,1100,.052,.39)
+        tone(.009,1160*human,385,.074,.29,'triangle')
+        tone(.021,227*human,95,.109,.195)
+        rush(.027,2800,640,.048,.22)
+        pluck(.025,1174.66*pitch,.14,.118)
+        if(index.head)pluck(.052,2349.32,.234,.112)
         break
+      }
       case 'kill': {
         // Briefly make room for the ascending, streak-sensitive reward chord.
-        effects.gain.cancelScheduledValues(now)
-        effects.gain.setTargetAtTime(0.41, now, 0.009)
+        if(effects.gain.cancelAndHoldAtTime)effects.gain.cancelAndHoldAtTime(now)
+        else effects.gain.cancelScheduledValues(now)
+        effects.gain.setTargetAtTime(1-.59*(levels.volFeedback??1), now, 0.009)
         effects.gain.setTargetAtTime(1, now + 0.16, 0.081)
-        chain = now - lastKill < 3 ? Math.min(3, chain + 1) : 0
-        lastKill = now
+        const chain = Math.min(3,(index.streak??1)-1)
+        if(index.head)pluck(.012,2349.32,.24,.116)
         tone(.019, 248, 55, .28, .49, 'triangle')
         rush(.014, 4200, 490, .21, .53)
         rush(.046, 460, 5800, .49, .19, -.3, .143)
@@ -319,7 +387,7 @@ export function createAudio() {
       }
       case 'step': {
         const {distance, pan, speed = 5, sneak = false} = index
-        if (!Number.isFinite(speed) || speed < .4) return
+        if (index.silent || !Number.isFinite(speed) || speed < .4) return
         const remote = distance !== undefined
         const side = remote ? (distantFoot *= -1) : (foot *= -1)
         const run = Math.min(1, Math.max(0, (speed - 4) / 4))
@@ -394,14 +462,25 @@ export function createAudio() {
         rush(.084,290,1100,.29,.135,0,.07)
         break
       case 'jump':
-        rush(0, 240, 1780, 0.38, 0.32, 0, 0.04)
-        tone(0, 91, 158, 0.23, 0.083)
+        rush(0, 240, 1780*human, 0.34, 0.29, 0, 0.04)
+        rush(.015,1250*human,510,.095,.17,foot*.19)
+        tone(0, 91*human, 158, 0.23, 0.083)
         break
-      case 'land':
-        rush(0, 760, 125, 0.28, 0.61)
-        tone(0, 134, 44, 0.23, 0.24)
-        rush(0.045, 2700, 530, 0.19, 0.16, 0.32)
+      case 'land': {
+        const weight=.52+.58*(index.strength??.75)
+        const side=foot*.21
+        rush(0,760*human,125,.28,.59*weight,side)
+        tone(0,134*human,44,.23,.24*weight)
+        rush(.046*human,615,130,.18,.36*weight,-side)
+        if(index.surface==='metal'){
+          tone(.003,378*human,366*human,.29,.066*weight)
+          rush(.017,3720,1100,.082,.28*weight,-side)
+        }else if(index.surface==='snow'){
+          for(let i=0;i<5;i++)
+            rush(.012+i*.024,1800+Math.random()*1800,330,.093,.149*weight,i%2?side:-side,.009)
+        }else rush(.045,2700*human,530,.19,.16*weight,-side)
         break
+      }
       case 'slide':
         rush(0, 730, 155, 0.9, 0.48, -0.28, 0.047)
         rush(0.03, 3600, 520, 0.87, 0.17, 0.37, 0.12)
@@ -434,5 +513,5 @@ export function createAudio() {
     }
   }
 
-  return { unlock, play, mute, remoteStep, environment, volumes, lobbyMusic }
+  return { unlock, play, mute, remoteStep, environment, volumes, lobbyMusic, round }
 }

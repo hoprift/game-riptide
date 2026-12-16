@@ -7,6 +7,7 @@ const skull = '<path fill-rule="evenodd" d="M3 6L8 2H16L21 6V15L17 17V21H14V18H1
 const icon = path => '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + path + '</svg>'
 
 export function createHUD() {
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const panel = document.createElement('div')
   panel.id = 'rt-hud'
   panel.innerHTML = `
@@ -31,10 +32,11 @@ export function createHUD() {
     <div class="rt-blocked" role="img" aria-label="Schussweg blockiert" hidden></div>
     <div class="rt-metrics"><span class="rt-fps" hidden></span><span id="duel-ping" hidden></span></div>
     <div class="rt-hit"><i></i><i></i><i></i><i></i>
+      <span class="rt-burst" aria-hidden="true"></span>
       <svg viewBox="0 0 24 12" fill="currentColor"><path d="M1 2l6 4 5-6 5 6 6-4-3 9H4Z"/></svg>
     </div>
     <div class="rt-reward">
-      <div class="rt-medal">${icon(skull)}</div>
+      <div class="rt-medal"><span aria-hidden="true"></span>${icon(skull)}</div>
       <div><strong>ELIMINIERT</strong><small data-reason></small></div>
       <span class="rt-chain" hidden></span>
     </div>
@@ -91,15 +93,20 @@ export function createHUD() {
   }
   const short = {duration:185,easing:'ease-out'}
   function shot() {
+    if(reduced.matches)return
     reticle.animate([{transform:'scale(1.48)'},{transform:'scale(1)'}],short)
+  }
+  const burst=get('.rt-burst'),echo=get('.rt-medal span'),medal=get('.rt-medal svg')
+  // Keep the hold and fade even when players opt out of movement.
+  function show(el,frames,duration){
+    return el.animate(reduced.matches?frames.map(({opacity,offset})=>({opacity,offset})):frames,{duration})
   }
   const chain=get('.rt-chain')
   let markerAnimation,lastKill=-Infinity,streak=0,priority=0,lastHit=-Infinity
   function resetFeedback(){
     lastKill=lastHit=-Infinity
     streak=priority=0
-    markerAnimation?.cancel()
-    reward.getAnimations({subtree:true}).forEach(a=>a.cancel())
+    for(const el of [marker,reward,bull,fields.count])el.getAnimations({subtree:true}).forEach(a=>a.cancel())
   }
   function hit(killed,head,reason='HOLOGRAMM') {
     const now=performance.now()
@@ -111,12 +118,20 @@ export function createHUD() {
       marker.classList.toggle('rt-critical',head)
       marker.classList.toggle('rt-final',killed)
       markerAnimation?.cancel()
-      markerAnimation=marker.animate([
+      markerAnimation=show(marker,[
         {opacity:1,transform:'scale(1.42)'},
         {opacity:1,transform:'scale(.91)',offset:.18},
         {opacity:1,transform:'scale(1)',offset:.36},
         {opacity:0,transform:'scale(1.13)'}
-      ],{duration:killed?410:head?310:205})
+      ],killed?410:head?310:205)
+      if(!reduced.matches&&(killed||head)){
+        burst.getAnimations().forEach(a=>a.cancel())
+        burst.animate([
+          {opacity:0,scale:'.52'},
+          {opacity:1,scale:'.87',offset:.27},
+          {opacity:0,scale:killed?'1.55':'1.12'}
+        ],{duration:killed?350:215})
+      }
     }
     if (!killed) return
     streak=now-lastKill<3500?streak+1:1
@@ -127,15 +142,19 @@ export function createHUD() {
     set('reason',head?'KOPFTREFFER':reason)
     bull.getAnimations().forEach(a=>a.cancel())
     reward.getAnimations({subtree:true}).forEach(animation=>animation.cancel())
-    reward.animate([
+    show(reward,[
       {opacity:0,transform:'scale(.88) translateY(10px)'},
       {opacity:1,transform:'scale(1.05)',offset:.08},
       {opacity:1,transform:'scale(1)',offset:.14},
       {opacity:1,transform:'scale(1)',offset:.78},
       {opacity:0,transform:'translateY(-18px)'}
-    ],{duration:1200})
-    get('.rt-medal svg').animate([{transform:'rotate(-30deg) scale(1.6)'},{transform:'none'}],short)
+    ],1200)
+    if(reduced.matches)return streak
+    echo.animate([{opacity:1,scale:'.96'},{opacity:0,scale:'1.85'}],{duration:395,easing:'ease-out'})
+    if(streak>1)chain.animate([{scale:'1.7',rotate:'-9deg'},{scale:'1',rotate:'0deg'}],{duration:290,easing:'ease-out'})
+    medal.animate([{transform:'rotate(-30deg) scale(1.6)'},{transform:'none'}],short)
     fields.count.animate([{transform:'scale(1.7)',color:'var(--orange)'},{transform:'none'}],{duration:350,easing:'ease-out'})
+    return streak
   }
   function discHit(distance,center){
     hit(false,false)
@@ -143,7 +162,7 @@ export function createHUD() {
     bull.textContent=(center?'VOLLTREFFER':'TREFFER')+'  ·  '+Math.round(distance)+' m'
     bull.hidden=false
     bull.getAnimations().forEach(a=>a.cancel())
-    bull.animate([{opacity:1,translate:'0 6px'},{opacity:1,translate:'0 0',offset:.65},{opacity:0,translate:'0 -6px'}],{duration:1100})
+    show(bull,[{opacity:1,translate:'0 6px'},{opacity:1,translate:'0 0',offset:.65},{opacity:0,translate:'0 -6px'}],1100)
   }
   return {update,hit,shot,configure,discHit,resetFeedback}
 }

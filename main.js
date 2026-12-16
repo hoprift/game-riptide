@@ -10,6 +10,7 @@ import {createHolograms,updateTargets,updateDiscs} from './training.js'
 import {createSight} from './sight.js'
 import {createProps} from './props.js'
 import {createMovement} from './movement.js'
+import {createCameraFeel} from './camera-feel.js'
 import {createAvatar} from './avatar.js'
 import {createWeapon} from './arsenal.js'
 import {createAudio} from './audio.js'
@@ -109,7 +110,8 @@ function danceTime(){
   stopDance()
 }
 let yaw=0,pitch=0,aim=0,kills=0,time=0,fire=0,cooldown=0
-let foot=0,bob=0,steps=0,dryTime=1
+const cameraFeel=createCameraFeel()
+let foot=0,steps=0,dryTime=1
 const recoil=createRecoil()
 const sight=new V(0,0,-1)
 let fps=0,frames=0,sampleStart=performance.now()
@@ -146,6 +148,10 @@ addEventListener('keydown',unlockLobby,{once:true})
 third=settings.value.third
 muted=settings.value.muted
 sound.mute(muted)
+document.addEventListener('click',event=>{
+  const control=event.target.closest('button:enabled')
+  if(control&&(!control.hasAttribute('data-model')||!started))sound.play('ui')
+},true)
 const equipment=createEquipment(loadout,settings,config=>{
   sound.play('purchase')
   fire=cooldown=aim=0
@@ -179,8 +185,8 @@ const party=createParty({
       const point=impacts.get(data.sequence)??feet.clone().add(new V(0,enemy.height*.7,0))
       impacts.delete(data.sequence)
       hitEffects.impact(point,data.killed,data.head,data.damage,feet,enemy.height)
-      hud.hit(data.killed,data.head,'DUELL')
-      sound.play(data.killed?'kill':'hit',loadout.index)
+      const streak=hud.hit(data.killed,data.head,'DUELL')
+      sound.play(data.killed?'kill':'hit',{head:data.head,streak})
       if(data.killed)arena.removeOpponent()
     }else{
       const enemy=arena.targets[0].bot.root.position
@@ -189,6 +195,7 @@ const party=createParty({
     }
   },
   phase(state){
+    sound.round(state)
     if(state.phase!=='live'){keys.clear();requested=false;stopDance()}
     if(state.phase==='break'||state.phase==='finished'){
       if(settings.isOpen)settings.close()
@@ -266,7 +273,8 @@ function resetPlayer(next){
   loadout.restart()
   discHits=0
   for(const plate of discs)plate.wait=0
-  yaw=pitch=aim=kills=time=fire=cooldown=foot=bob=steps=0
+  yaw=pitch=aim=kills=time=fire=cooldown=foot=steps=0
+  cameraFeel.reset()
   recoil.reset()
   for(const t of targets){t.hp=100;t.wait=0;t.bot.root.visible=true}
   for(const c of chips)c.m.visible=false
@@ -491,8 +499,8 @@ function pulse(index,angle){
     victim.wait=2.4
     victim.bot.root.visible=false
   }
-  hud.hit(killed,head)
-  sound.play(killed?'kill':'hit',index)
+  const streak=hud.hit(killed,head)
+  sound.play(killed?'kill':'hit',{head,streak})
   hitEffects.impact(impact,killed,head,damage,victim.bot.root.position)
 }
 const eye=new V(),offset=new V()
@@ -510,7 +518,7 @@ function animate(dt){
   const indoor=world===solo?player.position.z<-28:world.map==='frostwerk'&&inLab(player.position)
   sound.environment({zone:world===solo?'coast':world.map==='momiji'?'mountain':'arctic',active,indoor,yaw})
   if(live&&(active||equipment.open))player.update(dt,keys,yaw,event=>{
-    if(event!=='step')return sound.play(event)
+    if(event!=='step')return sound.play(event,{surface:surfaceAt(player.position),strength:player.land})
     if(player.silent)return
     steps++
     sound.play('step',{speed:Math.hypot(player.velocity.x,player.velocity.z),sneak:player.sneak,surface:surfaceAt(player.position)})
@@ -523,7 +531,6 @@ function animate(dt){
   dryTime=reload?1:dryTime+dt
   const speed=Math.hypot(v.x,v.z)
   foot=grounded&&!mantle?damp(foot,p.y,25,dt):p.y
-  bob+=dt*speed*1.6
   aim=damp(aim,keys.has('Mouse2')&&!reload&&!mantle&&draw===1&&!catalog[index].melee?1:0,16,dt)
   recoil.update(dt)
   // Three quarters move the camera. The rest offsets the reticle and its ray together.
@@ -531,12 +538,14 @@ function animate(dt){
   fire=Math.max(0,fire-dt/(catalog[index].animation??.15))
   const automatic=keys.has('Mouse0')&&catalog[index].automatic
   cooldown=automatic&&!reload&&cooldown>0 ? cooldown-dt : Math.max(0,cooldown-dt)
-  eye.set(p.x,foot+1.61-.62*crouch-.055*land+(grounded&&!slide?.022*Math.min(speed/5,1)*Math.sin(bob):0),p.z)
-  camera.rotation.set(pitch+recoil.y*.75,yaw-recoil.x*.75,slide?-.035:0,'YXZ')
+  const scoped=index===3&&aim>.64&&keys.has('Mouse2')&&!reload&&!mantle&&active&&live
+  const feel=cameraFeel.update(dt,{player,yaw,aim,third:thirdPerson(),intensity:settings.value.cameraMotion,
+    enabled:active&&live&&!scoped&&!elimination.down&&emoteTime==null})
+  eye.set(p.x,foot+1.61-.62*crouch+feel.height,p.z)
+  camera.rotation.set(pitch+recoil.y*.75,yaw-recoil.x*.75,feel.roll,'YXZ')
   camera.position.copy(eye)
   const zoom=index===3?45:20
-  const scoped=index===3&&aim>.64&&keys.has('Mouse2')&&!reload&&!mantle&&active&&live
-  camera.fov=damp(camera.fov,74-zoom*aim+Math.max(0,speed-5)*1.5,12,dt)
+  camera.fov=damp(camera.fov,74-zoom*aim+feel.fov,12,dt)
   let outside=(thirdPerson()||(world===solo&&emoteTime!=null))&&!elimination.down&&!scoped
   if(elimination.down)elimination.apply(camera,p.y)
   if(outside){

@@ -21,6 +21,7 @@ function resetDamage(){
 }
 
 export function createPartyUI({send,leave,equipment}){
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const lobby=$('lobby')
   document.body.insertAdjacentHTML('beforeend',`
     <dialog class="ui-panel" id="party-entry" aria-labelledby="party-title">
@@ -220,13 +221,21 @@ export function createPartyUI({send,leave,equipment}){
     start.hidden=!host
     start.disabled=!both
   }
+  function tick(element,value,animate){
+    if(element.textContent===String(value))return
+    element.textContent=value
+    if(!animate||reduced.matches)return
+    element.getAnimations().forEach(a=>a.cancel())
+    element.animate([{scale:'1.2'},{scale:'.96',offset:.65},{scale:'1'}],{duration:245,easing:'ease-out'})
+  }
   function showMatch(me,other){
     const {phase,winner,remaining}=state
     $('duel-you').textContent=me.name
     $('duel-other').textContent=other.name
-    $('duel-left').textContent=me.score
-    $('duel-right').textContent=other.score
-    $('duel-hp').textContent=me.hp
+    tick($('duel-left'),me.score,phase!=='countdown')
+    tick($('duel-right'),other.score,phase!=='countdown')
+    tick($('duel-hp'),me.hp,phase==='live')
+    hud.style.setProperty('--hp-width',me.hp+'%')
     $('duel-bar').style.width=me.hp+'%'
     const hp=Math.max(0,Math.min(100,me.hp))
     const color=hp>=55
@@ -242,7 +251,8 @@ export function createPartyUI({send,leave,equipment}){
     if(result.hidden)return
     const count=Math.ceil(remaining/1000)
     const win=winner===me.id
-    $('duel-outcome').textContent=phase==='countdown'?count:end?(win?'Sieg':'Niederlage'):(win?'Rundensieg':'Runde verloren')
+    result.classList.toggle('pt-win',win)
+    tick($('duel-outcome'),phase==='countdown'?count:end?(win?'Sieg':'Niederlage'):(win?'Rundensieg':'Runde verloren'),phase==='countdown')
     const level=state.map==='momiji'?'Momiji':'Frostwerk'
     $('duel-caption').hidden=phase==='countdown'
     $('duel-caption').textContent=end?level+' · '+me.score+' : '+other.score:'Nächste Runde in '+count+' s'

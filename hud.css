@@ -77,6 +77,11 @@ body:not(.duel) #duel-ping,#duel-ping:empty{display:none}
 .rt-hit {filter:drop-shadow(0 1px 1.5px #001020);color:white}
 .rt-hit.rt-final {color:var(--mint)}
 .rt-hit.rt-critical {color:#ffd05c}
+.rt-burst {
+  position:absolute;inset:-31px;opacity:0;pointer-events:none;
+  background:repeating-conic-gradient(from 13deg,currentColor 0 4deg,transparent 4deg 45deg);
+  mask:radial-gradient(circle closest-side,transparent 71%,black 73% 98%,transparent);
+}
 #rt-hud .rt-hit svg {display:none;position:absolute;left:-9px;top:-25px;width:18px;height:9px}
 #rt-hud .rt-hit.rt-critical svg {display:block}
 .rt-metrics span {background:var(--glass);padding:7px 10px;border-radius:4px;color:var(--mint);letter-spacing:1px}
@@ -110,6 +115,7 @@ body:not(.duel) #duel-ping,#duel-ping:empty{display:none}
 }
 .rt-reward.rt-critical {--accent:#ffd05c}
 .rt-medal {
+  position:relative;
   padding:5px;
   background:var(--accent);
   color:var(--ink);
@@ -118,6 +124,7 @@ body:not(.duel) #duel-ping,#duel-ping:empty{display:none}
   border:1px solid white;
   box-shadow:0 1px 6px #031622a0;
 }
+.rt-medal span {position:absolute;inset:-2px;border-radius:inherit;border:1px solid var(--accent);opacity:0}
 #rt-hud .rt-medal svg {rotate:-45deg;width:20px;height:20px}
 .rt-reward strong {font-size:17px;letter-spacing:.2px}
 .rt-reward small {display:block;color:var(--accent);margin-top:4px}
@@ -148,6 +155,10 @@ body:not(.duel) #duel-ping,#duel-ping:empty{display:none}
 .rt-slot.rt-knife {height:43px;--profile:url('/karambit.svg')}
 .rt-slot.rt-knife span {width:92px;height:44px}
 .rt-slot.rt-active {color:var(--mint)}
+@media(prefers-reduced-motion:no-preference){
+  .rt-slot.rt-active span{animation:slot-select .21s ease-out;transform-origin:right center}
+  @keyframes slot-select{from{scale:.91}55%{scale:1.04}to{scale:1}}
+}
 .rt-stock,.rt-location,.rt-score,.rt-metrics,.rt-reward {scale:var(--ui)}
 .rt-location,.rt-metrics {transform-origin:left top}
 .rt-score {transform-origin:right top}

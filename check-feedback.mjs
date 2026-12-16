@@ -22,6 +22,11 @@ try{
         animate(0)
         return {mantle:m.mantle,metal:surfaceAt(new V(11,.05,2)),snow:surfaceAt(new V(0,0,17))}
       }
+      window.checkStreak=()=>{
+        hud.resetFeedback()
+        hud.hit(true,false)
+        return hud.hit(true,true)
+      }
       window.testImpact=()=>{
         moveTo(solo)
         third=false
@@ -55,6 +60,8 @@ try{
   assert.ok(result.count>0)
   assert.ok(await page.locator('.rt-hit.rt-final.rt-critical').count())
   assert.ok((await page.locator('.rt-damage-number:visible').first().textContent()).includes('100'))
-  await page.screenshot({path:'progress/102-Treffer.jpg',quality:94})
+  await page.screenshot({path:'progress/133-Treffer.jpg',quality:94})
+  await page.emulateMedia({reducedMotion:'reduce'})
+  assert.equal(await page.evaluate(()=>window.checkStreak()),2)
   assert.deepEqual(errors,[])
 }finally{await browser.close()}

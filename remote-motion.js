@@ -46,6 +46,7 @@ export function createMotionBuffer(){
     }
     if(b&&at>a.stamp){
       const t=(at-a.stamp)/(b.stamp-a.stamp)
+      if(a.index===b.index&&b.draw>=a.draw)out.draw=a.draw+(b.draw-a.draw)*t
       for(const key of channels){
         const x=a[key]??0
         out[key]=x+((b[key]??0)-x)*t

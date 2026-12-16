@@ -1,1 +1,1 @@
-Trefferfeedback im Browser geprüft. Weiß markiert Körpertreffer, Gold mit Krone Kopftreffer und ein Ring die Eliminierung. Die 3D-Splitter teilen sich einen Zeichenvorgang.
+Treffer, Eliminierungen, Serien, Lebensleiste und Rundenwechsel aktualisiert. Countdown und Tab geprüft bei 360, 650 und 1080 Pixel Höhe mit und ohne reduzierte Bewegung.

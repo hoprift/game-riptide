@@ -1,1 +1,1 @@
-Alle drei Modelle haben eigene Wechselanimationen. Die Effekte laufen in beiden Perspektiven mit beiden Designs. 1.200 Animationsschritte erfolgreich geprüft.
+Die Hände federn Schritte und Richtungswechsel ab. Im Stand atmet der Avatar mit festem Fußkontakt. Schultern, Kopf und Arme bewegen sich versetzt. Bei 30, 60 und 144 FPS geprüft.

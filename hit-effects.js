@@ -1,5 +1,7 @@
 import {BoxGeometry, Color, InstancedMesh, MeshBasicMaterial, Object3D, OctahedronGeometry, Vector3} from 'three'
 
+const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
+
 // Each line describes one slice of the standing figure. Release the helmet
 // first, then the shoulders and boots, like a scan moving down.
 const rows=[
@@ -109,11 +111,12 @@ function createNumbers(){
       projected.copy(n.point).project(camera)
       n.el.hidden=age>=.9||projected.z< -1||projected.z>1||Math.abs(projected.x)>1.05||Math.abs(projected.y)>1.05
       if(n.el.hidden)continue
-      const pop=age<.09?.76+age*5:1+.21*Math.max(0,1-(age-.09)/.14)
+      const pop=reduced?.matches?1:age<.09?.76+age*5:1+.21*Math.max(0,1-(age-.09)/.14)
       const offset=Math.min(w*.14,Math.max(54,h*.42/camera.position.distanceTo(n.point)))
       const cx=(projected.x+1)*w*.5
       const x=Math.min(w-46,Math.max(46,cx+(cx+offset>w-46?-offset:offset)))
-      const y=Math.min(h-32,Math.max(32,(1-projected.y)*h*.5-18-55*age))
+      const lift=reduced?.matches?0:45*(1-(1-age)**2)
+      const y=Math.min(h-32,Math.max(32,(1-projected.y)*h*.5-18-lift))
       n.el.style.opacity=String(Math.min(1,(.9-age)/.28))
       n.el.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) scale(calc('+pop+' * var(--ui,1)))'
     }
@@ -151,6 +154,7 @@ export function createHitEffects(){
   }
   function impact(position,killed,head,damage,feet,height=1.81){
     numbers.add(position,feet,damage,head,killed)
+    if(reduced?.matches)return
     if(killed&&feet)dissolve.start(feet,head,height)
     const n=killed?44:head?12:7
     const phase=Math.random()*Math.PI*2

@@ -1,0 +1,15 @@
+{
+ "environment": {
+  "preset": "day",
+  "shadows": "low",
+  "fog": {
+   "enabled": true,
+   "density": 0.009
+  },
+  "background": "#99deff",
+  "fogColor": "#ffefd7",
+  "fogMode": "exp2",
+  "presetLights": true
+ },
+ "lights": []
+}

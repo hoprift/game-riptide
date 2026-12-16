@@ -35,6 +35,7 @@ const storage='riptide.settings.v1'
 const defaults={
   volSelf:.55,volOpponent:.8,volShots:.85,volMusic:.3,volWorld:.8,volFeedback:1,
   variants:[1,1,1,1,1],
+  cameraMotion:matchMedia('(prefers-reduced-motion: reduce)').matches?0:1,
   fps:false, ping:false, shadows:true, hudScale:1, scale:1, sensitivity:1, third:false, muted:false,
   crosshair:{color:'#ffffff', gap:6, length:7, thickness:2, dot:true, outline:true},
   bindings:Object.fromEntries(codes.map(key=>[key,key]))
@@ -42,7 +43,8 @@ const defaults={
 const ranges={
   volSelf:[0,1,.01,'Eigene Bewegungen'],volOpponent:[0,1,.01,'Gegnerische Schritte'],
   volShots:[0,1,.01,'Schüsse'],volMusic:[0,1,.01,'Lobby-Musik'],
-  volWorld:[0,1,.01,'Umgebung'],volFeedback:[0,1,.01,'Treffer & Kaufmenü'],
+  volWorld:[0,1,.01,'Umgebung'],volFeedback:[0,1,.01,'Treffer & Menüs'],
+  cameraMotion:[0,1,.05,'Kamerabewegung'],
   hudScale:[.65,1.5,.05,'HUD-Größe'],scale:[.5,1.5,.05,'Auflösung'],sensitivity:[.1,4,.05,'Mausempfindlichkeit'],
   gap:[0,20,1,'Abstand'],length:[1,25,1,'Länge'],thickness:[1,8,1,'Stärke']
 }
@@ -121,6 +123,7 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
       <section>
         <h3 class="ui-label">Bild</h3>
         ${slider('scale')}
+        ${slider('cameraMotion')}
         ${toggle('shadows','Dynamische Schatten')}
         <h3 class="ui-label">Spielanzeige</h3>
         ${slider('hudScale')}
@@ -186,7 +189,7 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
       else el.value=v
       if(el.type==='range'){
         el.style.setProperty('--value',((v-el.min)/(el.max-el.min)*100)+'%')
-        find('[data-for="'+k+'"]').textContent=volumes.includes(k)||k==='scale'||k==='hudScale'||k==='sensitivity'?Math.round(v*100)+' %':v+' px'
+        find('[data-for="'+k+'"]').textContent=volumes.includes(k)||k==='scale'||k==='hudScale'||k==='cameraMotion'||k==='sensitivity'?Math.round(v*100)+' %':v+' px'
       }
     }
     for(const el of all('[data-bind]')){
@@ -234,7 +237,7 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
     if(d.slot!==undefined){cfg.variants[d.slot]=+d.variant;commit()}
     if(d.reset!==undefined){
       const base=structuredClone(defaults)
-      for(const k of [['scale','hudScale','fps','ping','shadows'],['bindings','sensitivity'],['crosshair'],['variants'],volumes][tab])cfg[k]=base[k]
+      for(const k of [['scale','cameraMotion','hudScale','fps','ping','shadows'],['bindings','sensitivity'],['crosshair'],['variants'],volumes][tab])cfg[k]=base[k]
       commit(tabs[tab]+' zurückgesetzt')
     }
   }

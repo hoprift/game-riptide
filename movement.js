@@ -5,6 +5,13 @@ const stepHeight = 0.36
 const epsilon = 1e-6
 const { clamp } = MathUtils
 
+// Keep a firm acceleration limit at speed and settle gently on the last few cm/s.
+function approach(value, target, rate, dt) {
+  const delta = target - value
+  if (Math.abs(delta) < .04) return target
+  return value + clamp(delta * -Math.expm1(-45*dt), -rate*dt, rate*dt)
+}
+
 // Feet are the origin. A circular footprint lets the player skim around corners.
 export function createMovement(boxes,minZ=-68) {
   const p = new Vector3(0, 0, 18)
@@ -14,6 +21,13 @@ export function createMovement(boxes,minZ=-68) {
   let climbing = false, duration = 0, jumpBase = 0, reach = 0
   let jumpHeld = false, duckHeld = false, standUntilRelease = false
   let jumpBuffer = 0, grace = 0, slideTime = 0, cooldown = 0, stride = 0
+  let impact = 0, impactAge = 0
+  let wallContact = false
+
+  function land(strength) {
+    impact = player.land = strength
+    impactAge = 0
+  }
 
   function overlaps({min, max}, px=p.x, pz=p.z) {
     const x = px - clamp(px, min.x, max.x)
@@ -48,7 +62,8 @@ export function createMovement(boxes,minZ=-68) {
       duration=.21+.145*(max.y-p.y)
       climbing=true
       player.grounded=player.sneak=player.slide=player.silent=false
-      reach=jumpBuffer=grace=slideTime=stride=player.land=0
+      reach=jumpBuffer=grace=slideTime=stride=0
+      land(0)
       v.set(0,0,0)
       event('mantle')
       return
@@ -66,11 +81,12 @@ export function createMovement(boxes,minZ=-68) {
       climbing=false
       player.grounded=true
       player.mantle=0
-      player.land=.26
+      land(.26)
     }
   }
 
   function horizontal(dt, height) {
+    wallContact = false
     p.x += v.x * dt
     p.z += v.z * dt
     if (player.grounded) {
@@ -96,6 +112,7 @@ export function createMovement(boxes,minZ=-68) {
         p.x += x * (radius - dist)
         p.z += z * (radius - dist)
         const into = Math.min(0, x*v.x + z*v.z)
+        if (into<0) wallContact = true
         v.x -= x * into
         v.z -= z * into
         changed = true
@@ -103,10 +120,12 @@ export function createMovement(boxes,minZ=-68) {
       if (!changed) break
     }
     if (Math.abs(p.x) > 16 - radius) {
+      wallContact = true
       p.x = Math.sign(p.x)*(16 - radius)
       v.x = 0
     }
     if (p.z > 21 - radius || p.z < minZ + radius) {
+      wallContact = true
       p.z = clamp(p.z,minZ+radius,21-radius)
       v.z = 0
     }
@@ -120,17 +139,18 @@ export function createMovement(boxes,minZ=-68) {
       if (b.max.y <= p.y + epsilon) floor = Math.max(floor, b.max.y)
       if (b.min.y >= p.y + height - epsilon) ceiling = Math.min(ceiling, b.min.y)
     }
+    // Integrate the whole arc so that jump height is independent of substep size.
+    p.y += (v.y - 12 * dt) * dt
     v.y -= 24 * dt
-    p.y += v.y * dt
     if (p.y + height > ceiling) {
       p.y = ceiling - height
       v.y = 0
     }
-    player.grounded = p.y <= floor + snap && v.y <= 0
+    player.grounded = p.y <= floor + snap + epsilon && v.y <= 0
     if (player.grounded) {
       reach=0
       if (v.y < -3.2) {
-        player.land=clamp((-v.y-2.5)/7,0,1)
+        land(clamp((-v.y-2.5)/7,0,1))
         event('land')
       }
       p.y = floor
@@ -174,7 +194,10 @@ export function createMovement(boxes,minZ=-68) {
     const h = dt / count
     for (let i=0; i<count; i++) {
       cooldown -= h
-      player.land=Math.max(0,player.land-5*h)
+      if (player.land>0) {
+        impactAge+=h
+        player.land=impact*(1-MathUtils.smoothstep(impactAge,0,.09+.1*impact))
+      }
       if (climbing) { climb(h); continue }
       grace = player.grounded ? 0.1 : grace - h
       if (jumpBuffer > 0 && grace > 0) {
@@ -189,7 +212,7 @@ export function createMovement(boxes,minZ=-68) {
       }
       if (jumpBuffer > 0 && grace > 0) {
         jumpBuffer = grace = slideTime = 0
-        player.land=0
+        land(0)
         v.y = 8.4
         player.grounded = false
         event('jump')
@@ -210,14 +233,33 @@ export function createMovement(boxes,minZ=-68) {
         v.z = (vx*Math.sin(angle) + v.z*Math.cos(angle))*scale
       } else {
         const target = duck || player.crouch > 0.25 ? 2.2 : silent ? 2.8 : sprint ? 8.6 : 5.3
-        // Brake against the old direction quickly, ease out the final part of a turn.
-        const reversal = clamp(-(v.x*dx+v.z*dz)/target,0,1)
-        const accel = player.grounded ? (x || z ? 53+48*reversal : 65) : (x || z ? 13 : 2)
-        const ax = dx*target - v.x, az = dz*target - v.z
-        const error=Math.hypot(ax,az)
-        const blend = error<.04 ? 1 : Math.min(player.grounded ? 1-Math.exp(-45*h) : 1, accel*h/error)
-        v.x += ax*blend
-        v.z += az*blend
+        if (player.grounded && !(x || z)) {
+          const brake = speed ? approach(speed,0,70,h)/speed : 0
+          v.x *= brake
+          v.z *= brake
+        } else if (player.grounded && !wallContact) {
+          // Grip across the new heading independently of acceleration along it.
+          // Changing strafe direction shouldn't leave a long diagonal drift.
+          const along = v.x*dx + v.z*dz
+          const across = v.z*dx - v.x*dz
+          const forward = approach(along,target,along<0 ? 100 : along>target ? 68 : 53,h)
+          const lateral = approach(across,0,76,h)
+          // A slight turn can finish accelerating before the last lateral drift ends.
+          const cap = Math.max(speed,target)
+          const nextSq = forward*forward + lateral*lateral
+          const scale = nextSq > cap*cap ? cap/Math.sqrt(nextSq) : 1
+          v.x = (dx*forward - dz*lateral)*scale
+          v.z = (dz*forward + dx*lateral)*scale
+        } else {
+          // A wall already removed the normal velocity. Extra lateral grip here
+          // would slow down a diagonal run along the wall on every substep.
+          const ax = dx*target - v.x, az = dz*target - v.z
+          const error = Math.hypot(ax,az)
+          const accel = player.grounded ? 76 : (x || z ? 13 : 2)
+          const blend = error ? Math.min(1,accel*h/error) : 0
+          v.x += ax*blend
+          v.z += az*blend
+        }
       }
       horizontal(h, height)
       vertical(h, height, event)

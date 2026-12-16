@@ -1,1 +1,1 @@
-Neue Hörprobe online. Drei Klangprofile, körperreichere Treffer, räumlicher Kill-Akkord und vier synchronisierte Signale je Nachladeanimation. Spitzenpegel 66 %.
+Neue Trefferklänge, Menüklicks und musikalische Rundensignale sind fertig. Die Landungen reagieren auf Boden und Fallhöhe. Stereo, Distanz, Hall, Lautstärke und leises Gehen sind in Chromium geprüft. Hörprobe in sounddesign.wav.

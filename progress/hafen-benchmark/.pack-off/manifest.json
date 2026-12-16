@@ -1,0 +1,172 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "scratch-hafen",
+  "name": "Hafen",
+  "revision": 1
+ },
+ "source": {
+  "world": "scratch-hafen",
+  "revision": 1,
+  "worldHash": "75ac013b6023d0ed970dd4777151d1d5c4af9c58c8f7baf7e20e6880eb8822d8"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -230,
+   -195,
+   -230
+  ],
+  "max": [
+   230,
+   195,
+   230
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "75ac013b6023d0ed970dd4777151d1d5c4af9c58c8f7baf7e20e6880eb8822d8",
+  "world.glb": "2629dc866bc2fc28dc6758b7e935c37d7a7f2736f500162f57b5df3eb7774ace",
+  "props.glb": "dda56de2a137084466fcdb9a000c005509ac991111be7cd62a0599ef86ae6fd0",
+  "colliders.json": "10348813eb3c9fae22544dd8f63fa37721f849c7647cca4c04333eb983c24ea7",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c78d3bf9bb24867fba133cb9dd34f69f29ca7c62865a7f3889b07a4b0d5f06f8",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 168116,
+  "drawCalls": 2366,
+  "solids": 6027,
+  "colliders": 156,
+  "lights": 0,
+  "levels": [
+   0
+  ],
+  "materials": 6,
+  "libraryProps": 24
+ },
+ "dependencies": {
+  "runtime": [],
+  "assets": [
+   {
+    "id": "c1208e3f-0af3-4c58-b45d-0e40d1cb4d75",
+    "revision": 1,
+    "key": "c1208e3f-0af3-4c58-b45d-0e40d1cb4d75@1",
+    "name": "Sole Produce Cart",
+    "instances": 3,
+    "lods": [
+     1308,
+     706,
+     286
+    ]
+   },
+   {
+    "id": "e58ecac5-cb22-4069-814b-86dc48c54d00",
+    "revision": 2,
+    "key": "e58ecac5-cb22-4069-814b-86dc48c54d00@2",
+    "name": "Sole Fruit Crate",
+    "instances": 5,
+    "lods": [
+     1048,
+     564,
+     230
+    ]
+   },
+   {
+    "id": "97b4ac0a-39e8-4a58-916e-cd2c1b3eb2ed",
+    "revision": 2,
+    "key": "97b4ac0a-39e8-4a58-916e-cd2c1b3eb2ed@2",
+    "name": "Sole Scooter",
+    "instances": 2,
+    "lods": [
+     1276,
+     689,
+     279
+    ]
+   },
+   {
+    "id": "129d4549-50a1-4c28-96b5-3df0dc951025",
+    "approved": 1,
+    "revision": 1,
+    "key": "129d4549-50a1-4c28-96b5-3df0dc951025@1",
+    "name": "Sole Tricolore Pennants",
+    "instances": 2,
+    "lods": [
+     272,
+     146,
+     58
+    ]
+   },
+   {
+    "id": "86a048e8-2173-46e8-b1f9-38fbe833a7dd",
+    "revision": 2,
+    "key": "86a048e8-2173-46e8-b1f9-38fbe833a7dd@2",
+    "name": "Sole Piazza Lamp",
+    "instances": 6,
+    "lods": [
+     768,
+     414,
+     167
+    ]
+   },
+   {
+    "id": "0568cdf7-f0f1-4929-a2a5-de3e522f46ad",
+    "revision": 2,
+    "key": "0568cdf7-f0f1-4929-a2a5-de3e522f46ad@2",
+    "name": "Sole Cafe Set",
+    "instances": 4,
+    "lods": [
+     976,
+     526,
+     214
+    ]
+   },
+   {
+    "id": "a6912822-3d3f-4ed6-8aee-8588af4b205c",
+    "revision": 2,
+    "key": "a6912822-3d3f-4ed6-8aee-8588af4b205c@2",
+    "name": "Sole Piazza Bench",
+    "instances": 2,
+    "lods": [
+     564,
+     304,
+     124
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 156,
+  "manual": 156,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

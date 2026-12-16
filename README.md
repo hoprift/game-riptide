@@ -64,6 +64,8 @@ In `balance.json` hat jedes Modell einen Eintrag. Die Reihenfolge entspricht den
 
 ## Einstellungen
 
+Unter **Grafik → Kamerabewegung** regelst du die Neigung in Kurven, das Abfedern bei Landungen und den zusätzlichen Bildwinkel im Sprint. Bei 0 % bleiben diese Effekte aus. Ist im Betriebssystem reduzierte Bewegung aktiviert, starten neue Profile bei 0 %. Die Einstellung **Audio → Treffer & Menüs** umfasst auch die Rundensignale.
+
 Im Partyraum wählt der Host unter **Waffenlayout** die gemeinsame Perspektive. **First Person** ist voreingestellt. Wie **Third Person** gilt die Auswahl für alle Runden und jede Revanche. Ein Wechsel vor dem Start setzt die Bereitschaft beider Spieler zurück. Im Duell bleibt die Perspektive auch bei Emotes gesperrt.
 
 In der Lobby oben rechts und nach Esc findest du die Einstellungen. Änderungen, der persönliche Kameramodus für die Shooting Range und Ton werden im localStorage dieses Browsers für diese lokale Adresse gespeichert. Die Schlüssel heißen `riptide.settings.v1` und `riptide.pair.v1`. Zurücksetzen betrifft den geöffneten Bereich. Eine neue Runde beginnt mit voller Munition und null Punkten.
@@ -75,6 +77,8 @@ In der Lobby oben rechts und nach Esc findest du die Einstellungen. Änderungen,
 - Unter Looks stehen für jedes Modell das Original und eine weitere Variante bereit. Solar, Neon, Glacier, Eclipse und Jungle sind voreingestellt.
 
 ## Entwicklung
+
+Das [Studio für den Feinschliff](http://127.0.0.1:4180/?polish) zeigt dieselbe Eingabefolge vor und nach den Bewegungsänderungen. Für die Hörprobe muss auch der Entwicklungsserver laufen. `node check-polish.mjs` rendert beide Clips mit dem Vergleichsstand `19b5580` aus der Git-Historie und der aktuellen Arbeitskopie. Der Test nutzt einen festen Zeitschritt, beide Kameraperspektiven und keine Schatten. `node check-audio.mjs` rendert die Hörprobe aus dem Audiocode.
 
 Nach dem Build prüft `node check-game.mjs` die lokale Produktionsversion in Playwright Chromium einschließlich Speichern, Tastentausch, HUD-Silhouetten und Bewegen. Dabei werden nur Dateien aus dem Build geladen. Die Screenshots entstehen mit reduzierter Auflösung, um die Grafikoption zu testen.
 
