@@ -1,96 +1,102 @@
-# Riptide · Cala Sol, Frostwerk und Momiji
+# Riptide
 
-Klicke in der Lobby unten auf die Karte neben **Spielen**. Im Dialog wählst du **Shooting Range** oder **1 gegen 1**. Die markierte Karte zeigt deine aktuelle Auswahl. Das Solo-Training benötigt einen Desktop-Browser mit WebGL 2, Maus und Tastatur. Vom Start aus geht es über den Platz mit dem Brunnen durch die Torbögen der Markthalle. 20 Trainingshologramme verteilen sich zwischen Ständen und Säulen. Sie kehren nach 2,4 Sekunden zurück und schießen nicht zurück. In der rechten Galerie bewegen sich sechs Zielscheiben, die 1,3 Sekunden nach einem Treffer wieder erscheinen. Das HUD zählt Scheibentreffer separat.
+Riptide is a browser-based arena shooter built with Three.js. Practice solo in Cala Sol or challenge a friend to a private 1v1 on Frostwerk or Momiji. A Rust server runs the party and keeps score.
 
-## Start
+![Riptide – Frostwerk’s cable car under the northern lights and Momiji’s lanterns at dusk](public/og-riptide.jpg)
 
-Die separate [Bayonet-Vorschau](http://127.0.0.1:5218/preview-bayonet/) läuft ebenfalls mit dem Entwicklungsserver. Mit `node preview-bayonet/render.mjs` lässt sie sich unter Windows mit Edge als eigenständige HTML-Datei exportieren.
+Click the map card next to **Play** (*Spielen*) in the lobby. Choose **Shooting Range** to explore Cala Sol’s market hall, where 20 training holograms respawn as you play. Head to the gallery on the right for six moving targets. The HUD tracks those hits separately.
 
-Einmal `npm ci` ausführen. Die gewünschten Dienste in eigenen Terminals starten. Für den Party-Server wird Rust mit Cargo und Unterstützung für Edition 2024 benötigt.
+Choose **1v1** (*1 gegen 1*) to play a friend. The host picks a map or lets the server draw one at random for each match. The first player to win two, three or five rounds takes the match. You switch sides after every point.
 
-- `npm run dev` öffnet den Spielserver unter http://127.0.0.1:5218/
-- `npm run live` stellt das Studio unter http://127.0.0.1:4180/ bereit. Es liest alle zwei Sekunden den aktuellen Stand aus dem lokalen Server. Statusmeldungen liegen in `progress/*.txt`, Bilder und Clips in `public/live/`. Die Hörprobe ist separat vom stummen Browsermitschnitt verfügbar.
+## Creating maps and props in Forma
 
-- `npm run party` startet Rust unter 127.0.0.1 auf Port 8790. Unter `/health` antwortet der Dienst mit `ok`. Der Solo-Modus funktioniert auch ohne Rust.
+Build all new maps and props in **Forma**. Keep static placements, colliders, lighting and environment settings in the Forma world. Use the Game Bridge to sync exports and pin revisions. The game loads the exported worlds for [Frostwerk](FROSTWERK.md) and [Momiji](MOMIJI.md). Cala Sol still uses the legacy Hafen map.
 
-## Frostwerk und Momiji im 1 gegen 1
+Read the [project rules](AGENTS.md) and [Forma workflow](docs/FORMA-WORKFLOW.md) before editing a world. The [migration notes](docs/FORMA-MIGRATION.md) track the remaining work.
 
-Über **Party** oben rechts oder **1 gegen 1** und **Spielen** den Namen eingeben und eine Party erstellen. Teile den Link oder den sechsstelligen Code. Die zweite Person öffnet den Link und bestätigt den Beitritt. Der Host wählt im Partyraum Frostwerk, Momiji oder Zufall und zwei, drei oder fünf Siege. Bei Zufall lost der Server für jedes Duell einschließlich Revanchen eine gemeinsame Karte aus. Unter `/momiji/index.html` zeigt der Entwicklungsserver aktuelle Baufortschritte und Aufnahmen. Eine Änderung setzt beide Zusagen zurück. Wenn beide bereit sind, startet der Host das Duell.
+## Run locally
 
-Über **Waffenlayout** wählt der Host **Festes Set** für beide Spieler oder **Freier Kauf**. Bei freiem Kauf startet jeder mit der eigenen Auswahl und kann sie während des Duells ändern. Ein festes Set gilt für das gesamte Duell und die Revanche. Es überschreibt die persönliche Auswahl im Browser nicht. Änderungen der Partyregeln setzen die Bereitschaft beider Spieler zurück.
+Use Node.js 22.12 or later, npm and a desktop browser with WebGL 2, a mouse and a keyboard. From the project root, run
 
-Nach jedem Punkt wechseln die Startseiten. Beide Spieler beginnen mit voller Lebensanzeige und aufgefüllter Ausrüstung. Esc öffnet während des Duells ein lokales Menü. Die Partie läuft weiter. Am Ende können beide **Revanche** wählen. Bis zur zweiten Zusage lässt sich die eigene Entscheidung zurückziehen. Sobald beide zustimmen, beginnt im selben Raum ein neuer Countdown bei 0:0 mit dem bisherigen Rundenziel. **Zur Party** bringt beide zurück in den Partyraum. Verlässt jemand das Duell, endet es und der verbleibende Spieler übernimmt die Party.
+```sh
+npm ci
+npm run dev
+```
 
-Für zwei Rechner im selben vertrauenswürdigen Netzwerk auf dem Host `npm run party` und `npm run lan` starten. Beide Spieler verwenden die von Vite angezeigte Netzwerkadresse. So enthält der kopierte Link die richtige Adresse. Die lokale Adresse 127.0.0.1 ist nur am selben Rechner verwendbar. Für öffentliches Hosting müssen Webclient und Rust-Dienst bereitgestellt werden. Der Webclient unterstützt `VITE_PARTY_URL` beim Build oder einen WebSocket-Proxy für `/party-ws`.
+Open [Riptide](http://127.0.0.1:5218/) to play solo. For a private match, install a stable Rust toolchain with Cargo and Rust 2024 support. Start the party server in a second terminal.
 
-Rust verwaltet Party, Countdown, Lebenspunkte, Punkte und Runden im Arbeitsspeicher. Ein Serverneustart beendet Partys. Bewegungen und geometrische Kontakte berechnet der Browser. Der Server prüft Phase, Runde und zeitliche Plausibilität. Das Spiel ist für private Partys ausgelegt.
+```sh
+npm run party
+```
 
-Ein roter Bogen zeigt beim Treffer kurz die Richtung des Gegners an. Bei höchstens 30 Lebenspunkten erscheint eine leichte Randwarnung. Weiß kennzeichnet einen Treffer, Gold einen Kopftreffer. Bei schnellen Eliminierungen im Training zählt die Medaille die Serie.
+Open **Party**, enter your name and select **Create** (*Erstellen*). Share the link or six-character code with your friend. Once both players select **Ready** (*Bereit melden*), the host can select **Start** (*Starten*).
 
-Gegnerische Schritte werden nach Abstand und Blickrichtung in Stereo gemischt. Schnee, Metall und Stein klingen unterschiedlich. In den Laboren und der Markthalle hörst du stärkeren Hall. Geduckte Schritte sind leiser. Halte **G**, um aufrecht und ohne Schritte zu gehen. Falls ein älteres Profil G schon verwendet, bleibt die alte Aktion erhalten. Die Ersatzbelegung findest du unter Steuerung bei „Lautlos gehen“.
+To play on two devices on the same trusted network, keep the party server running and use `npm run lan` in place of `npm run dev`. Open the network URL printed by Vite before copying the invite link. A link using `127.0.0.1` only works on the host computer.
 
-Die [Kartenansicht im lokalen Studio](http://127.0.0.1:4180/?map) zeigt den Baufortschritt. `cargo test --manifest-path backend/Cargo.toml` prüft die Serverlogik. `node check-party.mjs` prüft den Ablauf mit zwei Chromium-Profilen bei laufendem Entwicklungs- und Partyserver. Für reproduzierbare Kontakte positioniert der Test eine Figur kurz vor der anderen.
+## Settings
 
-## Steuerung
+Open settings in the top-right corner of the lobby or press **Esc** during a match. Your preferences, solo camera view and personal loadout are saved in the current browser profile.
 
-| Taste | Aktion |
-|---|---|
-| WASD und Maus | Laufen und umsehen |
-| Umschalt + W | Sprinten |
-| C halten | Mit leiseren Schritten ducken oder aus dem Sprint rutschen |
-| G halten | Aufrecht und langsamer gehen, ohne Schritte zu erzeugen. Sprung und Landung bleiben hörbar. |
-| Leertaste | Aus der Hocke aufstehen, im Stehen springen. Beim Vorwärtslaufen an einer niedrigen Kante halten, um dich hochzuziehen. |
-| Linke / rechte Maustaste | Schießen / zielen |
-| 1 / 2 / 3 oder Mausrad | Zwischen Primärslot, Sekundärslot und festem Bayonet wechseln |
-| Tab halten | Spielerliste mit Ping, Kills und Toden. In der Shooting Range entfällt der Ping. |
-| T | Emote starten und stoppen, auch in der Lobby |
-| I | Modell in der Ego-Perspektive ansehen. Die sechssekündige Bayonet-Inspektion läuft in einer Schleife bis zum erneuten Tastendruck oder zur nächsten Aktion. |
-| B | Kaufmenü in der laufenden Runde öffnen |
-| R | Manuell nachladen. Währenddessen ist das Fadenkreuz grau. |
-| V | In der Shooting Range zwischen Ego- und Verfolgerkamera wechseln |
-| M | Ton umschalten |
-| Esc | Offenen Dialog schließen oder die Pause ein- und ausschalten |
+- **Graphics** lets you adjust resolution, shadows, HUD size and camera motion. Turn on the FPS and ping displays independently. Set camera motion to 0% to disable camera tilt, landing bounce and the wider sprint view.
+- **Controls** lets you rebind actions. Click a binding and press a new key. If the key is already assigned, the two actions swap keys. Press **Esc** to cancel.
+- **Crosshair** shows a live preview as you change the color, thickness, gap, length, center dot and outline.
+- **Audio** has separate levels for your movement, opponent footsteps, shots, lobby music, ambience and feedback sounds.
+- **Looks** lets you switch between the original finish and an alternate style for each model.
 
-## Waffenmenü
+In the party room, the host opens **Loadout** (*Waffenlayout*) to choose a shared first-person or third-person view and either a fixed set or free selection. A fixed set carries over to rematches without changing either player’s saved loadout. Changing the rules clears both ready checks.
 
-Drücke in der laufenden Runde **B**. Wähle im ersten Slot AK-47, SCAR oder Sniper, im zweiten Deagle oder Pump. Jede Auswahl wird sofort übernommen und lokal gespeichert. B, Esc oder das X schließen das Menü. Die Auswahl ist im Training kostenlos. Beim Wechsel innerhalb einer Runde behält jedes Modell seinen eigenen Munitionsstand. Die mintfarbene Silhouette unten rechts markiert die aktive Auswahl.
+## Controls
 
-## Spielbalance
+| Input | Action |
+| --- | --- |
+| W / A / S / D | Move |
+| Mouse | Look around |
+| Shift + W | Sprint |
+| Hold C | Crouch or slide while sprinting |
+| Hold G | Walk silently |
+| Space | Stand up, jump or climb a low ledge |
+| Left / right mouse button | Fire / aim |
+| 1 / 2 / 3 or mouse wheel | Switch between primary, secondary and bayonet |
+| R | Reload |
+| B | Open or close the buy menu |
+| Hold Tab | Show the scoreboard |
+| T | Start or stop an emote, including in the lobby |
+| I | Inspect the current model in first person |
+| V | Switch camera views in the Shooting Range |
+| M | Toggle sound |
+| Esc | Close a dialog, pause solo play or open the match menu |
 
-In `balance.json` hat jedes Modell einen Eintrag. Die Reihenfolge entspricht den Modell-IDs. Behalte sie für bestehende Speicherstände bei. Der Browser importiert die Datei, Rust bindet sie beim Kompilieren ein. Nach Änderungen den Party-Server mit `npm run party` neu starten und für die Produktionsversion den Client neu bauen.
+### Playing a match
 
-- `max` legt die Kapazität fest. `interval`, `draw` und `reload` sind Sekunden für Aktionsabstand, Ziehen und Nachladen.
-- `body` und `head` sind Spielpunkte pro Treffer. Bei der Pump gibt `pulses` die Anzahl der einzelnen Trefferprüfungen je Aktion an.
-- Bis `falloffStart` gilt der volle Wert. Bis `falloffEnd` sinkt er linear auf den Anteil `minFactor`. Entfernungen sind Spielmeter zwischen den Figuren. Bei einem Mindestanteil von null endet die Reichweite dort.
-- `melee` markiert das permanente Bayonet auf Platz 3. Es hat keine Munition. Die zwei wählbaren Plätze bleiben getrennt im Browser gespeichert.
+- **Movement** – Hold Space while moving forward against a low ledge to pull yourself up. Crouching softens your footsteps. Holding G silences them, though jumps and landings remain audible.
+- **Loadouts** – Press B in training or a free-selection duel to change your first two slots. Each model keeps its own ammunition count for the round. The third slot always holds the bayonet.
+- **Hit feedback** – White marks a hit and gold marks a headshot. A red arc shows where incoming damage came from. A faint warning appears around the screen at 30 health or less.
+- **Rematches** – Opening the menu leaves a duel running. After the match, both players can choose **Rematch** (*Revanche*) to restart at 0–0 with the same rules. Either player can withdraw before the other accepts.
 
-## Einstellungen
+## Hosting
 
-Unter **Grafik → Kamerabewegung** regelst du die Neigung in Kurven, das Abfedern bei Landungen und den zusätzlichen Bildwinkel im Sprint. Bei 0 % bleiben diese Effekte aus. Ist im Betriebssystem reduzierte Bewegung aktiviert, starten neue Profile bei 0 %. Die Einstellung **Audio → Treffer & Menüs** umfasst auch die Rundensignale.
+Deploy the client and party server from the same repository.
 
-Im Partyraum wählt der Host unter **Waffenlayout** die gemeinsame Perspektive. **First Person** ist voreingestellt. Wie **Third Person** gilt die Auswahl für alle Runden und jede Revanche. Ein Wechsel vor dem Start setzt die Bereitschaft beider Spieler zurück. Im Duell bleibt die Perspektive auch bei Emotes gesperrt.
+1. **Party server** – Run a single instance using the [Dockerfile](backend/Dockerfile) in `backend/`. The server reads `PORT` and defaults to `8790`. Use `/health` for health checks.
+2. **Web client** – Run `npm ci` and `npm run build` from the project root. Serve the contents of `dist/`.
+3. **WebSocket connection** – Proxy `/party-ws` on the client’s origin to the Rust server, or set `VITE_PARTY_URL` to the public WebSocket URL, such as `wss://party.example.com/party-ws`, before building the client. Rebuild after changing the variable.
 
-In der Lobby oben rechts und nach Esc findest du die Einstellungen. Änderungen, der persönliche Kameramodus für die Shooting Range und Ton werden im localStorage dieses Browsers für diese lokale Adresse gespeichert. Die Schlüssel heißen `riptide.settings.v1` und `riptide.pair.v1`. Zurücksetzen betrifft den geöffneten Bereich. Eine neue Runde beginnt mit voller Munition und null Punkten.
+Riptide is designed for private matches. The browser handles movement and collision detection. The server tracks rounds, health and scores in memory. Restarting it ends all active parties.
 
-- Grafik bietet Auflösung, dynamische Schatten, separate FPS- und Ping-Anzeigen und HUD-Größe (65–150 %). Das Fadenkreuz hat eigene Größenregler.
-- Unter Steuerung lassen sich alle Spielaktionen umbelegen. Bei Doppelbelegung tauschen die Aktionen ihre Tasten. Esc bleibt für Menüs und die Mausfreigabe reserviert. Verlangt der Browser nach der Pause eine erneute Mausaktivierung, genügt ein Klick ins Spiel.
-- Im Fadenkreuz-Editor passen Farbe, Stärke, Abstand, Länge, Punkt und Kontur die Vorschau und das HUD gemeinsam an. Ein rotes Sperrsymbol warnt in der Schulteransicht, wenn die Figur keine freie Sicht auf den Mittelpunkt des Fadenkreuzes hat. Die Markierung öffnet sich zusätzlich mit der Streuung. Zielen reduziert sie, beim Springen nimmt sie zu.
-- Audio regelt eigene Bewegungen, gegnerische Schritte, Schüsse, Lobby-Musik, Umgebung und Treffer- und Kaufgeräusche getrennt.
-- Unter Looks stehen für jedes Modell das Original und eine weitere Variante bereit. Solar, Neon, Glacier, Eclipse und Jungle sind voreingestellt.
+## Development
 
-## Entwicklung
+| Command | Purpose |
+| --- | --- |
+| `npm run forma:status` | Show map revisions and migration status |
+| `npm run forma:check` | Check for new static world content in game code |
+| `npm run forma:validate` | Validate exported world packages |
+| `npm test` | Run the Node.js test suite |
+| `cargo test --manifest-path backend/Cargo.toml` | Test the Rust party server |
+| `npm run build` | Check Forma exports and build the client in `dist/` |
+| `node check-game.mjs` | Test the production build in Playwright Chromium |
+| `node check-party.mjs` | Test a duel with two browser profiles while the dev and party servers are running |
+| `npm run live` | Open the [local studio](http://127.0.0.1:4180/) for screenshots, clips and audio comparisons |
 
-Das [Studio für den Feinschliff](http://127.0.0.1:4180/?polish) zeigt dieselbe Eingabefolge vor und nach den Bewegungsänderungen. Für die Hörprobe muss auch der Entwicklungsserver laufen. `node check-polish.mjs` rendert beide Clips mit dem Vergleichsstand `19b5580` aus der Git-Historie und der aktuellen Arbeitskopie. Der Test nutzt einen festen Zeitschritt, beide Kameraperspektiven und keine Schatten. `node check-audio.mjs` rendert die Hörprobe aus dem Audiocode.
+The client and server share [balance.json](balance.json). Keep entries in model ID order so saved selections stay valid. After changes, restart the Rust server and rebuild the production client.
 
-Nach dem Build prüft `node check-game.mjs` die lokale Produktionsversion in Playwright Chromium einschließlich Speichern, Tastentausch, HUD-Silhouetten und Bewegen. Dabei werden nur Dateien aus dem Build geladen. Die Screenshots entstehen mit reduzierter Auflösung, um die Grafikoption zu testen.
-
-`npm test` prüft die Bewegungsphysik. `npm run build` erzeugt das Spiel in `dist/`. Für die Browseraufnahme bei laufendem Spielserver Playwright Chromium und FFmpeg installieren und `node capture.mjs` ausführen. Optional kann CHROME_PATH auf eine vorhandene Chromium-Installation zeigen. Das Skript legt Aufnahmen in `progress/` ab. Ausgewählte Aufnahmen zur Veröffentlichung im lokalen Studio nach `public/live/` kopieren.
-
-Die [Modellliste für Frostwerk](FROSTWERK.md) enthält die Forma-IDs der Duellkarte. Die Geometrie in `map.js` entsteht in Three.js mit Seed 1463. Der Boden des Platzes liegt bei Y = 0. Die umgebende Küste ist Kulisse. Die sieben wiederverwendeten GLBs stammen aus dem Forma-Rennspiel-Export in `../agent-threejs-os/demo/racing/pack`. IDs, Revisionen und Detailstufen stehen in `props/sources.json`.
-
-### Forma
-
-Alle statischen Umgebungen entstehen in Forma Studio (`../agent-threejs-os`). Das Spiel lädt nur deren Exporte. Regeln: [AGENTS.md](AGENTS.md), Ablauf und Befehle: [docs/FORMA-WORKFLOW.md](docs/FORMA-WORKFLOW.md), Stand der Maps: [docs/FORMA-MIGRATION.md](docs/FORMA-MIGRATION.md). Momiji lädt die Welt `sh-momiji@4` aus `public/worlds/momiji/` ([MOMIJI.md](MOMIJI.md)), Frostwerk die Welt `sh-frostwerk@5` aus `public/worlds/frostwerk/` ([FROSTWERK.md](FROSTWERK.md)). Hafen ist noch Three.js-Code und steht mit seinen Einzelbefunden in `forma.baseline.json`. Änderungen kommen über Formas Game Bridge (`game_diff`, `game_sync`) ins Spiel; mit `npm run dev` und `?forma-live` erscheinen neue Revisionen live, ohne den Pin zu ändern.
-
-`npm run forma:status` zeigt den Stand. `npm run forma:check` meldet neue statische Weltinhalte im Code, `npm run forma:validate` prüft die Pakete. Beide laufen vor jedem `npm run build`. `npm test` enthält dieselbe Prüfung.
-
+For visual reviews, use the [map view](http://127.0.0.1:4180/?map) or [movement comparison](http://127.0.0.1:4180/?polish) in the studio. Run `node capture.mjs` with the dev server, Playwright Chromium and FFmpeg available to record clips in `progress/`. Copy selected recordings to `public/live/` to show them in the studio.
