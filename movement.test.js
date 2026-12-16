@@ -13,6 +13,19 @@ function simulate(boxes=[], fps=60) {
   return { player, run, events }
 }
 
+test('Strafing slows both sides equally without reducing diagonal forward speed',()=>{
+  for(const [speed,keys] of [[5.3,[]],[8.6,['ShiftLeft']]]){
+    const {player,run}=simulate()
+    for(const [key,sign] of [['KeyA',-1],['KeyD',1]]){
+      run(30,key,...keys)
+      assert.ok(Math.abs(player.velocity.x-sign*speed*.85)<1e-6)
+      run(30,key,'KeyW',...keys)
+      assert.ok(Math.abs(player.velocity.x-sign*speed*.85/Math.SQRT2)<1e-6)
+      assert.ok(Math.abs(player.velocity.z+speed/Math.SQRT2)<1e-6)
+    }
+  }
+})
+
 test('Sprint turns shed old momentum without a speed boost or a long skid',()=>{
   for(const fps of [20,30,60,144,240]){
     const {player,run}=simulate([],fps)
@@ -20,7 +33,7 @@ test('Sprint turns shed old momentum without a speed boost or a long skid',()=>{
     const start=player.position.z
     run(Math.ceil(.15*fps),'KeyD','ShiftLeft')
     assert.ok(start-player.position.z < .5)
-    assert.ok(player.velocity.x > 7.8 && Math.abs(player.velocity.z)<.13)
+    assert.ok(Math.abs(player.velocity.x-8.6*.85)<.3 && Math.abs(player.velocity.z)<.13)
     const keys=new Set(['KeyW','ShiftLeft'])
     for(let i=0;i<fps;i++){
       player.update(1/fps,keys,i*.04-Math.PI/2)

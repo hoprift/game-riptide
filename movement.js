@@ -2,6 +2,7 @@ import { Vector3, MathUtils } from 'three'
 
 const radius = 0.34
 const stepHeight = 0.36
+const strafeScale = .85
 const epsilon = 1e-6
 const { clamp } = MathUtils
 
@@ -173,9 +174,12 @@ export function createMovement(boxes,minZ=-68) {
     const sprint = keys.has('ShiftLeft') || keys.has('ShiftRight')
     const x = Number(keys.has('KeyD')) - Number(keys.has('KeyA'))
     const z = Number(keys.has('KeyS')) - Number(keys.has('KeyW'))
-    const length = Math.hypot(x,z) || 1
-    const dx = (x*Math.cos(yaw) + z*Math.sin(yaw)) / length
-    const dz = (z*Math.cos(yaw) - x*Math.sin(yaw)) / length
+    // Scale only the side component, keeping diagonal forward speed intact.
+    const side = duck || silent ? x : x*strafeScale
+    const length = Math.hypot(side,z) || 1
+    const speedScale = length / (Math.hypot(x,z) || 1)
+    const dx = (side*Math.cos(yaw) + z*Math.sin(yaw)) / length
+    const dz = (z*Math.cos(yaw) - side*Math.sin(yaw)) / length
     if (jump && !jumpHeld && !climbing && !stand) jumpBuffer = 0.14
     if (duck && !silent && !duckHeld && player.grounded && cooldown <= 0 && Math.hypot(v.x,v.z) > 6) {
       slideTime = 0.78
@@ -232,7 +236,7 @@ export function createMovement(boxes,minZ=-68) {
         v.x = (vx*Math.cos(angle) - v.z*Math.sin(angle))*scale
         v.z = (vx*Math.sin(angle) + v.z*Math.cos(angle))*scale
       } else {
-        const target = duck || player.crouch > 0.25 ? 2.2 : silent ? 2.8 : sprint ? 8.6 : 5.3
+        const target = duck || player.crouch > 0.25 ? 2.2 : silent ? 2.8 : (sprint ? 8.6 : 5.3)*speedScale
         if (player.grounded && !(x || z)) {
           const brake = speed ? approach(speed,0,70,h)/speed : 0
           v.x *= brake
