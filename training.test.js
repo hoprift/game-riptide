@@ -5,6 +5,21 @@ import {createRange,stations} from './range.js'
 import {createHolograms,updateTargets,updateDiscs} from './training.js'
 import {createSight} from './sight.js'
 
+test('Both hologram detail levels exclude the badge and gaps beside the head',()=>{
+  const [actor]=createHolograms(new Scene(),[[0,0]])
+  const sight=createSight([],new Scene())
+  const hit=(x,y)=>sight.trace(new Ray(new Vector3(x,y,5),new Vector3(0,0,-1)),null,[actor])
+  actor.badge.position.y=2.07
+  for(const geometry of [actor.near,actor.far]){
+    actor.bot.root.geometry=geometry
+    assert.equal(hit(0,2.07).victim,null)
+    assert.equal(hit(.24,1.6).victim,null)
+    assert.equal(hit(0,1.6).head,true)
+    assert.equal(hit(0,1.2).head,false)
+    assert.equal(hit(0,1.2).victim,actor)
+  }
+})
+
 test('Market actors disappear independently and return at full health',()=>{
   const actors=createHolograms(new Scene(),stations)
   assert.equal(actors.length,20)

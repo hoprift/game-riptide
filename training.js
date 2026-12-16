@@ -8,6 +8,8 @@ function bakePose(low){
   source.update({dt:1})
   source.root.updateMatrixWorld(true)
   const parts=[]
+  const headFaces=[]
+  let face=0
   source.root.traverse(node=>{
     if(!node.isMesh)return
     const g=node.geometry.index?node.geometry.toNonIndexed():node.geometry.clone()
@@ -18,9 +20,15 @@ function bakePose(low){
       for(let i=0;i<colors.count;i++)node.material.color.toArray(colors.array,i*3)
       g.setAttribute('color',colors)
     }
+    const end=face+g.attributes.position.count/3
+    if(node.parent.name==='head')headFaces.push([face,end])
+    face=end
     parts.push(g)
   })
-  return mergeGeometries(parts)
+  const geometry=mergeGeometries(parts)
+  geometry.userData.headFaces=headFaces
+  geometry.computeBoundingBox()
+  return geometry
 }
 
 export function createHolograms(scene,stations){
@@ -35,7 +43,7 @@ export function createHolograms(scene,stations){
     const badge=new T.Mesh(badgeGeometry,badgeMaterial)
     root.add(badge)
     scene.add(root)
-    return {bot:{root},near,far,badge,x,z,i,hp:100,wait:0}
+    return {bot:{root,hitMeshes:[root]},near,far,badge,x,z,i,hp:100,wait:0}
   })
 }
 

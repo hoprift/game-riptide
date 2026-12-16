@@ -182,6 +182,9 @@ export function createAvatar(team=0,lowDetail=false) {
   const bone=name=>root.getObjectByName(name)
   const waist=bone('waist'), chest=bone('chest'), head=bone('head'), socket=bone('socket')
   const gesture=bone('gesture')
+  // Capture only the body before any equipment is attached to the socket.
+  const hitMeshes=[]
+  root.traverse(node=>{if(node.isMesh)hitMeshes.push(node)})
   const sides=[-1,1].map(s=>({
     s, arm:bone('arm'+s), lower:bone('lower'+s), palm:bone('palm'+s),
     thigh:bone('thigh'+s), shin:bone('shin'+s), shoe:bone('shoe'+s)
@@ -341,5 +344,5 @@ export function createAvatar(team=0,lowDetail=false) {
     gesture.visible=dance>.6
   }
   update({})
-  return {root,socket,update}
+  return {root,socket,update,hitMeshes}
 }

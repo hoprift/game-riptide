@@ -5,7 +5,35 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {Box3,Group,InstancedMesh,Matrix4,Ray,Vector3 as V} from 'three'
 import {createSight} from './sight.js'
 
-const target=(x,z)=>({wait:0,bot:{root:{position:new V(x,0,z)}}})
+import {createAvatar} from './avatar.js'
+
+function target(x,z){
+  const bot=createAvatar(1)
+  bot.root.position.set(x,0,z)
+  bot.update({dt:1})
+  return {wait:0,bot}
+}
+test('Duel hits follow the posed silhouette and exclude empty space and equipment',()=>{
+  const {trace}=createSight([],new Group())
+  const enemy=target(0,0)
+  const hit=(x,y)=>trace(new Ray(new V(x,y,5),new V(0,0,-1)),null,[enemy])
+  assert.equal(hit(0,1.65).head,true)
+  assert.equal(hit(.23,1.65).victim,null)
+  assert.equal(hit(0,.4).victim,null)
+  assert.equal(hit(.1,.4).victim,enemy)
+  assert.equal(hit(0,1.2).head,false)
+  assert.equal(hit(0,1.2).victim,enemy)
+  const attachment=enemy.bot.hitMeshes[0].clone()
+  attachment.scale.setScalar(5)
+  enemy.bot.socket.add(attachment)
+  assert.equal(hit(.23,1.65).victim,null)
+  for(const pose of [{sneak:true},{slide:true}]){
+    enemy.bot.update({dt:1,...pose})
+    assert.equal(hit(0,1.65).victim,null)
+    assert.equal(hit(0,1.2).head,true)
+  }
+})
+
 test('Cart openings pass rays in both orientations, but roof, posts and counter block', async()=>{
   const data=await readFile(new URL('./props/ProduceCart.glb',import.meta.url))
   const {scene}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'')

@@ -34,7 +34,7 @@ function propTree(root){
 export function createSight(walls,props){
   const tree=propTree(props)
   const cast=new Raycaster(), hits=[],tmp=new Vector3()
-  const body=new Box3(), path=new Ray()
+  const path=new Ray()
   function distance(ray,box){
     if(box.containsPoint(ray.origin))return 0
     return ray.intersectBox(box,tmp)?tmp.distanceTo(ray.origin):Infinity
@@ -66,14 +66,24 @@ export function createSight(walls,props){
   // Both HUD and impacts use the same camera point and avatar visibility check.
   const normal=new Vector3()
   function trace(ray,eye,targets,discs=[]){
-    let limit=obstacle(ray,125),victim=null,disc=null
+    let limit=obstacle(ray,125),victim=null,disc=null,head=false
     for(const target of targets){
-      if(target.wait)continue
-      const {x,y,z}=target.bot.root.position
-      body.min.set(x-.35,y,z-.32)
-      body.max.set(x+.35,y+(target.height??1.81),z+.32)
-      const d=distance(ray,body)
-      if(d<limit){limit=d;victim=target}
+      const {root,hitMeshes}=target.bot
+      if(target.wait||!root.visible)continue
+      root.updateWorldMatrix(true,true)
+      for(const mesh of hitMeshes){
+        if(!mesh.visible||mesh.parent?.visible===false)continue
+        mesh.raycast(cast,hits)
+        for(const hit of hits){
+          if(hit.distance>=limit)continue
+          cast.far=limit=hit.distance
+          victim=target
+          // Holograms merge the same body parts into one mesh per detail level.
+          const ranges=mesh.geometry.userData.headFaces
+          head=ranges?ranges.some(([a,b])=>hit.faceIndex>=a&&hit.faceIndex<b):mesh.parent.name==='head'
+        }
+        hits.length=0
+      }
     }
     for(const plate of discs){
       if(plate.wait)continue
@@ -85,6 +95,7 @@ export function createSight(walls,props){
       if(d<0||d>=limit||ray.at(d,tmp).distanceToSquared(center)>plate.radius**2)continue
       limit=d
       victim=null
+      head=false
       disc=plate
     }
     const impact=ray.at(limit,new Vector3())
@@ -99,7 +110,7 @@ export function createSight(walls,props){
         return {impact,victim:null,blocked:true}
       }
     }
-    return {impact,victim,disc,blocked:false}
+    return {impact,victim,head,disc,blocked:false}
   }
   return {obstacle,trace}
 }

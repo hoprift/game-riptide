@@ -470,7 +470,7 @@ function shoot(angle){
 function pulse(index,angle){
   aimRay()
   if(angle)scatter(ray.direction,angle)
-  const {impact,victim,disc}=world.visibility.trace(ray,world!==solo||avatar.root.visible?eye:null,world.targets,world.discs)
+  const {impact,victim,disc,head:headHit}=world.visibility.trace(ray,world!==solo||avatar.root.visible?eye:null,world.targets,world.discs)
   const distance=victim?player.position.distanceTo(victim.bot.root.position):eye.distanceTo(impact)
   if(!damageAt(index,distance,true))return
   if(disc){
@@ -483,7 +483,7 @@ function pulse(index,angle){
     return
   }
   if(!victim){burst(impact,5,0xffbb60);return}
-  const head=!catalog[index].melee&&impact.y-victim.bot.root.position.y>(victim.height??1.81)-.38
+  const head=!catalog[index].melee&&headHit
   const amount=damageAt(index,distance,head)
   if(!amount)return
   if(world!==solo){
