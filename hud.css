@@ -161,6 +161,15 @@ body:not(.duel) #duel-ping,#duel-ping:empty{display:none}
 .rt-slot.rt-knife {height:43px;--profile:url('/bayonet.svg')}
 .rt-slot.rt-knife span {width:92px;height:44px}
 .rt-slot.rt-active {color:var(--mint)}
+.rt-ammo {
+  margin-right:12px;
+  padding:5px 9px;
+  border-radius:6px;
+  background:var(--glass);
+  font-size:18px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
 @media(prefers-reduced-motion:no-preference){
   .rt-slot.rt-active span{animation:slot-select .21s ease-out;transform-origin:right center}
   @keyframes slot-select{from{scale:.91}55%{scale:1.04}to{scale:1}}

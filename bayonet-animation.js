@@ -106,26 +106,35 @@ export function createInspection(model){
   right.scale.setScalar(1.14)
   left.scale.setScalar(1.15)
   const smooth=T.MathUtils.smootherstep
-  function update(seconds,show=1,swing=0,restOffset=0){
+  function update(seconds,show=1,swing=0,restOffset=0,progress=1){
     const t=((seconds%6)+6)%6,phase=t*Math.PI/3
     const cycle=(a,b,c,d)=>show*(smooth(t,a,b)-smooth(t,c,d))
     const lift=cycle(.38,1.98,4.23,5.83)
-    const turn=cycle(.54,1.87,4.3,5.68)
+    const turn=cycle(.38,1.87,4.3,5.68)
     const sweep=cycle(1.75,3.01,3.13,4.56)
-    const breathe=.035*Math.sin(phase*2)*show
+    const breathe=.035*Math.sin(phase*2)*lift
     const depth=1.14/(1.14-.322*lift)
     right.position.set((2.49-1.88*lift+.072*sweep)*depth,
       (-.22-.935*lift-.112*Math.sin(Math.PI*lift)+.036*sweep+breathe)*depth,
       8-(6.68-.51*lift)*depth)
-    right.position.x-=1.85*swing
-    right.position.y-=restOffset*(1-show)*(1-swing)
-    right.position.z-=1.05*swing
-    right.rotation.set(.14-3.08*turn-.54*sweep,-.18+.19*lift+.12*sweep-.58*swing,-.424-1.286*lift-.07*sweep+.012*Math.cos(phase)*show+.46*swing,'ZYX')
+    // Let the return travel below the outgoing arc instead of retracing it.
+    const dip=smooth(progress,.25,.54)*(1-smooth(progress,.55,.88))
+    const recover=smooth(progress,.46,.71)*(1-smooth(progress,.71,1))
+    const withdraw=smooth(progress,0,.26)*(1-smooth(progress,.59,.98))
+    right.position.x+=1.46*swing-.94*recover
+    right.position.y-=restOffset*(1-lift)*(1-swing)+1.85*dip+.18*recover
+    right.position.z-=1.05*swing+.45*recover
+    right.rotation.set(
+      .14-3.08*turn-.54*sweep+.48*swing-.39*recover,
+      -.18+.19*lift+.12*sweep-2.27*swing-.22*recover,
+      -.424-1.286*lift-.07*sweep+.012*Math.cos(phase)*lift+.76*swing+.34*recover,
+      'ZYX')
     b.y=-2.61-3.32*lift
-    left.position.set(-2.16-.58*lift,-.9-3.32*lift-breathe-1.45*swing,.68+.045*Math.sin(phase)*show)
-    left.rotation.set(-.59,-.24,-.96+.03*Math.sin(phase)*show,'ZYX')
+    left.position.set(-2.16-.58*lift-.58*withdraw,-.9-3.32*lift-breathe-1.65*withdraw,.68+.045*Math.sin(phase)*lift)
+    left.rotation.set(-.59,-.24,-.96+.03*Math.sin(phase)*lift,'ZYX')
     follow(arm,right,.55,-.846,.103,a)
     follow(other,left,0,-.568,0,b)
+    return lift
   }
   update(0)
   return {root,update}

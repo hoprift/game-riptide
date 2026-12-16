@@ -47,7 +47,7 @@ try{
     for(let i=0;i<246;i++){
       const frame=Buffer.from(await page.evaluate(i=>window.renderPreview(i),i),'base64')
       sizes.add(frame.length)
-      if([8,12,25,40,47,83,104,121,174].includes(i))writeFileSync('progress/knife-'+i+'.jpg',frame)
+      if([8,12,25,37,39,42,45,47,61,83,104,121,174].includes(i))writeFileSync('progress/knife-'+i+'.jpg',frame)
       if(!ff.stdin.write(frame))await once(ff.stdin,'drain')
     }
   }finally{ff.stdin.end()}

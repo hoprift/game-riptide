@@ -51,6 +51,8 @@ export function createHUD() {
     key => [key,get('[data-'+key+']')]
   ))
   const slots = [...panel.querySelectorAll('.rt-slot')]
+  const ammo=document.createElement('b')
+  ammo.className='rt-ammo'
   const reticle = get('.rt-reticle'), marker = get('.rt-hit'), reward = get('.rt-reward')
   function set(key,value) {
     if (fields[key].textContent !== value) fields[key].textContent = value
@@ -87,6 +89,12 @@ export function createHUD() {
     slots.forEach((slot,i)=>{
       slot.classList.toggle('rt-active',index===i)
     })
+    if(loadout.max>0){
+      const current=slots[index]
+      if(ammo.parentNode!==current)current.prepend(ammo)
+      const count=loadout.ammo+'/'+loadout.max
+      if(ammo.textContent!==count)ammo.textContent=count
+    }else if(ammo.parentNode)ammo.remove()
     warning.hidden=!blocked
     reticle.classList.toggle('rt-obstructed',blocked)
     warning.style.translate=reticle.style.translate=marker.style.translate=dx.toFixed(2)+'px '+dy.toFixed(2)+'px'
