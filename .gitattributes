@@ -1,0 +1,2 @@
+# Forma world packs are verified byte for byte (manifest.json hashes): never convert line endings.
+public/worlds/** -text
