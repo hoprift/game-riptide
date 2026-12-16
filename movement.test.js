@@ -99,6 +99,39 @@ test('Jump apex, time aloft and landing recovery stay consistent across frame ra
   }
 })
 
+test('Air strafing redirects sprint momentum consistently without extra speed',()=>{
+  for(const fps of [20,30,60,144,240]){
+    const {player,run}=simulate([],fps)
+    run(fps,'KeyW','ShiftLeft')
+    run(Math.round(.1*fps),'Space')
+    assert.equal(player.velocity.z,-8.6)
+    run(Math.round(.2*fps),'KeyD')
+    assert.ok(player.position.x>.6 && player.velocity.x>5.8)
+    assert.ok(player.velocity.z < -3)
+    run(Math.round(.2*fps),'KeyD')
+    assert.ok(Math.abs(player.position.x-2.12)<.06)
+    assert.ok(Math.abs(player.velocity.z)<.2)
+    for(let i=0;i<Math.floor(.18*fps);i++){
+      player.update(1/fps,new Set(['KeyW','ShiftLeft']),i*7/fps)
+      assert.ok(Math.hypot(player.velocity.x,player.velocity.z)<=8.6+1e-8)
+    }
+  }
+})
+
+test('A standing jump accepts late steering and countersteering before landing',()=>{
+  for(const fps of [20,30,60,144,240]){
+    const {player,run,events}=simulate([],fps)
+    run(Math.round(.2*fps),'Space')
+    run(Math.round(.15*fps),'KeyA')
+    assert.ok(player.velocity.x < -4)
+    run(Math.round(.2*fps),'KeyD')
+    assert.ok(player.velocity.x > 2.5 && !player.grounded)
+    run(Math.round(.4*fps))
+    assert.deepEqual(events,['jump','land'])
+    assert.equal(player.velocity.length(),0)
+  }
+})
+
 test('Jump from sneak only stands until a fresh jump, even with crouch held',()=>{
   for(const fps of [30,60,144]){
     const {player,run,events}=simulate([],fps)

@@ -61,7 +61,7 @@ fn match_and_rematch() {
     r.handle(&code, "a", &json!({"type":"start"}), now).unwrap();
     let hit = json!({"type":"hit","round":1,"index":1,"head":false});
     r.handle(&code, "a", &hit, now).unwrap();
-    assert_eq!(r.players[1].hp, 100);
+    assert_eq!(r.players[1].shield, 100);
     r.tick(&code, at(3));
     let pose = json!({"type":"pose","round":1,"x":1,"y":0,"z":2,"yaw":0,"pitch":0,"index":1});
     while rx.try_recv().is_ok() {}
@@ -74,34 +74,27 @@ fn match_and_rematch() {
     for _ in 0..3 {
         r.handle(&code, "a", &hit, at(3)).unwrap();
     }
-    assert_eq!(r.players[1].hp, 66);
-    r.handle(
-        &code,
-        "a",
-        &json!({"head":true,"type":"hit","round":1,"index":1}),
-        at(4),
-    )
-    .unwrap();
+    assert_eq!((r.players[1].shield, r.players[1].hp), (66, 100));
+    let head = json!({"head":true,"type":"hit","round":1,"index":1});
+    for t in 4..=6 {
+        r.handle(&code, "a", &head, at(t)).unwrap();
+    }
     assert_eq!(r.phase, "break");
     assert_eq!(r.players[0].score, 1);
-    r.tick(&code, at(7));
+    r.tick(&code, at(9));
     assert_eq!(r.phase, "countdown");
     assert_eq!(r.round, 2);
-    r.tick(&code, at(10));
-    r.handle(&code, "a", &hit, at(10)).unwrap();
-    assert_eq!(r.players[1].hp, 100);
+    r.tick(&code, at(12));
+    r.handle(&code, "a", &hit, at(12)).unwrap();
+    assert_eq!((r.players[1].shield, r.players[1].hp), (100, 100));
     let pump = json!({"type":"hit","round":2,"index":4,"head":false});
-    r.handle(&code, "a", &pump, at(10)).unwrap();
-    assert_eq!(r.players[1].hp, 100);
+    r.handle(&code, "a", &pump, at(12)).unwrap();
+    assert_eq!(r.players[1].shield, 100);
     r.players[0].position = [0., 0., 15.];
-    for _ in 0..7 {
-        r.handle(
-            &code,
-            "a",
-            &json!({"type":"hit","round":2,"index":4,"head":false}),
-            at(11),
-        )
-        .unwrap();
+    for t in [13, 14] {
+        for _ in 0..BALANCE[4]["pulses"].as_u64().unwrap() {
+            r.handle(&code, "a", &pump, at(t)).unwrap();
+        }
     }
     assert_eq!(r.phase, "finished");
     assert_eq!(r.players[0].score, 2);
@@ -122,12 +115,46 @@ fn match_and_rematch() {
     assert!(
         r.players
             .iter()
-            .all(|p| !p.rematch && p.hp == 100 && p.score == 0)
+            .all(|p| !p.rematch && p.hp == 100 && p.shield == 100 && p.score == 0)
     );
     r.handle(&code, "a", &json!({"type":"return"}), at(124))
         .unwrap();
     r.tick(&code, at(127));
     assert_eq!(r.phase, "live");
+}
+
+#[test]
+fn shield_absorbs_then_breaks_once_and_syncs_both_players() {
+    let (mut rooms, code, mut rx) = pair();
+    let r = rooms.get_mut(&code).unwrap();
+    let now = Instant::now();
+    r.phase("live", 0, now);
+    while rx.try_recv().is_ok() {}
+    let shot = json!({"type":"hit","round":0,"index":1,"head":false});
+    let mut read = || serde_json::from_str::<Value>(&rx.try_recv().unwrap()).unwrap();
+    for (t, shield, hp, absorbed, broken) in [
+        (0, 66, 100, 34, false),
+        (1, 32, 100, 34, false),
+        (2, 0, 98, 32, true),
+        (3, 0, 64, 0, false),
+    ] {
+        r.handle(&code, "a", &shot, now + Duration::from_secs(t))
+            .unwrap();
+        for _ in 0..2 {
+            let hit = read();
+            assert_eq!(hit["damage"], 34);
+            assert_eq!(hit["shieldDamage"], absorbed);
+            assert_eq!(hit["shieldBroken"], broken);
+            assert_eq!(hit["shield"], shield);
+            assert_eq!(hit["hp"], hp);
+        }
+        for _ in 0..2 {
+            let state = read();
+            assert_eq!(state["players"][0]["shield"], 100);
+            assert_eq!(state["players"][1]["shield"], shield);
+            assert_eq!(state["players"][1]["hp"], hp);
+        }
+    }
 }
 
 #[test]
@@ -137,6 +164,7 @@ fn capped_damage_and_return() {
     let now = Instant::now();
     r.phase("live", 0, now);
     r.players[0].hp = 13;
+    r.players[0].shield = 0;
     r.players[1].score = 2;
     while rx.try_recv().is_ok() {}
     r.handle(
@@ -148,6 +176,8 @@ fn capped_damage_and_return() {
     .unwrap();
     let hit: Value = serde_json::from_str(&rx.try_recv().unwrap()).unwrap();
     assert_eq!(hit["damage"], 13);
+    assert_eq!(hit["shieldBroken"], false);
+    assert_eq!(hit["shieldDamage"], 0);
     assert_eq!(hit["sequence"], 7);
     assert_eq!(r.phase, "finished");
     r.handle(&code, "a", &json!({"type":"rematch","ready":true}), now)
@@ -159,7 +189,7 @@ fn capped_damage_and_return() {
     assert!(
         r.players
             .iter()
-            .all(|p| !p.ready && p.hp == 100 && p.score == 0)
+            .all(|p| !p.ready && p.hp == 100 && p.shield == 100 && p.score == 0)
     );
 }
 
@@ -225,15 +255,15 @@ fn host_controls_layout_and_fixed_rules_apply_to_both() {
     for id in ["a", "b"] {
         r.handle(&code, id, &hit(3), now).unwrap();
     }
-    assert!(r.players.iter().all(|p| p.hp == 100));
+    assert!(r.players.iter().all(|p| p.shield == 100 && p.hp == 100));
     r.handle(&code, "a", &hit(2), now).unwrap();
     r.handle(&code, "b", &hit(5), now).unwrap();
-    assert_eq!((r.players[0].hp, r.players[1].hp), (45, 59));
+    assert_eq!((r.players[0].shield, r.players[1].shield), (45, 59));
     r.lobby();
     r.handle(&code, "a", &open, now).unwrap();
     r.phase("live", 0, now);
     r.handle(&code, "b", &hit(3), now).unwrap();
-    assert_eq!(r.players[0].hp, 0);
+    assert_eq!((r.players[0].shield, r.players[0].hp), (0, 100));
 }
 
 #[test]
@@ -276,9 +306,9 @@ fn map_selection_and_distance_limits() {
     r.tick(&code, now + Duration::from_secs(3));
     let hit = json!({"type":"hit","round":1,"index":5,"head":false});
     r.handle(&code, "a", &hit, now).unwrap();
-    assert_eq!(r.players[1].hp, 100);
+    assert_eq!(r.players[1].shield, 100);
     r.players[0].position = [0., 0., -16.];
     r.handle(&code, "a", &hit, now).unwrap();
-    assert_eq!(r.players[1].hp, 45);
+    assert_eq!(r.players[1].shield, 45);
     assert_eq!(damage_at(&BALANCE[4], 8., false), 10);
 }

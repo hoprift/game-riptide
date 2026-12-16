@@ -39,6 +39,7 @@ struct Player {
     ready: bool,
     rematch: bool,
     hp: u16,
+    shield: u16,
     score: u8,
     last_hit: Option<(Instant, usize, u8)>,
     last_pose: Option<Instant>,
@@ -48,6 +49,7 @@ impl Player {
     fn reset(&mut self) {
         self.rematch = false;
         self.hp = 100;
+        self.shield = 100;
         self.last_hit = None;
         self.last_pose = None;
     }
@@ -95,7 +97,7 @@ impl Room {
         let players: Vec<_> = self
             .players
             .iter()
-            .map(|p| json!({"id":p.id,"name":p.name,"ping":p.ping,"ready":p.ready,"rematch":p.rematch,"hp":p.hp,"score":p.score}))
+            .map(|p| json!({"id":p.id,"name":p.name,"ping":p.ping,"ready":p.ready,"rematch":p.rematch,"hp":p.hp,"shield":p.shield,"score":p.score}))
             .collect();
         for p in &self.players {
             p.send(&json!({"type":"state","third":self.third,"loadout":self.loadout,"free":self.free,"choice":self.choice,"map":self.map,"you":p.id,"host":host.id,"code":code,"players":players,"phase":self.phase,"round":self.round,"goal":self.goal,"winner":self.winner,"remaining":self.seconds*1000}));
@@ -243,9 +245,18 @@ impl Room {
             }
             self.players[i].last_hit = Some(batch);
             let opponent = &mut self.players[1 - i];
-            let damage = opponent.hp.min(points);
-            opponent.hp -= damage;
+            let absorbed = opponent.shield.min(points);
+            opponent.shield -= absorbed;
+            let hp_damage = opponent.hp.min(points - absorbed);
+            opponent.hp -= hp_damage;
             let killed = opponent.hp == 0;
+            let hit = json!({
+                "type":"hit", "by":id, "head":head, "killed":killed,
+                "damage":absorbed + hp_damage, "shieldDamage":absorbed,
+                "shieldBroken":absorbed > 0 && opponent.shield == 0,
+                "shield":opponent.shield, "hp":opponent.hp,
+                "sequence":v["sequence"].as_u64()
+            });
             if killed {
                 self.players[i].score += 1;
                 self.winner = Some(id.to_owned());
@@ -255,7 +266,6 @@ impl Room {
                     self.phase("break", 3, now)
                 }
             }
-            let hit = json!({"type":"hit","by":id,"head":head,"killed":killed,"damage":damage,"sequence":v["sequence"].as_u64()});
             for p in &self.players {
                 p.send(&hit)
             }
@@ -439,6 +449,7 @@ fn request(rooms: &mut Rooms, party: &mut Option<String>, id: &str, tx: &Tx, v: 
                 ready: false,
                 rematch: false,
                 hp: 100,
+                shield: 100,
                 score: 0,
                 last_hit: None,
                 last_pose: None,

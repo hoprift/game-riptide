@@ -25,23 +25,7 @@ test('Burst climbs, drifts sideways, settles and restarts predictably',()=>{
   }
 })
 
-test('Empty sound and shake share a cooldown without delaying manual reload',()=>{
-  let clicks=0
-  const item=createLoadout(name=>{if(name==='empty')clicks++})
-  while(item.ammo)item.shoot()
-  item.shoot()
-  for(let i=0;i<59;i++){
-    item.update(.01)
-    item.shoot()
-  }
-  assert.equal(clicks,1)
-  item.update(.01)
-  item.shoot()
-  assert.equal(clicks,2)
-  assert.ok(item.refill())
-})
-
-test('Empty stays empty until explicit reload completes', () => {
+test('An empty trigger starts a single reload and never fires a phantom shot', () => {
   const events = []
   const loadout = createLoadout((...args) => events.push(args))
   for (let i=0; i<knife; i++) {
@@ -51,20 +35,23 @@ test('Empty stays empty until explicit reload completes', () => {
     loadout.update(catalog[i].draw)
     assert.equal(loadout.refill(),false)
     for (let j=0; j<loadout.max; j++) assert.ok(loadout.shoot())
-    assert.equal(loadout.shoot(),false)
-    assert.deepEqual(events.at(-1),['empty',i])
     loadout.update(30)
     assert.equal(loadout.ammo,0)
     assert.equal(loadout.reload,0)
-    assert.ok(loadout.refill())
+    assert.equal(loadout.shoot(),false)
+    assert.ok(loadout.reload>0)
+    const count=events.length
     loadout.update(.65)
     assert.ok(loadout.reload>0 && loadout.reload<1)
     assert.equal(loadout.refill(),false)
     assert.equal(loadout.shoot(),false)
+    assert.equal(events.length,count)
     assert.deepEqual(events.at(-1),['reload',i])
     loadout.update(catalog[i].reload-.65)
     assert.equal(loadout.ammo,loadout.max)
     assert.equal(loadout.reload,0)
+    assert.ok(loadout.shoot())
+    assert.equal(loadout.ammo,loadout.max-1)
   }
 })
 

@@ -17,7 +17,13 @@ try {
     sound.unlock()
     const at=(time,fn)=>ctx.suspend(time).then(()=>{fn();return ctx.resume()})
     const finish=()=>sound.round({phase:'finished',winner:'a',you:'a'})
-    if(mode==='silent'){
+    if(mode==='victory'){
+      sound.round({phase:'break',winner:'a',you:'a'})
+      finish()
+    }else if(mode==='shield'){
+      sound.play('damage',{shielded:true})
+      sound.play('damage',{shielded:true,broken:true})
+    }else if(mode==='silent'){
       sound.play('step',{speed:4,silent:true})
       sound.remoteStep({distance:1,speed:5,pan:.8,silent:true})
     }else if(!preview){
@@ -62,8 +68,9 @@ try {
     })
     return {peak,data,rate}
   },mode)
-  for(const mode of ['silent','muted','feedbackOff'])
+  for(const mode of ['silent','muted','feedbackOff','victory'])
     assert.equal((await render(mode)).peak,0,mode)
+  assert.ok((await render('shield')).peak>.01)
   const {peak,data,rate}=await render('preview')
   assert.ok(peak>.1 && peak<1)
   const pcm=Buffer.from(data,'base64')

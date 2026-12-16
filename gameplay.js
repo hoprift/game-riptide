@@ -42,13 +42,11 @@ export function createRecoil(){
 
 export function createLoadout(event = () => {}) {
   const stock = [...capacity]
-  let emptyCooldown=0
   let equipped=[1,0,knife], slot=0, reload=0, draw=1
   return {
     get index() { return equipped[slot] },
     get slot() { return slot },
     restart(){
-      emptyCooldown=0
       draw=1
       slot=0
       reload=0
@@ -81,7 +79,6 @@ export function createLoadout(event = () => {}) {
       return true
     },
     update(dt) {
-      emptyCooldown=Math.max(0,emptyCooldown-dt)
       const item=catalog[equipped[slot]]
       draw=Math.min(1,draw+dt/item.draw)
       if (!reload) return
@@ -98,10 +95,7 @@ export function createLoadout(event = () => {}) {
         return true
       }
       if (!stock[equipped[slot]]) {
-        if(emptyCooldown<=1e-9){
-          emptyCooldown=.6
-          event('empty', equipped[slot])
-        }
+        this.refill()
         return false
       }
       stock[equipped[slot]]--

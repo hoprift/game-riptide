@@ -15,15 +15,9 @@ try{
         testDry(){
           while(loadout.ammo)loadout.shoot()
           shoot(0)
-          if(dryTime!==0)return false
-          dryTime=.25
-          loadout.update(.25)
-          shoot(0)
-          if(dryTime!==.25)return false
-          dryTime=.6
-          loadout.update(.35)
-          shoot(0)
-          return dryTime===0
+          if(!loadout.reload)return false
+          loadout.update(2)
+          return loadout.ammo===loadout.max
         }}
     `})
   })

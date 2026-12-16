@@ -124,7 +124,7 @@ try{
     await p.waitForFunction(()=>checkParty.state.phase==='live')
     assert.ok(await p.isHidden('#lobby'))
     assert.ok(await p.isHidden('#start'))
-    assert.ok(await p.evaluate(code=>checkParty.state.code===code&&checkParty.state.round===1&&checkParty.state.players.every(x=>x.score===0&&x.hp===100&&!x.rematch),code))
+    assert.ok(await p.evaluate(code=>checkParty.state.code===code&&checkParty.state.round===1&&checkParty.state.players.every(x=>x.score===0&&x.hp===100&&x.shield===100&&!x.rematch),code))
   }
   console.log('Rematch with withdrawal, same room, clean restart OK')
   await a.keyboard.press('Escape')
@@ -159,7 +159,7 @@ try{
   await b.evaluate(()=>checkParty.closeGap())
   await a.waitForFunction(()=>Math.abs(checkParty.remote+15.65)<.12)
   await a.evaluate(()=>checkParty.fire(true))
-  await a.waitForFunction(()=>checkParty.state.players[0].hp===45)
+  await a.waitForFunction(()=>checkParty.state.players[0].shield===45&&checkParty.state.players[0].hp===100)
   await a.evaluate(()=>checkParty.fire(false))
   console.log('Momiji, shared selection, permanent knife, continuous inspection and contact OK')
   await b.close()

@@ -1,6 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createDuelCues} from './audio.js'
+import {createDuelCues,relativeSound} from './audio.js'
+
+test('Opponent sounds track listener yaw and 3D distance even at point blank range',()=>{
+  const listener={x:1,y:2,z:3,yaw:0}
+  const source={x:4,y:6,z:3}
+  assert.deepEqual(relativeSound(source,listener),{distance:5,pan:1})
+  assert.equal(relativeSound(source,{...listener,yaw:Math.PI}).pan,-1)
+  assert.equal(relativeSound({x:1,y:2,z:7},{...listener,yaw:Math.PI/2}).pan,-1)
+  assert.deepEqual(relativeSound(listener,listener),{distance:0,pan:0})
+})
 
 function setup(){
   const events=[]

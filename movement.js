@@ -250,19 +250,27 @@ export function createMovement(boxes,minZ=-68) {
         const pace = low ? 2.2 : silent ? 2.8 : (player.sprinting ? 8.6 : 5.3)*speedScale
         // Sprint takes priority, even while the camera is zooming back out.
         const target = player.sprinting ? pace : pace*(1 - .4*aim)
-        if (player.grounded && !(x || z)) {
-          const brake = speed ? approach(speed,0,84,h)/speed : 0
-          v.x *= brake
-          v.z *= brake
-        } else if (player.grounded && !wallContact) {
+        if (!(x || z)) {
+          // Coast freely in flight. Ground friction resumes on touchdown.
+          if (player.grounded && speed) {
+            const brake = approach(speed,0,84,h)/speed
+            v.x *= brake
+            v.z *= brake
+          }
+        } else if (!wallContact) {
           // Grip across the new heading independently of acceleration along it.
           // Changing strafe direction shouldn't leave a long diagonal drift.
           const along = v.x*dx + v.z*dz
           const across = v.z*dx - v.x*dz
-          const forward = approach(along,target,along<0 ? 125 : along>target ? 68 : 60,h)
-          const lateral = approach(across,0,94,h)
-          // A slight turn can finish accelerating before the last lateral drift ends.
           const cap = Math.max(speed,target)
+          // In flight, push along the input independently of the old drift.
+          // Releasing sprint or preparing a landing slide keeps takeoff speed.
+          const groundRate = along<0 ? 125 : along>target ? 68 : 60
+          const airRate = along<0 ? 42 : 34
+          const forward = player.grounded ? approach(along,target,groundRate,h)
+            : approach(along,cap,airRate,h)
+          const lateral = approach(across,0,player.grounded ? 94 : 19,h)
+          // A slight turn can finish accelerating before the last lateral drift ends.
           const nextSq = forward*forward + lateral*lateral
           const scale = nextSq > cap*cap ? cap/Math.sqrt(nextSq) : 1
           v.x = (dx*forward - dz*lateral)*scale
@@ -272,7 +280,7 @@ export function createMovement(boxes,minZ=-68) {
           // would slow down a diagonal run along the wall on every substep.
           const ax = dx*target - v.x, az = dz*target - v.z
           const error = Math.hypot(ax,az)
-          const accel = player.grounded ? 76 : (x || z ? 13 : 2)
+          const accel = player.grounded ? 76 : 34
           const blend = error ? Math.min(1,accel*h/error) : 0
           v.x += ax*blend
           v.z += az*blend

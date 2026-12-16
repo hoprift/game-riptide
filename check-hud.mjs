@@ -63,6 +63,7 @@ try{
   assert.ok((await p.textContent('#pause-map')).startsWith(chosen.toUpperCase()))
   await p.waitForSelector('#duel-result',{state:'hidden'})
   await p.waitForSelector('#duel-ping:visible')
+  assert.equal(await p.innerText('#duel-shield'),'100')
   await p.keyboard.press('v')
   assert.deepEqual(await p.evaluate(()=>cameraCheck()),[false,false,true])
   assert.equal(latest.free,false)
@@ -96,8 +97,9 @@ try{
   })
   send({type:'pose',x:4,y:0,z:17,yaw:0,pitch:0,index:4,round:1})
   await p.waitForTimeout(360)
-  for(let i=0;i<4;i++)send({type:'hit',round:1,index:4,head:false})
+  for(let i=0;i<9;i++)send({type:'hit',round:1,index:4,head:false})
   await p.waitForFunction(()=>document.querySelector('#duel-hud.pt-low')&&document.querySelector('#duel-hp').textContent==='20')
+  assert.equal(await p.innerText('#duel-shield'),'0')
   const bearing=await p.locator('#duel-impact').evaluate(el=>parseFloat(el.style.rotate))
   assert.ok(Math.abs(bearing-Math.PI/2)<.05,'Expected damage on right, got '+bearing)
   assert.ok(await p.locator('#duel-impact').evaluate(el=>Number(getComputedStyle(el).opacity)>.9))
@@ -117,11 +119,12 @@ try{
   assert.equal(latest?.round,2)
   assert.equal(latest.map,chosen)
   await p.waitForFunction(()=>!document.body.classList.contains('eliminated')&&document.querySelector('#duel-hp').textContent==='100')
+  assert.equal(await p.innerText('#duel-shield'),'100')
   await p.keyboard.down('Tab')
   await p.waitForFunction(()=>document.querySelector('#scoreboard tbody tr td:last-child')?.textContent==='1')
   assert.equal(await p.locator('#scoreboard tr:nth-child(2) td:nth-child(3)').innerText(),'1')
   await p.keyboard.up('Tab')
-  for(let i=0;i<3;i++){
+  for(let i=0;i<6;i++){
     send({type:'hit',round:2,index:2,head:false})
     await p.waitForTimeout(150)
   }

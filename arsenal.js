@@ -3,13 +3,13 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { palettes } from './variants.js'
 import {createBayonet} from './bayonet.js'
-import {knife} from './gameplay.js'
+import {catalog,knife} from './gameplay.js'
 
 const ink=0x20232a, rubber=0x343941, steel=0x525a63
 const cache = new Map()
 
 function sculpt(id,fps,variant) {
-  const batches={shell:[],charge:[],glove:[],sleeve:[]}
+  const batches={shell:[],charge:[],glove:[],sleeve:[],action:[]}
   let layer='shell'
   const color=palettes[id][variant?1:0]
   const short=id===0
@@ -39,6 +39,7 @@ function sculpt(id,fps,variant) {
   block(rubber,0,-3,1,7.6,11,8,1.15,-.23)
   if(short){
     profile(rubber,8,[[-31,8],[-29,4],[-14,4],[-10,1],[4,1],[9,7]])
+    if(fps)layer='action'
     profile(color,9,[[-34,8],[-31,14],[5,14],[9,11],[9,8]])
     block(ink,0,10,-32.8,7.3,5,3.8,.9)
     block(steel,0,14,-9,5,2,23,.72)
@@ -89,8 +90,10 @@ function sculpt(id,fps,variant) {
     }else{
       profile(steel,12,[[-54,6],[-54,13],[-22,13],[-16,9],[-18,5]])
       block(ink,0,9,-52,13,11,5,1.45)
+      if(fps)layer='action'
       profile(color,16,[[-45,6],[-43,1],[-28,1],[-24,4],[-24,9],[-45,9]])
       block(ink,0,5,-44,16.7,9,5,.9)
+      layer='shell'
       profile(color,11,[[10,9],[19,8],[28,4],[26,-4],[20,-3],[11,4]])
       block(ink,0,0,27,12,12,5,1.15,.28)
       block(rubber,0,14,-21,6,2.3,42,.75)
@@ -100,7 +103,7 @@ function sculpt(id,fps,variant) {
       }
     }
   }
-  layer='shell'
+  layer=short&&fps?'action':'shell'
   if(id!==3 && id!==2){
     for(const s of [-1,1])block(ink,s*(side-1.6),14.7,short?4:8,2,4,5,.6)
   }
@@ -162,12 +165,48 @@ function sparkBurst() {
   return group
 }
 
+// A single instanced fan of short-lived embers. This is purely a view effect.
+function scatterFlash(root,tip,count) {
+  const streaks=new T.InstancedMesh(new T.OctahedronGeometry(),
+    new T.MeshBasicMaterial({transparent:true,depthWrite:false}),count)
+  streaks.name='scatterFlash'
+  streaks.frustumCulled=false
+  root.add(streaks)
+  const streak=new T.Object3D()
+  const rays=Array.from({length:streaks.count},(_,i)=>{
+    const theta=i*2.4
+    const radius=.08+.15*Math.sqrt(i/Math.max(1,count-1))
+    streaks.setColorAt(i,new T.Color(i%3?0xffbe55:0xfff7ce))
+    return new T.Vector3(Math.cos(theta)*radius,Math.sin(theta)*radius,-1).normalize()
+  })
+  const forward=new T.Vector3(0,0,-1)
+  return (elapsed,kick)=>{
+    streaks.visible=elapsed<.84
+    if(!streaks.visible)return
+    streaks.material.opacity=1-T.MathUtils.smoothstep(elapsed,.25,.84)
+    streaks.position.set(0,9,tip)
+    streaks.rotation.x=-.14*kick
+    rays.forEach((dir,i)=>{
+      streak.position.copy(dir).multiplyScalar(23+elapsed*(230+17*(i%5)))
+      streak.quaternion.setFromUnitVectors(forward,dir)
+      streak.scale.set(2.4,2.4,11+3*(i%4))
+      streak.updateMatrix()
+      streaks.setMatrixAt(i,streak.matrix)
+    })
+    streaks.instanceMatrix.needsUpdate=true
+  }
+}
+
 export function createWeapon(index, firstPerson, variant=0) {
   if(index===knife)return createBayonet(firstPerson)
   const key = index + ':' + firstPerson + ':' + variant
   if(!cache.has(key)) cache.set(key,sculpt(index,firstPerson,variant))
   const {model,tip} = cache.get(key)
   const root = model.clone()
+  const action=root.getObjectByName('action')
+  const pump=firstPerson&&index===4
+  const scatter=pump?scatterFlash(root,tip,catalog[index].pulses):null
+  let shotAt=-Infinity
   const flash = sparkBurst()
   root.add(flash)
   flash.position.set(0,9,tip)
@@ -195,7 +234,7 @@ export function createWeapon(index, firstPerson, variant=0) {
   const smooth=T.MathUtils.smoothstep
   const [weight,twist]=[[1.04,.018],[.78,-.026],[.9,.022],[1.24,-.016],[1.16,.031]][index]
   function update({dt=0,time=0,speed=0,fire=0,aim=0,reload=0,slide=false,sneak=false,grounded=true,vertical=0,
-    strafe=0,forward=0,silent=false,land=0,mantle=0,shake=0,draw=1},inspect=0) {
+    strafe=0,forward=0,silent=false,land=0,mantle=0,draw=1},inspect=0) {
     // A short impulse, delayed wrist rotation and a small return past rest.
     // Evaluate from animation progress so switching models cannot retain velocity.
     const elapsed=1-fire
@@ -218,12 +257,25 @@ export function createWeapon(index, firstPerson, variant=0) {
     charge.rotation.set(arc*ax,0,arc*az)
     flash.visible=fire>.52
     if(flash.visible) {
-      flash.scale.setScalar((fire-.52)*2.1)
+      const size=firstPerson?(pump?1.55:index===0?1.28:index===3?1.35:1):1
+      flash.scale.setScalar((fire-.52)*2.1*size)
       flash.rotation.z=time*69
     }
     if(!firstPerson) {
-      root.rotation.x=.19*kick+.1*pulse+.012*shake
+      root.rotation.x=.19*kick+.1*pulse
       return
+    }
+    // Let the follow-through outlast the short network fire pulse.
+    if(fire===1)shotAt=time
+    if(draw<1||reload||mantle||time<shotAt)shotAt=-Infinity
+    const age=time-shotAt
+    const pull=pump?smooth(age,.14,.29)*(1-smooth(age,.33,.46)):0
+    const lock=pump?smooth(age,.42,.46)*(1-smooth(age,.46,.56)):0
+    if(pump){
+      action.position.z=9*pull
+      scatter(elapsed,kick)
+    }else if(index===0){
+      action.position.z=5*(1-smooth(elapsed,.15,.68))
     }
     const damp=T.MathUtils.damp
     const climb=smooth(mantle,0,.22)*(1-smooth(mantle,.68,1))
@@ -246,6 +298,7 @@ export function createWeapon(index, firstPerson, variant=0) {
     const reach=smooth(reload,.04,.32)*(1-smooth(reload,.67,.95))
     const sweep=smooth(reload,start,catchAt)*returnPath
     glove.position.set(-8*reach-dx*sweep,-9*reach-dy*sweep+3*pulse,(index===0?-10:18)*reach+5*sweep)
+    glove.position.z+=9*pull
     glove.rotation.set(0,0,.12*reach-.27*sweep)
     glove.visible=true
     sleeve.position.set(3,-6,5)
@@ -274,6 +327,13 @@ export function createWeapon(index, firstPerson, variant=0) {
       -.055*relax-.036*walk*step-.54*dip-.33*lean+.035*kick-.32*drive-.09*low*relax+.075*sway-.19*climb
     )
     // Smooth draw arc with a small catch before the hand returns to rest.
+    if(pump||index===0||index===3){
+      const tail=smooth(age,0,.058)*(1-smooth(age,.058,index===0?.22:.29))
+      const lift=(pump?.106:index===0?.075:.068)*(kick+tail)*(1-.48*aim)
+      root.rotation.x+=lift-.065*pull+.026*lock
+      root.rotation.z+=(pump?-.13*pull:.035*tail)*relax
+      root.position.z+=.028*(kick+tail)+.022*pull-.012*lock
+    }
     const raising=1-smooth(draw,0,.84)
     const catchWeight=smooth(draw,.5,.82)*(1-smooth(draw,.82,1))
     root.position.x+=.028*Math.sin(Math.PI*draw)**2
@@ -282,8 +342,7 @@ export function createWeapon(index, firstPerson, variant=0) {
     root.rotation.x+=.015*catchWeight+.005*breath+.42*follow*relax
     root.rotation.z+=.015*Math.sin(phase-.45)*walk+.007*Math.sin(time*2.35-.74)*rest
     root.position.y-=.32*raising
-    root.rotation.z+=.015*shake-.52*raising
-    root.position.x+=.003*shake
+    root.rotation.z-=.52*raising
     // Roll about the supporting palm. The cuff trails the motion without
     // sliding the fingers along the held model or changing reload placement.
     const flex=(1-reach)*(1-dip)*(1-climb)*(1-raising)

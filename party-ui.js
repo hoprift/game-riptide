@@ -7,17 +7,26 @@ const map='<div class="pt-map"><small class="ui-label">Frostwerk + Momiji</small
 const clean=code=>code.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)
 
 // Clockwise bearing in the local player's view. Refresh the same arc on repeated hits.
-export function showDamage(angle){
+function flash(element,duration,hold){
+  for(const a of element.getAnimations())a.cancel()
+  element.animate([{opacity:1},{opacity:1,offset:hold},{opacity:0}],{duration,easing:'ease-out'})
+}
+
+export function showDamage(angle,{damage,shieldDamage,shieldBroken}={}){
   const arc=$('duel-impact')
   if(!Number.isFinite(angle)||!arc||$('duel-hud').hidden)return
+  $('duel-hud').classList.toggle('pt-shield-hit',shieldDamage>0&&shieldDamage===damage)
   arc.style.rotate=angle+'rad'
-  for(const a of arc.getAnimations())a.cancel()
-  arc.animate([{opacity:1},{opacity:1,offset:.34},{opacity:0}],{duration:720,easing:'ease-out'})
+  flash(arc,780,.5)
+  flash($('duel-flash'),shieldBroken?620:450,.22)
+  if(shieldBroken)flash($('duel-break'),1250,.72)
 }
 
 function resetDamage(){
-  for(const a of $('duel-impact').getAnimations())a.cancel()
-  $('duel-hud').classList.remove('pt-low')
+  for(const id of ['duel-impact','duel-flash','duel-break']){
+    for(const a of $(id).getAnimations())a.cancel()
+  }
+  $('duel-hud').classList.remove('pt-low','pt-shield-hit')
 }
 
 export function createPartyUI({send,leave,equipment}){
@@ -41,16 +50,25 @@ export function createPartyUI({send,leave,equipment}){
       </footer>
     </dialog>
     <div id="duel-hud" hidden>
+      <div id="duel-flash" aria-hidden="true"></div>
       <svg id="duel-impact" viewBox="0 0 200 200" aria-hidden="true">
-        <path d="M37 39 Q100 -18 163 39 Q100 1 37 39Z" fill="#ff353f" stroke="#86172a" stroke-width=".8"/>
-        <path d="M93 14 L100 6 L107 14Z" fill="#fff6e9"/>
+        <path d="M30 43 Q100 -20 170 43 Q100 10 30 43Z" fill="currentColor" stroke="#132238" stroke-width=".8"/>
+        <path d="M89 18 L100 5 L111 18Z" fill="#fff6e9"/>
       </svg>
       <div class="duel-score">
         <span id="duel-you"></span><b id="duel-left"></b>
         <small>VS</small>
         <b id="duel-right"></b><span id="duel-other"></span>
       </div>
-      <div class="duel-health">${icon('M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z')}<b id="duel-hp"></b><div><i id="duel-bar"></i></div></div>
+      <div class="duel-health">
+        <small id="duel-break" class="ui-label">Schild gebrochen</small>
+        <div class="duel-shield" role="group" aria-label="Schild">
+          ${icon('M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z')}<b id="duel-shield"></b><div><i id="duel-shield-bar"></i></div>
+        </div>
+        <div role="group" aria-label="Leben">
+          ${icon('M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z')}<b id="duel-hp"></b><div><i id="duel-bar"></i></div>
+        </div>
+      </div>
       <div id="duel-result">
         <strong class="ui-title" id="duel-outcome" role="status"></strong>
         <small class="ui-label" id="duel-caption"></small>
@@ -234,10 +252,12 @@ export function createPartyUI({send,leave,equipment}){
     $('duel-other').textContent=other.name
     tick($('duel-left'),me.score,phase!=='countdown')
     tick($('duel-right'),other.score,phase!=='countdown')
-    tick($('duel-hp'),me.hp,phase==='live')
-    hud.style.setProperty('--hp-width',me.hp+'%')
-    $('duel-bar').style.width=me.hp+'%'
     const hp=Math.max(0,Math.min(100,me.hp))
+    const shield=Math.max(0,Math.min(100,me.shield??0))
+    tick($('duel-hp'),hp,phase==='live')
+    tick($('duel-shield'),shield,phase==='live')
+    hud.style.setProperty('--hp-width',hp+'%')
+    hud.style.setProperty('--shield-width',shield+'%')
     const color=hp>=55
       ? 'color-mix(in srgb, var(--ui-mint) '+(hp-55)*100/45+'%, #ffbf5b)'
       : 'color-mix(in srgb, #ffbf5b '+Math.max(0,hp-30)*4+'%, #ff383e)'

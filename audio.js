@@ -1,3 +1,10 @@
+export function relativeSound(source,listener){
+  const dx=source.x-listener.x,dz=source.z-listener.z
+  const distance=Math.hypot(dx,source.y-listener.y,dz)
+  const pan=(dx*Math.cos(listener.yaw)-dz*Math.sin(listener.yaw))/Math.max(.5,Math.hypot(dx,dz))
+  return {distance,pan}
+}
+
 export function createDuelCues(play) {
   let overtimeAt = null, nextBeat = 0
   return (state, audible, now) => {
@@ -30,7 +37,7 @@ export function createAudio() {
   const lastContact = [-1, -1]
   let lastShot = -10, reloadBus
   let room, bed, active, indoor
-  let lastUI=-1,lastHit=-1,hitRun=0
+  let lastUI=-1,lastHit=-1,lastDamage=-1,hitRun=0
   const channels={}
   let levels={}, music, loop
   function volumes(config){
@@ -231,7 +238,8 @@ export function createAudio() {
 
   function round({phase,winner,you}){
     if(phase==='countdown')hitRun=0
-    play('round',{phase,won:winner===you})
+    if((phase==='break'||phase==='finished')&&winner===you)return
+    play('round',{phase})
   }
 
   function play(name, index = 0, reloadSeconds=1) {
@@ -246,8 +254,8 @@ export function createAudio() {
       reloadBus = ctx.createGain()
       reloadBus.connect(channels.volSelf)
     }
-    let bus = name === 'reload' ? reloadBus : name === 'shot' ? channels.volShots :
-      ['kill','hit','purchase','ui','round','heartbeat','overtime'].includes(name) ? channels.volFeedback : channels.volSelf
+    let bus = name === 'reload' ? reloadBus : name === 'shot'||name==='remoteShot' ? channels.volShots :
+      ['kill','hit','damage','purchase','ui','round','heartbeat','overtime'].includes(name) ? channels.volFeedback : channels.volSelf
     const human = 0.96 + Math.random() * 0.08
 
     function voice(source, end, delay, duration, level, pan, attack) {
@@ -335,7 +343,7 @@ export function createAudio() {
         tone(.18, 165, 110, .55, .058, 'sine', 0, .04)
         break
       case 'round': {
-        const {phase,won}=index
+        const {phase}=index
         if(phase==='countdown'){
           rush(0,380,1700,.36,.15,0,.072)
           pluck(.048,440,.31,.095,-.17)
@@ -346,11 +354,10 @@ export function createAudio() {
           pluck(.005,880,.24,.135)
         }else if(phase==='break'||phase==='finished'){
           const end=phase==='finished'
-          // Leave space for the elimination chord to finish its attack.
-          const t=won?.48:.12
-          const notes=won?[293.66,440,587.33,739.99,880]:[329.63,293.66,220,196,146.83]
-          rush(t,won?290:1380,won?3400:175,.68,.18,0,.14)
-          tone(t+.07,won?146.83:110,won?146.83:73.42,end?1.82:.86,.175,'sine',0,.05)
+          const t=.12
+          const notes=[329.63,293.66,220,196,146.83]
+          rush(t,1380,175,.68,.18,0,.14)
+          tone(t+.07,110,73.42,end?1.82:.86,.175,'sine',0,.05)
           for(let i=0;i<(end?5:2);i++)
             pluck(t+i*.123,notes[i],end?1.21:.57,.129-i*.012,i%2?.28:-.28)
         }
@@ -374,6 +381,20 @@ export function createAudio() {
         tone(.095, 1580 * human, 1590 * human, .13, .052)
         break
       }
+      case 'remoteShot': {
+        // A single directional crack and a damped return, independent of local burst timing.
+        const {weapon,distance,pan}=index
+        if(!Number.isFinite(distance)||distance<0||!Number.isFinite(pan))return
+        const side=Math.max(-.92,Math.min(.92,pan))
+        const gain=.57/Math.hypot(1,distance/14)
+        const [hz,length]=[[1450,.38],[2020,.23],[2480,.25],[1830,.55],[1130,.42]][weapon]
+        const air=1/(1+.023*distance)
+        rush(0,hz*human*air,410,.09,gain*.94,side)
+        tone(.004,hz*.18,94,length*.35,gain*.33,'triangle',side)
+        rush(.009,680,152,length,gain*.95,side)
+        rush(.068,840,250,length,gain*.32,side*.56)
+        break
+      }
       case 'shot': {
         const burst = now - lastShot < .18
         lastShot = now
@@ -394,20 +415,29 @@ export function createAudio() {
         rush(0, color * human, 610, .081, gain * (burst ? .52 : .82))
         rush(.005, 830 * human, 115, tail * .81, gain * 1.3)
         if (index === 0) {
-          // A heavy thump followed by a bright glassy stereo shimmer.
-          rush(.018, 2650, 440, .24, .45, -.25)
-          tone(.047, 1460, 1438, .38, .085, 'sine', .48)
-          tone(.052, 2144, 2125, .26, .046, 'sine', -.4)
+          // A broad low-mid punch followed by a short metallic clack.
+          rush(.014,1220,220,.37,.82,-.18)
+          tone(.024,204,76,.29,.39,'triangle')
+          rush(.096,3200,830,.081,.55,.25)
+          tone(.104,625,288,.096,.17,'triangle',.2)
         } else if (index === 1) {
           rush(.022, 1280 * human, 390, .104, .61, -.23)
           tone(.031, 365 * human, 130, .088, .16, 'triangle', .17)
         } else if (index === 3) {
+          rush(.028,490,124,.62,.84)
+          tone(.039,172,63,.37,.28,'triangle')
           tone(.012, 1750, 360, .33, .22, 'triangle')
           tone(.14, 890, 400, .45, .08, 'sine', -.4)
         } else if (index === 4) {
-          rush(.018, 1760, 270, .29, .78)
-          tone(.04, 130, 48, .24, .33, 'triangle')
-          rush(.22, 370, 1680, .1, .34, .25)
+          // A tight fan of staggered transients, then a two-part mechanical response.
+          for(let i=0;i<6;i++)
+            rush(.006+i*.006,(1850+i*440)*human,420,.1+i*.014,.48,(i%2?1:-1)*(.22+i*.1))
+          rush(.018,1240,210,.39,.87)
+          tone(.04,156,56,.31,.36,'triangle')
+          rush(.21,370,2140,.155,.48,.22,.025)
+          tone(.311,510,127,.096,.23,'triangle',.22)
+          rush(.381,2280,530,.126,.52,-.13)
+          tone(.425,310,105,.085,.24,'triangle',-.13)
         } else {
           tone(.006, 990 * human, 293, .134, .18, 'triangle')
           rush(.034, 3700, 990, .097, .29, .28)
@@ -417,7 +447,29 @@ export function createAudio() {
         if (!burst) rush(.19, 630, 137, .53, .2, -.15)
         break
       }
+      case 'damage': {
+        // Descending impact contrasts with the ascending outgoing hit markers.
+        // A scatter burst sends one confirmation per pellet. Keep the break cue distinct.
+        if(now-lastDamage>=.055){
+          lastDamage=now
+          tone(0,248,62,.21,.45,'triangle')
+          rush(0,1420,175,.25,.83)
+          if(index.shielded||index.broken){
+            tone(.008,1080,415,.15,.2)
+            rush(.014,5200,1700,.12,.4)
+          }
+        }
+        if(index.broken){
+          for(let i=0;i<5;i++){
+            const side=i%2?.54:-.54
+            tone(.035+i*.024,2420-i*360,630-i*90,.21,.13,'sine',side)
+            rush(.035+i*.024,5400,620,.18,.37,side)
+          }
+        }
+        break
+      }
       case 'hit': {
+        if(now-lastHit<.055)break
         hitRun=now-lastHit<.42?Math.min(hitRun+1,3):0
         lastHit=now
         const pitch=[1,1.122,1.26,1.335][hitRun]
@@ -439,6 +491,7 @@ export function createAudio() {
         if(index.head)headChime(.012)
         tone(.019, 248, 55, .28, .49, 'triangle')
         rush(.014, 4200, 490, .21, .53)
+        if(index.duel)break
         rush(.046, 460, 5800, .49, .19, -.3, .143)
         const root = 146.83 * 2 ** (chain / 12)
         // Answer the initial chord with one additional note per quick kill.
@@ -558,8 +611,7 @@ export function createAudio() {
         rush(0.03, 3600, 520, 0.87, 0.17, 0.37, 0.12)
         break
       case 'reload':
-      case 'switch':
-      case 'empty': {
+      case 'switch': {
         const phases = [[.22,.43,.60,.75],[.24,.49,.64,.78],[.26,.50,.68,.82],[.22,.5,.72,.86],[.19,.4,.64,.79]]
         if(index===5&&name==='switch'){
           rush(0,620,2850,.25,.21,.1,.047)
@@ -568,8 +620,8 @@ export function createAudio() {
           rush(.413,990,215,.12,.28,.18)
           break
         }
-        const beats = name === 'reload' ? phases[index].map(x => x * reloadSeconds) : name === 'switch' ? [0, 0.088] : [0]
-        if (name !== 'empty') rush(0, 540, 2300, 0.26, 0.185, 0.28, 0.048)
+        const beats = name === 'reload' ? phases[index].map(x => x * reloadSeconds) : [0, 0.088]
+        rush(0, 540, 2300, 0.26, 0.185, 0.28, 0.048)
         beats.forEach((t, i) => {
           const hz = [885, 490, 720, 340][i] * human * [1,.73,1.18,1.34,.66,1.52][index]
           const pan = [.23,-.32,-.15,.22][i]

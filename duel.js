@@ -5,6 +5,7 @@ import {createAvatar} from './avatar.js'
 import {createWeapon} from './arsenal.js'
 import {createSight} from './sight.js'
 import {catalog} from './gameplay.js'
+import {relativeSound} from './audio.js'
 import {createMotionBuffer,createPoseSender} from './remote-motion.js'
 
 export async function createArena(sound,map='frostwerk'){
@@ -27,9 +28,10 @@ export async function createArena(sound,map='frostwerk'){
   const target={bot,height:1.81,wait:0}
   const motion=createMotionBuffer(),sender=createPoseSender()
   const models=new Map()
-  let pose,weapon,lastStep,previousFire
+  let pose,weapon,lastStep,previousFire,listener
   function spawn(side,index=1){
     motion.reset()
+    listener=null
     sender.reset()
     target.wait=lastStep=previousFire=0
     target.height=1.81
@@ -41,10 +43,14 @@ export async function createArena(sound,map='frostwerk'){
   function receive(data){
     if(!catalog[data.index]||!['x','y','z','yaw','pitch'].every(k=>Number.isFinite(data[k])))return
     if(!motion.push(data,performance.now()))return
-    if(data.fire>previousFire+.2&&target.wait===0)sound.play(catalog[data.index].melee?'slash':'shot',data.index)
+    if(data.fire>previousFire+.2&&target.wait===0&&listener){
+      if(catalog[data.index].melee)sound.play('slash',data.index)
+      else sound.play('remoteShot',{weapon:data.index,...relativeSound(data,listener)})
+    }
     previousFire=data.fire||0
   }
   function update(dt,time,local,party){
+    listener=local
     animateYard(time)
     const now=performance.now()
     if(party.live)sender.update(local,now,party.publish)
@@ -53,10 +59,7 @@ export async function createArena(sound,map='frostwerk'){
     if(Number.isSafeInteger(pose.steps)&&pose.steps>lastStep){
       lastStep=pose.steps
       if(party.live&&!pose.silent&&pose.grounded&&!pose.slide){
-        const dx=pose.x-local.x,dz=pose.z-local.z
-        const distance=Math.hypot(dx,pose.y-local.y,dz)
-        const pan=(dx*Math.cos(local.yaw)-dz*Math.sin(local.yaw))/Math.max(.5,Math.hypot(dx,dz))
-        sound.remoteStep({distance,pan,speed:pose.speed,sneak:pose.sneak,surface:pose.surface})
+        sound.remoteStep({...relativeSound(pose,local),speed:pose.speed,sneak:pose.sneak,surface:pose.surface})
       }
     }
     if(!models.has(pose.index)){

@@ -11,7 +11,7 @@
     "falloffStart": 23,
     "falloffEnd": 46,
     "minFactor": 0.55,
-    "kick": 0.035,
+    "kick": 0.049,
     "hip": 0.028,
     "focused": 0.0015,
     "slot": 2
@@ -81,10 +81,10 @@
     "falloffStart": 4,
     "falloffEnd": 12,
     "minFactor": 0,
-    "kick": 0.05,
+    "kick": 0.067,
     "hip": 0.088,
     "focused": 0.055,
-    "pulses": 7,
+    "pulses": 10,
     "slot": 2
   },
   {

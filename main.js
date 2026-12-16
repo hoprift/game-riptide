@@ -96,7 +96,6 @@ const start=document.querySelector('#start'),button=document.querySelector('#res
 const options=document.querySelector('#pause-settings')
 const keys=new Set(), actions=new Map()
 const loadout=createLoadout((name,index)=>{
-  if(name==='empty')dryTime=0
   sound.play(name,index,catalog[index].reload)
 })
 let active=false,started=false,third=false,muted=false,requested=false
@@ -114,13 +113,12 @@ function danceTime(){
 }
 let yaw=0,pitch=0,aim=0,kills=0,time=0,fire=0,cooldown=0
 const cameraFeel=createCameraFeel()
-let foot=0,steps=0,dryTime=1
+let foot=0,steps=0
 const recoil=createRecoil()
 const sight=new V(0,0,-1)
 let fps=0,frames=0,sampleStart=performance.now()
 function configure(config){
   sound.volumes(config)
-  dryTime=1
   redraw=true
   if(scale!==config.scale){scale=config.scale;resize()}
   renderer.shadowMap.enabled=config.shadows
@@ -189,12 +187,13 @@ const party=createParty({
       impacts.delete(data.sequence)
       hitEffects.impact(point,data.killed,data.head,data.damage,feet,enemy.height)
       const streak=hud.hit(data.killed,data.head,'DUELL')
-      sound.play(data.killed?'kill':'hit',{head:data.head,streak})
+      sound.play(data.killed?'kill':'hit',{head:data.head,streak,duel:true})
       if(data.killed)arena.removeOpponent()
     }else{
       const enemy=arena.targets[0].bot.root.position
       const dx=enemy.x-player.position.x,dz=enemy.z-player.position.z
-      showDamage(Math.atan2(dx*Math.cos(yaw)-dz*Math.sin(yaw),-dx*Math.sin(yaw)-dz*Math.cos(yaw)))
+      sound.play('damage',{shielded:data.shieldDamage>0,broken:data.shieldBroken})
+      showDamage(Math.atan2(dx*Math.cos(yaw)-dz*Math.sin(yaw),-dx*Math.sin(yaw)-dz*Math.cos(yaw)),data)
     }
   },
   phase(state){
@@ -265,7 +264,6 @@ function backToLobby(){
 }
 function resetPlayer(next){
   inspectStart=null
-  dryTime=1
   stopDance()
   elimination.reset()
   impacts.clear()
@@ -404,7 +402,6 @@ function input(code,down,e){
   if(/^Digit[123]$/.test(action))slot=Number(action[5])-1
   if(action==='WheelUp'||action==='WheelDown')slot=(loadout.slot+(action==='WheelUp'?2:1))%3
   if(slot>=0&&loadout.switchTo(slot)){
-    dryTime=1
     fire=0
     recoil.reset()
     cooldown=.14
@@ -456,10 +453,7 @@ function aimRay(){
 }
 function shoot(angle){
   const {index}=loadout
-  if(!loadout.shoot()){
-    keys.delete('Mouse0')
-    return
-  }
+  if(!loadout.shoot())return
   const item=catalog[index]
   cooldown+=item.interval
   fire=1
@@ -533,7 +527,6 @@ function animate(dt){
   sun.position.z=17+sun.target.position.z
   loadout.update(dt)
   const {index,reload,draw}=loadout
-  dryTime=reload?1:dryTime+dt
   const speed=Math.hypot(v.x,v.z)
   foot=grounded&&!mantle?damp(foot,p.y,25,dt):p.y
   const zooming=keys.has('Mouse2')&&!player.sprinting&&!slide&&!reload&&!mantle&&draw===1&&!catalog[index].melee
@@ -572,12 +565,12 @@ function animate(dt){
   }
   const blocked=outside&&world.visibility.trace(aimRay(),eye,world.targets,world.discs).blocked
   const angle=spreadAngle({index,aim,speed,grounded,sneak})
-  if(live&&active&&!mantle&&draw===1&&(requested||automatic)&&cooldown<=0&&!reload)shoot(angle)
+  const empty=loadout.ammo===0&&!catalog[index].melee
+  if(live&&active&&!mantle&&draw===1&&!reload&&(requested||automatic)&&(cooldown<=0||empty))shoot(angle)
   requested=false
   const motion={emoteTime,draw,speed,fire,aim,reload,slide,sneak,grounded,vertical:v.y,silent,mantle,land,pitch:pitch+recoil.y,
     strafe:v.x*Math.cos(yaw)-v.z*Math.sin(yaw),forward:-v.z*Math.cos(yaw)-v.x*Math.sin(yaw)}
-  const shake=dryTime<.23?2.1*Math.cos(dryTime*86)*(1-dryTime/.23)**1.5:0
-  const pose={...motion,dt,time,shake}
+  const pose={...motion,dt,time}
   if(outside)avatar.update(pose)
   if(world!==solo)arena.update(dt,time,{...motion,steps,surface:surfaceAt(p),index,yaw,x:p.x,y:p.y,z:p.z},party)
   weapons.forEach(({fp,tp},i)=>{
