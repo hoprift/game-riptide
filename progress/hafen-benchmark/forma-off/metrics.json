@@ -1,13 +1,13 @@
 {
  "stats": {
-  "loadMs": 419.59999999403954,
-  "objects": 2377,
-  "meshes": 2366,
-  "instances": 2383,
+  "loadMs": 231.59999999403954,
+  "objects": 2379,
+  "meshes": 2368,
+  "instances": 2385,
   "textures": 1,
   "total": {
-   "calls": 2366,
-   "triangles": 167456
+   "calls": 2368,
+   "triangles": 169376
   },
   "colliders": 156,
   "background": "99deff",
@@ -22,46 +22,46 @@
    "markers.json": 0,
    "nav.json": 0,
    "props.glb": 670,
-   "world.glb": 16489,
-   "world.json": 6561
+   "world.glb": 16436,
+   "world.json": 6651
   }
  },
  "views": {
   "1-top": {
-   "calls": 3664,
-   "triangles": 303752
+   "calls": 3662,
+   "triangles": 279384
   },
   "2-diag-ne": {
-   "calls": 3696,
-   "triangles": 305016
+   "calls": 3694,
+   "triangles": 280648
   },
   "3-diag-nw": {
-   "calls": 3690,
-   "triangles": 305024
+   "calls": 3689,
+   "triangles": 287208
   },
   "4-diag-se": {
-   "calls": 3821,
-   "triangles": 306796
+   "calls": 3820,
+   "triangles": 288980
   },
   "5-diag-sw": {
-   "calls": 3822,
-   "triangles": 306832
+   "calls": 3821,
+   "triangles": 289016
   },
   "6-plaza": {
-   "calls": 3478,
-   "triangles": 298928
+   "calls": 3477,
+   "triangles": 281112
   },
   "7-courtyard": {
-   "calls": 2528,
-   "triangles": 278836
+   "calls": 2527,
+   "triangles": 261020
   },
   "8-range": {
-   "calls": 1826,
-   "triangles": 230464
+   "calls": 1824,
+   "triangles": 183712
   },
   "9-harbour": {
-   "calls": 1793,
-   "triangles": 221112
+   "calls": 1791,
+   "triangles": 196744
   }
  },
  "colliders": [

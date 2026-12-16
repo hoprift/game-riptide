@@ -3,81 +3,81 @@
  "after": "forma-auto",
  "views": {
   "1-top": {
-   "changedPercent": 0.09,
-   "meanAbs": 0.024,
-   "maxChannel": 114,
+   "changedPercent": 0.046,
+   "meanAbs": 0.011,
+   "maxChannel": 41,
    "before": {
-    "calls": 3664,
-    "triangles": 303752
+    "calls": 3662,
+    "triangles": 279384
    },
    "after": {
-    "calls": 40,
-    "triangles": 320172
+    "calls": 32,
+    "triangles": 295804
    }
   },
   "2-diag-ne": {
-   "changedPercent": 0.025,
-   "meanAbs": 0.008,
-   "maxChannel": 46,
-   "before": {
-    "calls": 3696,
-    "triangles": 305016
-   },
-   "after": {
-    "calls": 40,
-    "triangles": 320172
-   }
-  },
-  "3-diag-nw": {
-   "changedPercent": 0.028,
+   "changedPercent": 0.024,
    "meanAbs": 0.008,
    "maxChannel": 39,
    "before": {
-    "calls": 3690,
-    "triangles": 305024
+    "calls": 3694,
+    "triangles": 280648
    },
    "after": {
-    "calls": 40,
-    "triangles": 320172
+    "calls": 32,
+    "triangles": 295804
+   }
+  },
+  "3-diag-nw": {
+   "changedPercent": 0.022,
+   "meanAbs": 0.007,
+   "maxChannel": 39,
+   "before": {
+    "calls": 3689,
+    "triangles": 287208
+   },
+   "after": {
+    "calls": 33,
+    "triangles": 302356
    }
   },
   "4-diag-se": {
-   "changedPercent": 0.036,
-   "meanAbs": 0.011,
+   "changedPercent": 0.035,
+   "meanAbs": 0.01,
    "maxChannel": 45,
    "before": {
-    "calls": 3821,
-    "triangles": 306796
+    "calls": 3820,
+    "triangles": 288980
    },
    "after": {
-    "calls": 40,
-    "triangles": 320172
+    "calls": 33,
+    "triangles": 302356
    }
   },
   "5-diag-sw": {
-   "changedPercent": 0.04,
-   "meanAbs": 0.011,
+   "changedPercent": 0.026,
+   "meanAbs": 0.008,
    "maxChannel": 42,
    "before": {
-    "calls": 3822,
-    "triangles": 306832
+    "calls": 3821,
+    "triangles": 289016
    },
    "after": {
-    "calls": 40,
-    "triangles": 320172
+    "calls": 33,
+    "triangles": 302356
    }
   },
   "6-plaza": {
-   "changedPercent": 0.012,
-   "meanAbs": 0.003,
-   "maxChannel": 48,
+   "changedPercent": 0.009,
+   "meanAbs": 0.002,
+   "maxChannel": 46,
    "before": {
-    "calls": 3478,
-    "triangles": 298928
+    "calls": 3477,
+    "triangles": 281112
    },
    "after": {
-    "calls": 40,
-    "triangles": 320172
+    "calls": 33,
+    "triangles": 302356
    }
   },
   "7-courtyard": {
@@ -85,12 +85,12 @@
    "meanAbs": 0.005,
    "maxChannel": 36,
    "before": {
-    "calls": 2528,
-    "triangles": 278836
+    "calls": 2527,
+    "triangles": 261020
    },
    "after": {
-    "calls": 40,
-    "triangles": 320172
+    "calls": 33,
+    "triangles": 302356
    }
   },
   "8-range": {
@@ -98,12 +98,12 @@
    "meanAbs": 0,
    "maxChannel": 7,
    "before": {
-    "calls": 1826,
-    "triangles": 230464
+    "calls": 1824,
+    "triangles": 183712
    },
    "after": {
-    "calls": 26,
-    "triangles": 239002
+    "calls": 20,
+    "triangles": 212356
    }
   },
   "9-harbour": {
@@ -111,12 +111,12 @@
    "meanAbs": 0,
    "maxChannel": 0,
    "before": {
-    "calls": 1793,
-    "triangles": 221112
+    "calls": 1791,
+    "triangles": 196744
    },
    "after": {
-    "calls": 33,
-    "triangles": 264260
+    "calls": 25,
+    "triangles": 239892
    }
   }
  },
@@ -133,14 +133,14 @@
  },
  "stats": {
   "before": {
-   "loadMs": 419.59999999403954,
-   "objects": 2377,
-   "meshes": 2366,
-   "instances": 2383,
+   "loadMs": 231.59999999403954,
+   "objects": 2379,
+   "meshes": 2368,
+   "instances": 2385,
    "textures": 1,
    "total": {
-    "calls": 2366,
-    "triangles": 167456
+    "calls": 2368,
+    "triangles": 169376
    },
    "colliders": 156,
    "background": "99deff",
@@ -155,19 +155,19 @@
     "markers.json": 0,
     "nav.json": 0,
     "props.glb": 670,
-    "world.glb": 16489,
-    "world.json": 6561
+    "world.glb": 16436,
+    "world.json": 6651
    }
   },
   "after": {
-   "loadMs": 140.79999999701977,
-   "objects": 32,
-   "meshes": 21,
-   "instances": 2385,
+   "loadMs": 112.79999999701977,
+   "objects": 31,
+   "meshes": 20,
+   "instances": 2384,
    "textures": 1,
    "total": {
-    "calls": 21,
-    "triangles": 167456
+    "calls": 20,
+    "triangles": 169376
    },
    "colliders": 156,
    "background": "99deff",
@@ -182,8 +182,8 @@
     "markers.json": 0,
     "nav.json": 0,
     "props.glb": 670,
-    "world.glb": 10750,
-    "world.json": 6561
+    "world.glb": 10694,
+    "world.json": 6651
    }
   }
  },

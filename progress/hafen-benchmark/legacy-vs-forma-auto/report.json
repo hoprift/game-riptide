@@ -3,107 +3,107 @@
  "after": "forma-auto",
  "views": {
   "1-top": {
-   "changedPercent": 3.728,
-   "meanAbs": 0.997,
-   "maxChannel": 134,
+   "changedPercent": 2.376,
+   "meanAbs": 0.617,
+   "maxChannel": 133,
    "before": {
     "calls": 35,
     "triangles": 303556
    },
    "after": {
-    "calls": 40,
-    "triangles": 320172
+    "calls": 32,
+    "triangles": 295804
    }
   },
   "2-diag-ne": {
-   "changedPercent": 24.856,
-   "meanAbs": 11.305,
-   "maxChannel": 173,
+   "changedPercent": 2.389,
+   "meanAbs": 0.718,
+   "maxChannel": 148,
    "before": {
     "calls": 35,
     "triangles": 303556
    },
    "after": {
-    "calls": 40,
-    "triangles": 320172
+    "calls": 32,
+    "triangles": 295804
    }
   },
   "3-diag-nw": {
-   "changedPercent": 23.912,
-   "meanAbs": 10.23,
-   "maxChannel": 173,
+   "changedPercent": 1.952,
+   "meanAbs": 0.667,
+   "maxChannel": 157,
    "before": {
     "calls": 35,
     "triangles": 303556
    },
    "after": {
-    "calls": 40,
-    "triangles": 320172
+    "calls": 33,
+    "triangles": 302356
    }
   },
   "4-diag-se": {
-   "changedPercent": 26.147,
-   "meanAbs": 12.446,
-   "maxChannel": 166,
+   "changedPercent": 3.565,
+   "meanAbs": 0.776,
+   "maxChannel": 160,
    "before": {
     "calls": 35,
     "triangles": 303556
    },
    "after": {
-    "calls": 40,
-    "triangles": 320172
+    "calls": 33,
+    "triangles": 302356
    }
   },
   "5-diag-sw": {
-   "changedPercent": 25.013,
-   "meanAbs": 11.796,
+   "changedPercent": 2.296,
+   "meanAbs": 0.7,
    "maxChannel": 158,
    "before": {
     "calls": 35,
     "triangles": 303556
    },
    "after": {
-    "calls": 40,
-    "triangles": 320172
+    "calls": 33,
+    "triangles": 302356
    }
   },
   "6-plaza": {
-   "changedPercent": 28.452,
-   "meanAbs": 21.684,
+   "changedPercent": 1.913,
+   "meanAbs": 1.074,
    "maxChannel": 190,
    "before": {
     "calls": 35,
     "triangles": 303556
    },
    "after": {
-    "calls": 40,
-    "triangles": 320172
+    "calls": 33,
+    "triangles": 302356
    }
   },
   "7-courtyard": {
-   "changedPercent": 23.585,
-   "meanAbs": 17.197,
-   "maxChannel": 186,
+   "changedPercent": 2.136,
+   "meanAbs": 1.772,
+   "maxChannel": 200,
    "before": {
     "calls": 35,
     "triangles": 303556
    },
    "after": {
-    "calls": 40,
-    "triangles": 320172
+    "calls": 33,
+    "triangles": 302356
    }
   },
   "8-range": {
-   "changedPercent": 4.958,
-   "meanAbs": 4.21,
-   "maxChannel": 226,
+   "changedPercent": 3.168,
+   "meanAbs": 2.849,
+   "maxChannel": 236,
    "before": {
     "calls": 20,
     "triangles": 212482
    },
    "after": {
-    "calls": 26,
-    "triangles": 239002
+    "calls": 20,
+    "triangles": 212356
    }
   },
   "9-harbour": {
@@ -115,8 +115,8 @@
     "triangles": 234786
    },
    "after": {
-    "calls": 33,
-    "triangles": 264260
+    "calls": 25,
+    "triangles": 239892
    }
   }
  },
@@ -150,14 +150,14 @@
    }
   },
   "after": {
-   "loadMs": 140.79999999701977,
-   "objects": 32,
-   "meshes": 21,
-   "instances": 2385,
+   "loadMs": 112.79999999701977,
+   "objects": 31,
+   "meshes": 20,
+   "instances": 2384,
    "textures": 1,
    "total": {
-    "calls": 21,
-    "triangles": 167456
+    "calls": 20,
+    "triangles": 169376
    },
    "colliders": 156,
    "background": "99deff",
@@ -172,8 +172,8 @@
     "markers.json": 0,
     "nav.json": 0,
     "props.glb": 670,
-    "world.glb": 10750,
-    "world.json": 6561
+    "world.glb": 10694,
+    "world.json": 6651
    }
   }
  },
