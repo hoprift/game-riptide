@@ -6,3 +6,6 @@ progress/*.png
 progress/*.jpg
 progress/*.webm
 progress/log.json
+preview-bayonet/studio-*.jpg
+preview-bayonet/Vorher.jpg
+preview-bayonet/Bayonet.html

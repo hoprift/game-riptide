@@ -2,7 +2,7 @@ import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { palettes } from './variants.js'
-import {createKarambit} from './karambit.js'
+import {createBayonet} from './bayonet.js'
 import {knife} from './gameplay.js'
 
 const ink=0x20232a, rubber=0x343941, steel=0x525a63
@@ -163,7 +163,7 @@ function sparkBurst() {
 }
 
 export function createWeapon(index, firstPerson, variant=0) {
-  if(index===knife)return createKarambit(firstPerson)
+  if(index===knife)return createBayonet(firstPerson)
   const key = index + ':' + firstPerson + ':' + variant
   if(!cache.has(key)) cache.set(key,sculpt(index,firstPerson,variant))
   const {model,tip} = cache.get(key)

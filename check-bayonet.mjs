@@ -29,10 +29,10 @@ try{
         model.root.visible=true
         const t=i/30,item=catalog[loadout.index]
         const hit=t>=1.15&&t<1.15+item.animation?1-(t-1.15)/item.animation:0
-        const inspect=t>2&&t<5.4?t-2:0
+        const inspect=t>2&&t<8?t-2:0
         model.update({dt:1/30,time:t,speed:0,draw:Math.min(1,t/item.draw),fire:hit},inspect)
         renderer.clear()
-        renderer.render(hands,view)
+        renderer.render(hands,bayonetView)
         model.root.traverse(node=>{if(!node.matrixWorld.elements.every(Number.isFinite))throw Error('Invalid pose')})
         return canvas.toDataURL('image/jpeg',.92).split(',')[1]
       }
@@ -40,11 +40,11 @@ try{
   })
   await page.goto('http://127.0.0.1:5218/')
   await page.waitForFunction(()=>!!window.renderPreview)
-  const ff=spawn(path,['-y','-loglevel','error','-f','image2pipe','-r','30','-c:v','mjpeg','-i','pipe:0','-an','-c:v','libvpx-vp9','-threads','4','-speed','5','-b:v','1900k','-pix_fmt','yuv420p','progress/128-Karambit.webm'],{windowsHide:true,stdio:['pipe','ignore','inherit']})
+  const ff=spawn(path,['-y','-loglevel','error','-f','image2pipe','-r','30','-c:v','mjpeg','-i','pipe:0','-an','-c:v','libvpx-vp9','-threads','4','-speed','5','-b:v','1900k','-pix_fmt','yuv420p','progress/128-Bayonet.webm'],{windowsHide:true,stdio:['pipe','ignore','inherit']})
   const done=once(ff,'close')
   const sizes=new Set()
   try{
-    for(let i=0;i<180;i++){
+    for(let i=0;i<246;i++){
       const frame=Buffer.from(await page.evaluate(i=>window.renderPreview(i),i),'base64')
       sizes.add(frame.length)
       if([8,12,25,40,47,83,104,121,174].includes(i))writeFileSync('progress/knife-'+i+'.jpg',frame)
@@ -53,5 +53,5 @@ try{
   }finally{ff.stdin.end()}
   assert.equal((await done)[0],0)
   assert.ok(sizes.size>70,'Expected animated foreground')
-  console.log('180 finite frames, 30 fps')
+  console.log('246 finite frames, 30 fps')
 }finally{await browser.close()}

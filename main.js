@@ -31,12 +31,14 @@ renderer.shadowMap.enabled=true
 renderer.shadowMap.type=T.PCFShadowMap
 const scene=new T.Scene(), hands=new T.Scene()
 const camera=new T.PerspectiveCamera(74,1,.025,300), view=new T.PerspectiveCamera(74,1,.025,4)
+const bayonetView=new T.PerspectiveCamera(40,1,.025,4)
 function resize(){
   redraw=true
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.6)*scale)
   renderer.setSize(innerWidth,innerHeight)
-  for(const cam of [camera,view]){
+  for(const cam of [camera,view,bayonetView]){
     cam.aspect=innerWidth/innerHeight
+    if(cam===bayonetView)cam.fov=T.MathUtils.radToDeg(2*Math.atan(Math.tan(T.MathUtils.degToRad(20))*Math.max(1,1.52/cam.aspect)))
     cam.updateProjectionMatrix()
   }
 }
@@ -608,7 +610,7 @@ function animate(dt){
   renderer.render(world.scene,camera)
   if(!outside&&!elimination.down&&!scoped&&emoteTime==null){
     renderer.clearDepth()
-    renderer.render(hands,view)
+    renderer.render(hands,catalog[index].melee?bayonetView:view)
   }
 }
 let last=performance.now()

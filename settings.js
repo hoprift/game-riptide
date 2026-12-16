@@ -5,7 +5,7 @@ const actions = {
   KeyW:'Vorwärts', KeyS:'Rückwärts', KeyA:'Nach links', KeyD:'Nach rechts',
   ShiftLeft:'Sprinten', KeyC:'Ducken / Rutschen', KeyG:'Lautlos gehen', Space:'Springen', KeyV:'Perspektive',
   Mouse0:'Schießen', Mouse2:'Zielen', KeyR:'Nachladen', KeyM:'Ton umschalten', KeyT:'Emote',
-  KeyB:'Kaufmenü', KeyI:'Waffe ansehen', Digit1:'Slot 1', Digit2:'Slot 2', Digit3:'Slot 3 · Karambit', WheelUp:'Vorherige Waffe', WheelDown:'Nächste Waffe'
+  KeyB:'Kaufmenü', KeyI:'Waffe ansehen', Digit1:'Slot 1', Digit2:'Slot 2', Digit3:'Slot 3 · Bayonet', WheelUp:'Vorherige Waffe', WheelDown:'Nächste Waffe'
 }
 const codes = Object.keys(actions)
 const held = new Set(['Tab','KeyW','KeyS','KeyA','KeyD','ShiftLeft','KeyC','KeyG','Mouse2','Space'])

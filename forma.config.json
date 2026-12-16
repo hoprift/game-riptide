@@ -246,7 +246,9 @@
       "runtime": {
         "avatar.js": "Animated player and opponent characters",
         "arsenal.js": "Weapon view models and animations",
-        "karambit.js": "Melee weapon model and animation",
+        "bayonet.js": "Animated melee view and avatar attachment",
+        "bayonet-model.js": "Dynamic melee view model",
+        "bayonet-animation.js": "First-person gloves and inspection",
         "hit-effects.js": "Impact and tracer effects",
         "sight.js": "Line-of-sight queries and debug rays",
         "emote.js": "Emote animations",

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riptide · Bayonet</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080f19;color:white;font:15px system-ui;display:grid;place-items:center;min-height:100dvh}
+main{width:min(100%,160vh,1600px)}
+header,footer,nav{display:flex;align-items:center;gap:8px}
+header,footer{padding:16px 3%;justify-content:space-between}
+h1{font-size:clamp(16px,3vw,26px);font-weight:850;font-style:italic;letter-spacing:-.04em;margin:0}
+b{color:#74f6e1;margin-right:8px}
+button{font:600 clamp(12px,2vw,15px) system-ui;color:#d4dfeb;background:#192637;border:0;border-radius:7px;padding:10px 14px;cursor:pointer}
+button[aria-pressed=true]{color:#082128;background:#74f6e1}
+canvas{display:block;width:100%;aspect-ratio:16/9;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+footer{color:#afc3d6;font-size:14px;min-height:74px}
+input{flex:1;accent-color:#74f6e1}
+[hidden]{display:none}
+</style>
+<main>
+<header><h1><b>RIPTIDE</b> BAYONET</h1><nav>
+<button id="still" aria-pressed="true">Modell</button>
+<button id="inspect" aria-pressed="false">Animation</button>
+</nav></header>
+<canvas></canvas>
+<footer><span id="hint">Zum Drehen ziehen</span><button id="play" hidden>Pause</button>
+<input hidden type="range" min="0" max="6" step=".01" value="0" aria-label="Zeit">
+<button id="reset">Zurücksetzen</button></footer>
+</main>
+<script type="module" src="./studio.js"></script>
+</html>

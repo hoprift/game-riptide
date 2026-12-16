@@ -4,6 +4,8 @@ Klicke in der Lobby unten auf die Karte neben **Spielen**. Im Dialog wählst du 
 
 ## Start
 
+Die separate [Bayonet-Vorschau](http://127.0.0.1:5218/preview-bayonet/) läuft ebenfalls mit dem Entwicklungsserver. Mit `node preview-bayonet/render.mjs` lässt sie sich unter Windows mit Edge als eigenständige HTML-Datei exportieren.
+
 Einmal `npm ci` ausführen. Die gewünschten Dienste in eigenen Terminals starten. Für den Party-Server wird Rust mit Cargo und Unterstützung für Edition 2024 benötigt.
 
 - `npm run dev` öffnet den Spielserver unter http://127.0.0.1:5218/
@@ -39,10 +41,10 @@ Die [Kartenansicht im lokalen Studio](http://127.0.0.1:4180/?map) zeigt den Bauf
 | G halten | Aufrecht und langsamer gehen, ohne Schritte zu erzeugen. Sprung und Landung bleiben hörbar. |
 | Leertaste | Aus der Hocke aufstehen, im Stehen springen. Beim Vorwärtslaufen an einer niedrigen Kante halten, um dich hochzuziehen. |
 | Linke / rechte Maustaste | Schießen / zielen |
-| 1 / 2 / 3 oder Mausrad | Zwischen Primärslot, Sekundärslot und festem Karambit wechseln |
+| 1 / 2 / 3 oder Mausrad | Zwischen Primärslot, Sekundärslot und festem Bayonet wechseln |
 | Tab halten | Spielerliste mit Ping, Kills und Toden. In der Shooting Range entfällt der Ping. |
 | T | Emote starten und stoppen, auch in der Lobby |
-| I | Modell in der Ego-Perspektive ansehen. Das Karambit rotiert bis zum erneuten Tastendruck oder zur nächsten Aktion. |
+| I | Modell in der Ego-Perspektive ansehen. Die sechssekündige Bayonet-Inspektion läuft in einer Schleife bis zum erneuten Tastendruck oder zur nächsten Aktion. |
 | B | Kaufmenü in der laufenden Runde öffnen |
 | R | Manuell nachladen. Währenddessen ist das Fadenkreuz grau. |
 | V | In der Shooting Range zwischen Ego- und Verfolgerkamera wechseln |
@@ -60,7 +62,7 @@ In `balance.json` hat jedes Modell einen Eintrag. Die Reihenfolge entspricht den
 - `max` legt die Kapazität fest. `interval`, `draw` und `reload` sind Sekunden für Aktionsabstand, Ziehen und Nachladen.
 - `body` und `head` sind Spielpunkte pro Treffer. Bei der Pump gibt `pulses` die Anzahl der einzelnen Trefferprüfungen je Aktion an.
 - Bis `falloffStart` gilt der volle Wert. Bis `falloffEnd` sinkt er linear auf den Anteil `minFactor`. Entfernungen sind Spielmeter zwischen den Figuren. Bei einem Mindestanteil von null endet die Reichweite dort.
-- `melee` markiert das permanente Karambit auf Platz 3. Es hat keine Munition. Die zwei wählbaren Plätze bleiben getrennt im Browser gespeichert.
+- `melee` markiert das permanente Bayonet auf Platz 3. Es hat keine Munition. Die zwei wählbaren Plätze bleiben getrennt im Browser gespeichert.
 
 ## Einstellungen
 

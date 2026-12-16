@@ -158,7 +158,7 @@ body:not(.duel) #duel-ping,#duel-ping:empty{display:none}
   background:currentColor;
 }
 .rt-slot.rt-short span {width:102px}
-.rt-slot.rt-knife {height:43px;--profile:url('/karambit.svg')}
+.rt-slot.rt-knife {height:43px;--profile:url('/bayonet.svg')}
 .rt-slot.rt-knife span {width:92px;height:44px}
 .rt-slot.rt-active {color:var(--mint)}
 @media(prefers-reduced-motion:no-preference){

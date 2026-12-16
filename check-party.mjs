@@ -153,7 +153,7 @@ try{
   await a.keyboard.press('i')
   await a.waitForTimeout(3050)
   assert.ok(await a.evaluate(()=>checkParty.inspecting))
-  await shot(a,'122-Karambit')
+  await shot(a,'122-Bayonet')
   await a.keyboard.press('i')
   assert.ok(!await a.evaluate(()=>checkParty.inspecting))
   await b.evaluate(()=>checkParty.closeGap())
