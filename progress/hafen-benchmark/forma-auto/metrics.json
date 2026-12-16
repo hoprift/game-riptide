@@ -1,12 +1,56 @@
 {
  "stats": {
-  "loadMs": 112.79999999701977,
-  "objects": 31,
-  "meshes": 20,
-  "instances": 2384,
+  "runtimeObjects": [
+   {
+    "id": "obj-createrange-qnpte0",
+    "group": "group-fr2imd",
+    "found": true,
+    "radius": 0.68,
+    "travel": 0.65
+   },
+   {
+    "id": "obj-createrange-ji17rn",
+    "group": "group-2nlmpd",
+    "found": true,
+    "radius": 0.78,
+    "travel": 0.62
+   },
+   {
+    "id": "obj-createrange-1dzo8u",
+    "group": "group-vvrubv",
+    "found": true,
+    "radius": 0.73,
+    "travel": 0.94
+   },
+   {
+    "id": "obj-createrange-vzwwnd",
+    "group": "group-tfatci",
+    "found": true,
+    "radius": 0.89,
+    "travel": 0.73
+   },
+   {
+    "id": "obj-createrange-r2h7ys",
+    "group": "group-4tww5q",
+    "found": true,
+    "radius": 0.94,
+    "travel": 0.52
+   },
+   {
+    "id": "obj-createrange-0dtf33",
+    "group": "group-0216z8",
+    "found": true,
+    "radius": 0.98,
+    "travel": 1.38
+   }
+  ],
+  "loadMs": 148.29999999701977,
+  "objects": 51,
+  "meshes": 25,
+  "instances": 2389,
   "textures": 1,
   "total": {
-   "calls": 20,
+   "calls": 25,
    "triangles": 169376
   },
   "colliders": 156,
@@ -19,11 +63,11 @@
    "colliders.json": 35,
    "lights.json": 0,
    "manifest.json": 4,
-   "markers.json": 0,
+   "markers.json": 3,
    "nav.json": 0,
    "props.glb": 670,
-   "world.glb": 10694,
-   "world.json": 6651
+   "world.glb": 10702,
+   "world.json": 6655
   }
  },
  "views": {
@@ -36,27 +80,27 @@
    "triangles": 295804
   },
   "3-diag-nw": {
-   "calls": 33,
-   "triangles": 302356
+   "calls": 32,
+   "triangles": 295804
   },
   "4-diag-se": {
-   "calls": 33,
+   "calls": 38,
    "triangles": 302356
   },
   "5-diag-sw": {
-   "calls": 33,
+   "calls": 38,
    "triangles": 302356
   },
   "6-plaza": {
-   "calls": 33,
+   "calls": 38,
    "triangles": 302356
   },
   "7-courtyard": {
-   "calls": 33,
+   "calls": 38,
    "triangles": 302356
   },
   "8-range": {
-   "calls": 20,
+   "calls": 25,
    "triangles": 212356
   },
   "9-harbour": {

@@ -68,19 +68,20 @@ Ein Dry-Run-Import des Hafens, exportiert mit und ohne automatisches Batching un
 
 | | Spielcode | Forma `batching: off` | Forma `auto` |
 | --- | --- | --- | --- |
-| Draw Calls statische Welt | 20 | 2 368 | 20 |
-| Dreiecke | 166 800 | 169 376 | 169 376 |
-| `world.glb` | – | 16,1 MB | 10,4 MB |
-| Laden | 353 ms | 232 ms | 113 ms |
+| Draw Calls Welt mit Zielscheiben | 26 | 2 373 | 25 |
+| Dreiecke | 173 520 | 169 376 | 169 376 |
+| `world.glb` | – | 16,4 MB | 10,7 MB |
+| Laden | 380 ms | 286 ms | 148 ms |
 | Collider | 156 | 156 exakt | 156 exakt |
 
-Punkte 1 und 2 der Liste unten sind in Forma umgesetzt:
+Punkte 1 bis 3 der Liste unten sind in Forma umgesetzt:
 - Felsen und Laub werden zu zwei instanzierten Batches.
 - Die Canvas-Pflastertextur wird ein Textur-Asset, das im Paket eingebettet ist.
+- Die 6 Zielscheiben aus `createRange` werden Marker `kind: "object"` (mit `radius`, `baseX`, `travel`) und dynamische Gruppen; das Spiel bewegt sie nach der Migration mit `world.group(marker.data.group)`. `createProps` ist in `forma.config.json` als `returns: "reference"` deklariert (nur für Sichtprüfungen, bleibt statisch).
 
 Drei Import-Fehler aus dem ersten Lauf sind ebenfalls behoben: der Himmelsverlauf, die Rinnen an den Hauswänden und der Schatten auf dem Wasser.
 
-Gegenüber dem Spielcode weichen noch 0–3,6 % der Pixel ab, vorher waren es 3–28 %. Grund sind vor allem die Zielscheiben, die noch statisch im Paket stehen (Punkt 3). Details: Forma [docs/PERFORMANCE.md](../../agent-threejs-os/docs/PERFORMANCE.md#hafen-benchmark-130).
+Gegenüber dem Spielcode weichen noch 0–3,6 % der Pixel ab, vorher waren es 3–28 %; der Vergleich zeigt jetzt auch die Zielscheiben (Ansicht `8-range` 0,9 %). Details: Forma [docs/PERFORMANCE.md](../../agent-threejs-os/docs/PERFORMANCE.md#hafen-benchmark-130).
 
 ```
 node progress/hafen-benchmark.mjs capture legacy legacy

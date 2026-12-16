@@ -1,12 +1,56 @@
 {
  "stats": {
-  "loadMs": 231.59999999403954,
-  "objects": 2379,
-  "meshes": 2368,
-  "instances": 2385,
+  "runtimeObjects": [
+   {
+    "id": "obj-createrange-qnpte0",
+    "group": "group-fr2imd",
+    "found": true,
+    "radius": 0.68,
+    "travel": 0.65
+   },
+   {
+    "id": "obj-createrange-ji17rn",
+    "group": "group-2nlmpd",
+    "found": true,
+    "radius": 0.78,
+    "travel": 0.62
+   },
+   {
+    "id": "obj-createrange-1dzo8u",
+    "group": "group-vvrubv",
+    "found": true,
+    "radius": 0.73,
+    "travel": 0.94
+   },
+   {
+    "id": "obj-createrange-vzwwnd",
+    "group": "group-tfatci",
+    "found": true,
+    "radius": 0.89,
+    "travel": 0.73
+   },
+   {
+    "id": "obj-createrange-r2h7ys",
+    "group": "group-4tww5q",
+    "found": true,
+    "radius": 0.94,
+    "travel": 0.52
+   },
+   {
+    "id": "obj-createrange-0dtf33",
+    "group": "group-0216z8",
+    "found": true,
+    "radius": 0.98,
+    "travel": 1.38
+   }
+  ],
+  "loadMs": 286.09999999403954,
+  "objects": 2399,
+  "meshes": 2373,
+  "instances": 2390,
   "textures": 1,
   "total": {
-   "calls": 2368,
+   "calls": 2373,
    "triangles": 169376
   },
   "colliders": 156,
@@ -18,12 +62,12 @@
   "pack": {
    "colliders.json": 35,
    "lights.json": 0,
-   "manifest.json": 3,
-   "markers.json": 0,
+   "manifest.json": 4,
+   "markers.json": 3,
    "nav.json": 0,
    "props.glb": 670,
-   "world.glb": 16436,
-   "world.json": 6651
+   "world.glb": 16444,
+   "world.json": 6655
   }
  },
  "views": {
@@ -36,27 +80,27 @@
    "triangles": 280648
   },
   "3-diag-nw": {
-   "calls": 3689,
-   "triangles": 287208
+   "calls": 3688,
+   "triangles": 280656
   },
   "4-diag-se": {
-   "calls": 3820,
+   "calls": 3825,
    "triangles": 288980
   },
   "5-diag-sw": {
-   "calls": 3821,
+   "calls": 3826,
    "triangles": 289016
   },
   "6-plaza": {
-   "calls": 3477,
+   "calls": 3482,
    "triangles": 281112
   },
   "7-courtyard": {
-   "calls": 2527,
+   "calls": 2532,
    "triangles": 261020
   },
   "8-range": {
-   "calls": 1824,
+   "calls": 1829,
    "triangles": 183712
   },
   "9-harbour": {

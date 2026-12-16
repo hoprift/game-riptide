@@ -1,13 +1,13 @@
 {
  "stats": {
-  "loadMs": 353.3999999910593,
+  "loadMs": 380.20000000298023,
   "objects": 37,
   "meshes": 26,
   "instances": 2089,
   "textures": 1,
   "total": {
-   "calls": 20,
-   "triangles": 166800
+   "calls": 26,
+   "triangles": 173520
   },
   "colliders": 156,
   "background": "99deff",
@@ -30,24 +30,24 @@
    "triangles": 303556
   },
   "4-diag-se": {
-   "calls": 35,
-   "triangles": 303556
+   "calls": 41,
+   "triangles": 310276
   },
   "5-diag-sw": {
-   "calls": 35,
-   "triangles": 303556
+   "calls": 41,
+   "triangles": 310276
   },
   "6-plaza": {
-   "calls": 35,
-   "triangles": 303556
+   "calls": 41,
+   "triangles": 310276
   },
   "7-courtyard": {
-   "calls": 35,
-   "triangles": 303556
+   "calls": 41,
+   "triangles": 310276
   },
   "8-range": {
-   "calls": 20,
-   "triangles": 212482
+   "calls": 26,
+   "triangles": 219202
   },
   "9-harbour": {
    "calls": 28,

@@ -33,12 +33,12 @@
    "meanAbs": 0.007,
    "maxChannel": 39,
    "before": {
-    "calls": 3689,
-    "triangles": 287208
+    "calls": 3688,
+    "triangles": 280656
    },
    "after": {
-    "calls": 33,
-    "triangles": 302356
+    "calls": 32,
+    "triangles": 295804
    }
   },
   "4-diag-se": {
@@ -46,11 +46,11 @@
    "meanAbs": 0.01,
    "maxChannel": 45,
    "before": {
-    "calls": 3820,
+    "calls": 3825,
     "triangles": 288980
    },
    "after": {
-    "calls": 33,
+    "calls": 38,
     "triangles": 302356
    }
   },
@@ -59,11 +59,11 @@
    "meanAbs": 0.008,
    "maxChannel": 42,
    "before": {
-    "calls": 3821,
+    "calls": 3826,
     "triangles": 289016
    },
    "after": {
-    "calls": 33,
+    "calls": 38,
     "triangles": 302356
    }
   },
@@ -72,11 +72,11 @@
    "meanAbs": 0.002,
    "maxChannel": 46,
    "before": {
-    "calls": 3477,
+    "calls": 3482,
     "triangles": 281112
    },
    "after": {
-    "calls": 33,
+    "calls": 38,
     "triangles": 302356
    }
   },
@@ -85,11 +85,11 @@
    "meanAbs": 0.005,
    "maxChannel": 36,
    "before": {
-    "calls": 2527,
+    "calls": 2532,
     "triangles": 261020
    },
    "after": {
-    "calls": 33,
+    "calls": 38,
     "triangles": 302356
    }
   },
@@ -98,11 +98,11 @@
    "meanAbs": 0,
    "maxChannel": 7,
    "before": {
-    "calls": 1824,
+    "calls": 1829,
     "triangles": 183712
    },
    "after": {
-    "calls": 20,
+    "calls": 25,
     "triangles": 212356
    }
   },
@@ -133,40 +133,57 @@
  },
  "stats": {
   "before": {
-   "loadMs": 231.59999999403954,
-   "objects": 2379,
-   "meshes": 2368,
-   "instances": 2385,
+   "runtimeObjects": [
+    {
+     "id": "obj-createrange-qnpte0",
+     "group": "group-fr2imd",
+     "found": true,
+     "radius": 0.68,
+     "travel": 0.65
+    },
+    {
+     "id": "obj-createrange-ji17rn",
+     "group": "group-2nlmpd",
+     "found": true,
+     "radius": 0.78,
+     "travel": 0.62
+    },
+    {
+     "id": "obj-createrange-1dzo8u",
+     "group": "group-vvrubv",
+     "found": true,
+     "radius": 0.73,
+     "travel": 0.94
+    },
+    {
+     "id": "obj-createrange-vzwwnd",
+     "group": "group-tfatci",
+     "found": true,
+     "radius": 0.89,
+     "travel": 0.73
+    },
+    {
+     "id": "obj-createrange-r2h7ys",
+     "group": "group-4tww5q",
+     "found": true,
+     "radius": 0.94,
+     "travel": 0.52
+    },
+    {
+     "id": "obj-createrange-0dtf33",
+     "group": "group-0216z8",
+     "found": true,
+     "radius": 0.98,
+     "travel": 1.38
+    }
+   ],
+   "loadMs": 286.09999999403954,
+   "objects": 2399,
+   "meshes": 2373,
+   "instances": 2390,
    "textures": 1,
    "total": {
-    "calls": 2368,
-    "triangles": 169376
-   },
-   "colliders": 156,
-   "background": "99deff",
-   "fog": {
-    "color": "ffefd7",
-    "density": 0.009
-   },
-   "pack": {
-    "colliders.json": 35,
-    "lights.json": 0,
-    "manifest.json": 3,
-    "markers.json": 0,
-    "nav.json": 0,
-    "props.glb": 670,
-    "world.glb": 16436,
-    "world.json": 6651
-   }
-  },
-  "after": {
-   "loadMs": 112.79999999701977,
-   "objects": 31,
-   "meshes": 20,
-   "instances": 2384,
-   "textures": 1,
-   "total": {
-    "calls": 20,
+    "calls": 2373,
     "triangles": 169376
    },
    "colliders": 156,
@@ -179,11 +196,82 @@
     "colliders.json": 35,
     "lights.json": 0,
     "manifest.json": 4,
-    "markers.json": 0,
+    "markers.json": 3,
     "nav.json": 0,
     "props.glb": 670,
-    "world.glb": 10694,
-    "world.json": 6651
+    "world.glb": 16444,
+    "world.json": 6655
+   }
+  },
+  "after": {
+   "runtimeObjects": [
+    {
+     "id": "obj-createrange-qnpte0",
+     "group": "group-fr2imd",
+     "found": true,
+     "radius": 0.68,
+     "travel": 0.65
+    },
+    {
+     "id": "obj-createrange-ji17rn",
+     "group": "group-2nlmpd",
+     "found": true,
+     "radius": 0.78,
+     "travel": 0.62
+    },
+    {
+     "id": "obj-createrange-1dzo8u",
+     "group": "group-vvrubv",
+     "found": true,
+     "radius": 0.73,
+     "travel": 0.94
+    },
+    {
+     "id": "obj-createrange-vzwwnd",
+     "group": "group-tfatci",
+     "found": true,
+     "radius": 0.89,
+     "travel": 0.73
+    },
+    {
+     "id": "obj-createrange-r2h7ys",
+     "group": "group-4tww5q",
+     "found": true,
+     "radius": 0.94,
+     "travel": 0.52
+    },
+    {
+     "id": "obj-createrange-0dtf33",
+     "group": "group-0216z8",
+     "found": true,
+     "radius": 0.98,
+     "travel": 1.38
+    }
+   ],
+   "loadMs": 148.29999999701977,
+   "objects": 51,
+   "meshes": 25,
+   "instances": 2389,
+   "textures": 1,
+   "total": {
+    "calls": 25,
+    "triangles": 169376
+   },
+   "colliders": 156,
+   "background": "99deff",
+   "fog": {
+    "color": "ffefd7",
+    "density": 0.009
+   },
+   "pack": {
+    "colliders.json": 35,
+    "lights.json": 0,
+    "manifest.json": 4,
+    "markers.json": 3,
+    "nav.json": 0,
+    "props.glb": 670,
+    "world.glb": 10702,
+    "world.json": 6655
    }
   }
  },

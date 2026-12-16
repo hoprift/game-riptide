@@ -147,7 +147,7 @@
               "scene",
               "box"
             ],
-            "returns": "dynamic"
+            "returns": "reference"
           }
         ],
         "samples": [
