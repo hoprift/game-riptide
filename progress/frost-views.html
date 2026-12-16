@@ -1,0 +1,76 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Frostwerk acceptance views</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="module">
+// Renders Frostwerk through the arena interface (map modules; the legacy modules plus batchScenery, as
+// duel.js did before the migration) from fixed cameras at a
+// fixed time (lift position). Used by progress/frost-acceptance.mjs for the before/after comparison of the Forma
+// migration. ?impl=legacy renders duel-map.js + frost-details.js from git tag forma-pre-frostwerk-migration.
+import * as T from 'three'
+import {batchScenery} from '/progress/legacy-batch.js'
+const legacy=new URLSearchParams(location.search).get('impl')==='legacy'
+const W=960,H=540
+const renderer=new T.WebGLRenderer({antialias:true})
+renderer.setPixelRatio(1)
+renderer.setSize(W,H)
+renderer.shadowMap.enabled=true
+renderer.shadowMap.type=T.PCFShadowMap
+document.body.append(renderer.domElement)
+const scene=new T.Scene(),boxes=[]
+const solid=(x,y,z,w,h,d)=>{const b=new T.Box3().setFromCenterAndSize(new T.Vector3(x,y,z),new T.Vector3(w,h,d));boxes.push(b);return b}
+const t0=performance.now()
+let animate
+if(legacy){
+  // Written from the git tag by frost-acceptance.mjs and removed afterwards; a variable keeps Vite from resolving it.
+  const dir='/progress/frost-acceptance/legacy-'
+  const {createDuelMap}=await import(/* @vite-ignore */ dir+'duel-map.js')
+  const {addFrostDetails}=await import(/* @vite-ignore */ dir+'frost-details.js')
+  await createDuelMap(scene,solid)
+  animate=await addFrostDetails(scene,solid)
+}else{
+  const {createFrostwerk}=await import('/frostwerk.js')
+  animate=await createFrostwerk(scene,solid)
+}
+if(legacy)batchScenery(scene)
+const loadMs=performance.now()-t0
+animate(9)
+const camera=new T.PerspectiveCamera(74,W/H,.025,300)
+const views={
+  '1-top':[[0,62,.01],[0,0,0],60],
+  '2-diag-ne':[[22,15,-28],[0,1,0]],
+  '3-diag-nw':[[-22,15,-28],[0,1,0]],
+  '4-diag-se':[[22,15,28],[0,1,0]],
+  '5-diag-sw':[[-22,15,28],[0,1,0]],
+  '6-player-spawn-a':[[0,1.62,17],[0,1.62,0]],
+  '7-player-yard':[[-9,1.62,10],[4,1.4,14]],
+  '8-hall-inside':[[11,1.7,4.6],[11,1.6,-1]],
+  '9-aurora':[[0,1.62,-17],[20,14,-60]],
+}
+function render(name){
+  const [p,l,fov=74]=views[name]
+  camera.fov=fov
+  camera.position.set(...p)
+  camera.lookAt(...l)
+  camera.updateProjectionMatrix()
+  renderer.info.reset()
+  renderer.info.autoReset=false
+  renderer.render(scene,camera)
+  return {calls:renderer.info.render.calls,triangles:renderer.info.render.triangles}
+}
+// Warm-up: shaders and shadow maps.
+render('1-top')
+let objects=0,meshes=0,instances=0
+scene.traverse(o=>{objects++;if(o.isMesh){meshes++;instances+=o.isInstancedMesh?o.count:1}})
+const colliders=boxes.map(b=>[...b.min.toArray(),...b.max.toArray()].map(v=>Math.round(v*1000)/1000)).sort((a,b)=>a.join().localeCompare(b.join()))
+function groundAt(x,z){
+  // Highest collider top below 6 m at (x, z): the floor the movement code stands on.
+  let y=0
+  for(const b of boxes)if(x>=b.min.x&&x<=b.max.x&&z>=b.min.z&&z<=b.max.z&&b.max.y<6)y=Math.max(y,b.max.y)
+  return Math.round(y*1000)/1000
+}
+const heights=[]
+for(let x=-16;x<=16;x+=.5)for(let z=-22;z<=22;z+=.5)heights.push(groundAt(x,z))
+window.momiji={views:Object.keys(views),render,stats:{loadMs,objects,meshes,instances,colliders:boxes.length,background:scene.background?.getHexString(),fog:scene.fog&&{color:scene.fog.color.getHexString(),density:scene.fog.density}},colliders,heights}
+document.title='ready'
+</script>

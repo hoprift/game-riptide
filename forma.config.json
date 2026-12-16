@@ -1,0 +1,274 @@
+{
+  "format": "forma.project",
+  "version": 1,
+  "projectId": "riptide-shooter",
+  "forma": {
+    "path": "../agent-threejs-os",
+    "env": "FORMA_HOME",
+    "minVersion": "1.2.0",
+    "worlds": "worlds",
+    "library": "library"
+  },
+  "runtime": {
+    "loader": "public/worlds/<map>/forma-world.js",
+    "packFormat": "forma.world.pack",
+    "supportedPackVersions": [
+      2
+    ],
+    "three": "0.187.0",
+    "loaderNote": "Each pack ships its own runtime (world_export runtime: true); map modules import it relative to the pack."
+  },
+  "dev": {
+    "url": "http://127.0.0.1:5218",
+    "live": "http://127.0.0.1:5199"
+  },
+  "directories": {
+    "assets": "public",
+    "worlds": "public/worlds",
+    "exports": "public/worlds",
+    "legacyAssets": [
+      "public/momiji",
+      "public/frostwerk",
+      "props"
+    ]
+  },
+  "assetRoot": "public",
+  "assetSources": [
+    {
+      "file": "MOMIJI.md",
+      "folder": "public/momiji",
+      "stripPrefix": "sh-momiji-"
+    },
+    {
+      "file": "FROSTWERK.md",
+      "folder": "public/frostwerk"
+    },
+    {
+      "file": "props/sources.json",
+      "type": "sources-json",
+      "folder": "props"
+    }
+  ],
+  "maps": [
+    {
+      "id": "momiji",
+      "name": "Momiji",
+      "status": "migrated",
+      "world": {
+        "id": "sh-momiji",
+        "revision": 4
+      },
+      "pack": "public/worlds/momiji",
+      "modules": [
+        "momiji.js"
+      ],
+      "capture": {
+        "steps": [
+          {
+            "module": "momiji.js",
+            "export": "createMomiji",
+            "args": [
+              "scene",
+              "solid"
+            ]
+          }
+        ],
+        "samples": [
+          0,
+          1,
+          9
+        ],
+        "legacyRef": "forma-pre-momiji-migration"
+      }
+    },
+    {
+      "id": "frostwerk",
+      "name": "Frostwerk",
+      "status": "migrated",
+      "modules": [
+        "frostwerk.js"
+      ],
+      "capture": {
+        "steps": [
+          {
+            "module": "frostwerk.js",
+            "export": "createFrostwerk",
+            "args": [
+              "scene",
+              "solid"
+            ]
+          }
+        ],
+        "samples": [
+          0,
+          1,
+          9
+        ],
+        "legacyRef": "forma-pre-frostwerk-migration"
+      },
+      "world": {
+        "id": "sh-frostwerk",
+        "revision": 5
+      },
+      "pack": "public/worlds/frostwerk"
+    },
+    {
+      "id": "hafen",
+      "name": "Cala Sol (Hafen, Shooting Range)",
+      "status": "legacy",
+      "modules": [
+        "map.js",
+        "range.js",
+        "props.js"
+      ],
+      "capture": {
+        "steps": [
+          {
+            "module": "map.js",
+            "export": "createMap",
+            "args": [
+              "scene",
+              "box"
+            ]
+          },
+          {
+            "module": "range.js",
+            "export": "createRange",
+            "args": [
+              "scene",
+              "box"
+            ],
+            "returns": "dynamic"
+          },
+          {
+            "module": "props.js",
+            "export": "createProps",
+            "args": [
+              "scene",
+              "box"
+            ],
+            "returns": "dynamic"
+          }
+        ],
+        "samples": [
+          0,
+          1,
+          9
+        ]
+      }
+    }
+  ],
+  "qualityProfiles": {
+    "duel": {
+      "maxTriangles": 400000,
+      "maxDrawCalls": 120,
+      "maxColliders": 600,
+      "maxPackBytes": 8000000
+    },
+    "range": {
+      "maxTriangles": 600000,
+      "maxDrawCalls": 200,
+      "maxColliders": 1200,
+      "maxPackBytes": 12000000
+    }
+  },
+  "budgets": {
+    "momiji": "duel",
+    "frostwerk": "duel",
+    "hafen": "range"
+  },
+  "runtimeExceptions": [
+    {
+      "id": "momiji-sky-shader",
+      "map": "momiji",
+      "category": "runtime-material",
+      "target": "prop:sky-d5jun2",
+      "reason": "Gradient sky with sun and cloud bands as ShaderMaterial. Geometry and placement come from Forma (prop sky-d5jun2), only the material is replaced at runtime."
+    },
+    {
+      "id": "momiji-falling-leaves",
+      "map": "momiji",
+      "category": "dynamic-effect",
+      "target": "marker:leaves",
+      "reason": "Falling leaves animation. Count, area, seed and the petal asset come from the Forma emitter marker 'leaves'."
+    },
+    {
+      "id": "frostwerk-aurora-sky",
+      "map": "frostwerk",
+      "category": "runtime-material",
+      "target": "prop:sky",
+      "reason": "Aurora curtains and gradient as ShaderMaterial on the sky dome. Geometry and placement come from Forma (prop sky, asset sh-frost-sky), only the material is replaced at runtime."
+    },
+    {
+      "id": "frostwerk-stars",
+      "map": "frostwerk",
+      "category": "dynamic-effect",
+      "target": "marker:stars",
+      "reason": "Star points generated at runtime. Count, radius, size, colour and seed come from the Forma emitter marker stars."
+    },
+    {
+      "id": "frostwerk-lift",
+      "map": "frostwerk",
+      "category": "dynamic-object",
+      "target": "marker:lift-track",
+      "reason": "The lift moves along its track. The lift is the Forma prop lift; axis, amplitude, speed and phase come from the waypoint marker lift-track."
+    }
+  ],
+  "compliance": {
+    "baseline": "forma.baseline.json",
+    "scan": [
+      "*.js",
+      "*.mjs",
+      "*.ts"
+    ],
+    "exclude": [
+      "node_modules/**",
+      "dist/**",
+      "backend/**",
+      "progress/**",
+      "public/**",
+      "tools/forma/fixtures/**",
+      "*.test.js",
+      "check-*.mjs",
+      "capture.mjs",
+      "live.mjs",
+      "vite.config.js"
+    ],
+    "classes": {
+      "map": [
+        "momiji.js",
+        "frostwerk.js",
+        "map.js",
+        "props.js",
+        "range.js",
+        "duel.js"
+      ],
+      "runtime": {
+        "avatar.js": "Animated player and opponent characters",
+        "arsenal.js": "Weapon view models and animations",
+        "karambit.js": "Melee weapon model and animation",
+        "hit-effects.js": "Impact and tracer effects",
+        "sight.js": "Line-of-sight queries and debug rays",
+        "emote.js": "Emote animations",
+        "equipment.js": "Equipment UI previews",
+        "main.js": "Game loop, camera, input and HUD wiring",
+        "remote-motion.js": "Network pose interpolation",
+        "training.js": "Training targets logic",
+        "movement.js": "Player physics",
+        "audio.js": "Audio",
+        "hud.js": "HUD",
+        "lobby.js": "Lobby UI",
+        "party.js": "Party networking",
+        "party-ui.js": "Party UI",
+        "settings.js": "Settings UI",
+        "scoreboard.js": "Scoreboard UI",
+        "elimination.js": "Elimination UI",
+        "gameplay.js": "Rules and weapon catalog",
+        "variants.js": "Weapon skins",
+        "tools/forma/*.mjs": "Forma compliance tooling",
+        "forma-map.js": "Loads Forma world exports (loadWorld), turns exported colliders into movement boxes, Live Sync reload in dev.",
+        "forma-live.js": "Development-only Live Sync client (EventSource to Forma), never loaded in production builds."
+      }
+    }
+  }
+}

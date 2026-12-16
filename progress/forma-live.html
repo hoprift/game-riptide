@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Forma Live Sync check</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="module">
+// Development check of Forma Live Sync (progress/forma-live-check.mjs): the real Momiji arena from duel.js, opened
+// with ?forma-live, rendered every frame. The camera stands where a player would; the script changes the world in
+// Forma and reads back what the running page shows.
+import * as T from 'three'
+import {createArena} from '/duel.js'
+const arena=await createArena({play(){},remoteStep(){}},'momiji')
+arena.spawn(1)
+const renderer=new T.WebGLRenderer({antialias:true})
+renderer.setSize(960,540)
+document.body.append(renderer.domElement)
+const camera=new T.PerspectiveCamera(74,960/540,.025,300)
+camera.position.set(-6,1.62,-15)
+camera.lookAt(-11,1.4,-3)
+const boxes=arena.boxes
+let frames=0
+renderer.setAnimationLoop(()=>{renderer.render(arena.scene,camera);frames++})
+const prop=id=>{
+  let found
+  arena.scene.traverse(o=>{
+    const i=o.userData?.ids?.indexOf(id)
+    if(found||!(i>=0))return
+    const m=new T.Matrix4()
+    if(o.isInstancedMesh)o.getMatrixAt(i,m);else m.copy(o.matrix)
+    found=new T.Vector3().setFromMatrixPosition(m).toArray().map(v=>+v.toFixed(3))
+  })
+  return found
+}
+window.liveCheck={
+  frames:()=>frames,
+  roots:()=>arena.scene.children.filter(o=>o.name==='Forma world').map(o=>o.uuid),
+  boxes:()=>arena.boxes.length,
+  sameBoxes:()=>arena.boxes===boxes,
+  camera:()=>camera.position.toArray(),
+  bot:()=>arena.targets[0].bot.root.position.toArray(),
+  prop,
+  memory:()=>({...renderer.info.memory})
+}
+</script>

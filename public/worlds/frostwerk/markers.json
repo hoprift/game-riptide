@@ -1,0 +1,91 @@
+{
+ "units": "m",
+ "markers": [
+  {
+   "id": "spawn-a",
+   "kind": "spawn",
+   "name": "Spawn side A",
+   "position": [
+    0,
+    0,
+    17
+   ],
+   "yaw": 0,
+   "tags": [
+    "duel",
+    "side-a"
+   ]
+  },
+  {
+   "id": "spawn-b",
+   "kind": "spawn",
+   "name": "Spawn side B",
+   "position": [
+    0,
+    0,
+    -17
+   ],
+   "yaw": 3.1416,
+   "tags": [
+    "duel",
+    "side-b"
+   ]
+  },
+  {
+   "id": "stars",
+   "kind": "emitter",
+   "name": "Stars",
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "size": [
+    310,
+    155,
+    310
+   ],
+   "tags": [
+    "runtime-effect"
+   ],
+   "data": {
+    "effect": "stars",
+    "rng": "lcg16807",
+    "seed": 381,
+    "count": 1250,
+    "radius": 155,
+    "size": 0.32,
+    "color": "#f7fbff",
+    "fog": false
+   }
+  },
+  {
+   "id": "lift-track",
+   "kind": "waypoint",
+   "name": "Lift track",
+   "position": [
+    0,
+    7.78,
+    0
+   ],
+   "yaw": 0,
+   "size": [
+    38,
+    1,
+    1
+   ],
+   "tags": [
+    "runtime-effect"
+   ],
+   "data": {
+    "effect": "lift",
+    "prop": "lift",
+    "axis": "x",
+    "amplitude": 19,
+    "speed": 0.135,
+    "phase": -0.32
+   }
+  }
+ ]
+}

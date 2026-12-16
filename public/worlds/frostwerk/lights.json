@@ -1,0 +1,130 @@
+{
+ "environment": {
+  "preset": "day",
+  "shadows": "high",
+  "fog": {
+   "enabled": true,
+   "density": 0.012
+  },
+  "background": "#578bbb",
+  "fogColor": "#91c2f6",
+  "fogMode": "exp2",
+  "presetLights": false
+ },
+ "lights": [],
+ "authored": [
+  {
+   "id": "directional-8qv3sh",
+   "kind": "directional",
+   "color": "#ffe6cb",
+   "intensity": 2.4,
+   "position": [
+    -23,
+    33,
+    -12
+   ],
+   "target": [
+    0,
+    0,
+    0
+   ],
+   "castShadow": true,
+   "shadow": {
+    "mapSize": 2048,
+    "bias": 0,
+    "normalBias": 0.018,
+    "camera": {
+     "left": -31,
+     "right": 31,
+     "top": 31,
+     "bottom": -31,
+     "near": 1,
+     "far": 90
+    }
+   },
+   "import": {
+    "source": "riptide-shooter/frostwerk",
+    "key": "light:directional:-23000,33000,-12000",
+    "hash": "19b4t3z"
+   }
+  },
+  {
+   "id": "directional-duocbg",
+   "kind": "directional",
+   "color": "#ffe6f4",
+   "intensity": 1.2,
+   "position": [
+    12,
+    5,
+    21
+   ],
+   "target": [
+    0,
+    0,
+    0
+   ],
+   "castShadow": false,
+   "import": {
+    "source": "riptide-shooter/frostwerk",
+    "key": "light:directional:12000,5000,21000",
+    "hash": "10ad132"
+   }
+  },
+  {
+   "id": "hemisphere-iobice",
+   "kind": "hemisphere",
+   "color": "#c8dfff",
+   "groundColor": "#b5c3fb",
+   "intensity": 2.2,
+   "position": [
+    0,
+    1,
+    0
+   ],
+   "castShadow": false,
+   "import": {
+    "source": "riptide-shooter/frostwerk",
+    "key": "light:hemisphere:0,1000,0",
+    "hash": "1g48rak"
+   }
+  },
+  {
+   "id": "point-tiyce9",
+   "kind": "point",
+   "color": "#ffefd0",
+   "intensity": 15,
+   "position": [
+    -11,
+    3.83,
+    -2
+   ],
+   "distance": 5.6,
+   "decay": 2,
+   "castShadow": false,
+   "import": {
+    "source": "riptide-shooter/frostwerk",
+    "key": "light:point:-11000,3830,-2000",
+    "hash": "1larjth"
+   }
+  },
+  {
+   "id": "point-sgmobd",
+   "kind": "point",
+   "color": "#ffefd0",
+   "intensity": 15,
+   "position": [
+    11,
+    3.83,
+    2
+   ],
+   "distance": 5.6,
+   "decay": 2,
+   "castShadow": false,
+   "import": {
+    "source": "riptide-shooter/frostwerk",
+    "key": "light:point:11000,3830,2000",
+    "hash": "1px7h65"
+   }
+  }
+ ]
+}

@@ -55,9 +55,13 @@ test('Frostwerk batches repeated GLBs, plays a remote step once and clears histo
     const bytes=await readFile('public'+path)
     return this.parseAsync(Uint8Array.from(bytes).buffer,'')
   })
+  // Frostwerk loads its Forma export (manifest, colliders, markers, lights) through fetch.
+  t.mock.method(globalThis,'fetch',async path=>new Response(await readFile('public'+path)))
   const sounds=[]
   const arena=await createArena({remoteStep:event=>sounds.push(event)})
-  const batches=arena.scene.children.filter(node=>node.isInstancedMesh)
+  // Repeated props arrive as instanced meshes inside the Forma world root.
+  const batches=[]
+  arena.scene.traverse(node=>{if(node.isInstancedMesh)batches.push(node)})
   const copies=batches.reduce((n,b)=>n+b.count,0)
   assert.ok(copies>50)
   t.diagnostic(copies+' repeated meshes rendered in '+batches.length+' batches')

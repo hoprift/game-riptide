@@ -1,8 +1,43 @@
 # Momiji
 
-Die symmetrische Duellkarte liegt in `momiji.js`. Die Arena lädt 19 eigene Forma-Exporte aus `public/momiji/`. Zwei begehbare Seitenpavillons bieten erhöhte Wege, die zentrale Pagode verdeckt die Startpunkte. Alle 19 Modelle haben die Forma-Prüfung mit GLB-Rückimport ohne Warnungen bestanden. Das Layout ist eine Three.js-Szene. Die Props sind einzeln in der Forma-Bibliothek unter dem Tag `sh-momiji` editierbar.
+Die symmetrische Duellkarte wird in Forma gepflegt: Welt **`sh-momiji`**, im Spiel gepinnt auf **Revision 4** (`forma.config.json`). Das Spiel lädt den reproduzierbaren Export aus `public/worlds/momiji/` mit der mitgelieferten Runtime (`public/worlds/momiji/forma-world.js`). `momiji.js` verbindet den Export nur noch mit dem Spiel: Collider für Bewegung und Sicht, der Himmels-Shader und die fallenden Blätter. Zwei begehbare Seitenpavillons bieten erhöhte Wege, die zentrale Pagode verdeckt die Startpunkte. Die 19 Modelle sind in der Forma-Bibliothek unter dem Tag `sh-momiji` editierbar; die Welt referenziert sie mit gepinnten Revisionen (Tabelle unten).
 
-Die Quelldaten für die Exporte stehen in `progress/momiji-assets.ts`. Die jüngsten Prüfberichte liegen in `progress/momiji-audit.json` und `progress/momiji-checks.json`. Der Test `node progress/momiji-paths.mjs` prüft alle vier Treppen aus beiden Richtungen sowie die Verbindung der Startplätze über beide Flanken.
+## Bearbeiten
+
+Nur in Forma, siehe [docs/FORMA-WORKFLOW.md](docs/FORMA-WORKFLOW.md): `world_edit {id:'sh-momiji', expectedRevision:4, …}`, dann `world_export {id:'sh-momiji', revision:<neu>, out:'../shooter/public/worlds/momiji', reproducible:true, runtime:true, target:{project:'riptide-shooter', map:'momiji'}}`, Revision in `forma.config.json` anheben, `npm run forma:validate` und `npm test`.
+
+| Revision | Inhalt |
+|---|---|
+| 1 | Import der Three.js-Szene von Git-Tag `forma-pre-momiji-migration` (19b5580): 974 Props auf 19 verifizierte Bibliotheks-Assets, 135 Box-Collider, Sonne und Himmelslicht, Hintergrund und Exp2-Nebel, 0 Abweichungen |
+| 2 | Spawn-Marker `spawn-a` (z = 17) und `spawn-b` (z = −17), Emitter-Marker `leaves` (Laufzeiteffekt) |
+| 3 | Teständerung für die Abnahme: Ahorn `maple-avynp4` um 3 m verschoben, exportiert und im Spiel geprüft |
+| 4 | Teständerung zurückgenommen, Inhalt identisch mit Revision 2. Im Spiel gepinnt |
+
+**Laufzeit-Ausnahmen** (`forma.config.json → runtimeExceptions`, im Code mit `// forma-exception:` markiert):
+
+- `momiji-sky-shader`: Der Verlaufshimmel mit Sonne und Wolkenbändern ersetzt zur Laufzeit das Material des Props `sky-d5jun2`. Geometrie, Lage und Maßstab kommen aus Forma.
+- `momiji-falling-leaves`: 88 animierte Blätter. Anzahl, Bereich (Markergröße 28 × 8 × 40 m), Zyklus, Geschwindigkeiten, Schwingung, Drehung, Zufallsgenerator (LCG 16807) und Startwert `1035914890` stehen im Marker `leaves`; Geometrie und Material kommen vom Asset `sh-momiji-petal` (a8516778-…@1) aus `props.glb`. Der Startwert ist der Zustand des ursprünglichen Generators (Seed 2178) nach den 2083 Zufallszahlen der statischen Szene; die Blätter fallen dadurch exakt wie vor der Migration.
+
+Die GLBs in `public/momiji/` lädt das Spiel nicht mehr. Sie bleiben als Quellreferenz für die Asset-Erkennung des Importers (`forma.config.json → assetSources`, Hash-Vergleich) und für die Galerie `public/momiji/index.html`.
+
+## Migration und Abnahme
+
+`node progress/momiji-acceptance.mjs capture before legacy` rendert den Stand des Git-Tags, `capture after` den Export, `compare before after` vergleicht. Bilder und Berichte: `progress/momiji-acceptance/`.
+
+| Prüfung | Vorher (Three.js-Code) | Nachher (Forma-Export r4) |
+|---|---|---|
+| 8 Ansichten (Draufsicht, 4 Diagonalen, 2 auf Spielerhöhe, Pavillon innen) | Referenz | 0,002–0,15 % der Pixel > 8/255, nur Kanten und Kreismuster (Lage auf mm gerundet, Rotation ≤ 0,006°) |
+| Draw Calls / Dreiecke je Ansicht (mit Schattenpass) | 37 / 286 652 | 37 / 286 652 |
+| Collider | 135 | 135, alle exakt (±2 mm) |
+| Bodenhöhen (5 229 Punkte, 0,5-m-Raster) | Referenz | maximale Abweichung 0 m |
+| Ladezeit im Browser (Dev) | 40 ms, 19 GLB-Anfragen | 31 ms, 6 Anfragen (`props.glb` 714 kB) |
+| Szene nach `batchScenery` | 24 Objekte, 20 Meshes, 1 062 Instanzen | 34 Objekte, 20 Meshes, 1 062 Instanzen |
+
+Funktional: `node progress/momiji-paths.mjs` (vier Treppen aus beiden Richtungen bei 30, 60 und 144 fps, Startplätze über beide Flanken verbunden), `momiji.test.js` (Laden über `createMomiji(scene, solid)`, Spawn-Marker, Shader, Blätter, `dispose()` und erneutes Laden), `node check-party.mjs` (Party-Duell auf Momiji mit zwei Browsern), `node progress/momiji-acceptance.mjs dist` (Produktions-Bundle: Momiji → Frostwerk → Momiji ohne Fehler). Ohne laufendes Forma: Build und Tests nutzen nur die eingecheckten Dateien.
+
+Die Quelldaten der Modelle stehen in `progress/momiji-assets.ts`. Die Prüfberichte der Modelle liegen in `progress/momiji-audit.json` und `progress/momiji-checks.json`.
+
+## Modelle
 
 | Modell | Forma-ID und Revision | Dreiecke LOD0 / LOD1 / LOD2 |
 |---|---|---|

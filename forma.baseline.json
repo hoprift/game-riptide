@@ -1,0 +1,799 @@
+{
+ "format": "forma.baseline",
+ "version": 1,
+ "note": "Legacy violations that exist before the Forma migration. Never add entries: fix new findings in Forma. Remove a map's entries after its migration (npm run forma:check -- --prune).",
+ "entries": [
+  {
+   "id": "a1ca5ee243b8606481ba",
+   "file": "map.js",
+   "rule": "mesh-construction",
+   "map": "hafen",
+   "line": 24,
+   "excerpt": "new T.Mesh(mergeGeometries(batch),new T.MeshStandardMaterial({vertexColors:true,roughness:"
+  },
+  {
+   "id": "b048e0eb2e45db7c27c0",
+   "file": "map.js",
+   "rule": "geometry-merge",
+   "map": "hafen",
+   "line": 24,
+   "excerpt": "mergeGeometries(batch)"
+  },
+  {
+   "id": "dcbed82b04de6d450e50",
+   "file": "map.js",
+   "rule": "static-geometry",
+   "map": "hafen",
+   "line": 31,
+   "excerpt": "new T.BoxGeometry(w,h,d)"
+  },
+  {
+   "id": "68a158fc9c3a1536d6d8",
+   "file": "map.js",
+   "rule": "static-geometry",
+   "map": "hafen",
+   "line": 35,
+   "excerpt": "new T.CylinderGeometry(r,base,h,n)"
+  },
+  {
+   "id": "900a2088e949b3ac9092",
+   "file": "map.js",
+   "rule": "static-geometry",
+   "map": "hafen",
+   "line": 38,
+   "excerpt": "new T.DodecahedronGeometry(1)"
+  },
+  {
+   "id": "57bd562139feb8ec726c",
+   "file": "map.js",
+   "rule": "mesh-construction",
+   "map": "hafen",
+   "line": 65,
+   "excerpt": "new T.Mesh(new T.PlaneGeometry(32,42),new T.MeshStandardMaterial({map:tex}))"
+  },
+  {
+   "id": "2bd938b8fe8b3e7a2579",
+   "file": "map.js",
+   "rule": "static-geometry",
+   "map": "hafen",
+   "line": 65,
+   "excerpt": "new T.PlaneGeometry(32,42)"
+  },
+  {
+   "id": "90502928d8770c93960a",
+   "file": "map.js",
+   "rule": "placement-list",
+   "map": "hafen",
+   "line": 70,
+   "excerpt": "[[0,.09,teal],[.17,.03,wood],[-.17,.03,wood]]"
+  },
+  {
+   "id": "e12d1ee4093821a731b8",
+   "file": "map.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 78,
+   "excerpt": "for(let i=0;i<8;i++) { const a=pi*i/4,len=i%2?1.25:1.9 for(const s of sides) { "
+  },
+  {
+   "id": "fe184cb4678ba4975621",
+   "file": "map.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 80,
+   "excerpt": "for(const s of sides) { const geo=new T.BufferGeometry() const v=[0,0,0, .35*s"
+  },
+  {
+   "id": "338c7e3573bdffe1e5b7",
+   "file": "map.js",
+   "rule": "static-geometry",
+   "map": "hafen",
+   "line": 81,
+   "excerpt": "new T.BufferGeometry()"
+  },
+  {
+   "id": "c352496e1abcea3da899",
+   "file": "map.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 92,
+   "excerpt": "for(const s of sides){ solid(chalk,s*3.2,2.75,0,1.6,5.5,2) for(const [y,h,w,c] of "
+  },
+  {
+   "id": "fbc57e1c875aa67d51e6",
+   "file": "map.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 93,
+   "excerpt": "solid(chalk,s*3.2,2.75,0,1.6,5.5,2)"
+  },
+  {
+   "id": "141815466230bab212ef",
+   "file": "map.js",
+   "rule": "placement-list",
+   "map": "hafen",
+   "line": 94,
+   "excerpt": "[[.25,.5,.18,stone],[.56,.12,.25,sand],[2.12,.18,.22,sand],[2.27,.12,.31,chalk]]"
+  },
+  {
+   "id": "af74e7ed3d8f91fff4f1",
+   "file": "map.js",
+   "rule": "static-geometry",
+   "map": "hafen",
+   "line": 108,
+   "excerpt": "new T.ExtrudeGeometry(shape,{depth:2,bevelEnabled:false,curveSegments:20})"
+  },
+  {
+   "id": "05779d33420cd336d85f",
+   "file": "map.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 109,
+   "excerpt": "box(0,5.1,0,4.8,.8,2)"
+  },
+  {
+   "id": "71b1ade19e0ff96cdafe",
+   "file": "map.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 139,
+   "excerpt": "for(const s of sides) for(const f of sides){ const x=9*s,z=8*f,c=s===f?teal:blue c"
+  },
+  {
+   "id": "09389c3dc9b1b85e00db",
+   "file": "map.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 139,
+   "excerpt": "for(const f of sides){ const x=9*s,z=8*f,c=s===f?teal:blue const plaster=s===f?0xf"
+  },
+  {
+   "id": "a75f26207843b9a03611",
+   "file": "map.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 142,
+   "excerpt": "solid(plaster,x,2.25,z,6,4.5,6)"
+  },
+  {
+   "id": "b56364f792a81729025a",
+   "file": "map.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 173,
+   "excerpt": "for(const s of sides){ for(let i=0;i<24;i++){ const x=-5.75+i*.5,y=3.6+x*x*.035 "
+  },
+  {
+   "id": "3644f51b5440651edcfa",
+   "file": "map.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 180,
+   "excerpt": "solid(sand,16*s,.5,0,.45,1,42)"
+  },
+  {
+   "id": "ed8b80b08ef340eb3c53",
+   "file": "map.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 181,
+   "excerpt": "solid(sand,0,.5,21,32,1,.45)"
+  },
+  {
+   "id": "bacd3c2bdfa8d8c804df",
+   "file": "map.js",
+   "rule": "static-geometry",
+   "map": "hafen",
+   "line": 192,
+   "excerpt": "new T.PlaneGeometry(32,7)"
+  },
+  {
+   "id": "9d0ea0721f09cd40b169",
+   "file": "map.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 200,
+   "excerpt": "for(const s of sides){ solid(sand,16*s,.5,-24.5,.45,1,7) block(chalk,16*s,1.06,-24"
+  },
+  {
+   "id": "795bf13acc625eaf404b",
+   "file": "map.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 201,
+   "excerpt": "solid(sand,16*s,.5,-24.5,.45,1,7)"
+  },
+  {
+   "id": "57ba7429dbf042626b03",
+   "file": "map.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 236,
+   "excerpt": "for(let i=0;i<3;i++){ const w=3.12-i*.68 box(0,.3,fz,w,.6,1.52+i*.8) }"
+  },
+  {
+   "id": "0fa474ae79af1ce77dbc",
+   "file": "map.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 240,
+   "excerpt": "box(0,.95,fz,.48,1.9,.48)"
+  },
+  {
+   "id": "2762ab03dc93742defa4",
+   "file": "map.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 241,
+   "excerpt": "box(0,1.44,fz,1.36,.22,1.36)"
+  },
+  {
+   "id": "16126f7c5f8eb6872528",
+   "file": "map.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 291,
+   "excerpt": "for(const s of sides) for(const f of sides){ const x=s*(25+rand()*10),z=f*(7+rand()*13"
+  },
+  {
+   "id": "ba710c8db42177709abb",
+   "file": "map.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 291,
+   "excerpt": "for(const f of sides){ const x=s*(25+rand()*10),z=f*(7+rand()*13) block(wood,x,-5."
+  },
+  {
+   "id": "b370973f6dd25a3585fa",
+   "file": "map.js",
+   "rule": "static-geometry",
+   "map": "hafen",
+   "line": 296,
+   "excerpt": "new T.BufferGeometry()"
+  },
+  {
+   "id": "17de26f600ef5007fc67",
+   "file": "map.js",
+   "rule": "static-environment",
+   "map": "hafen",
+   "line": 307,
+   "excerpt": "scene.background=new T.Color(0x99deff)"
+  },
+  {
+   "id": "8cddd87bd1f4c846f171",
+   "file": "map.js",
+   "rule": "static-environment",
+   "map": "hafen",
+   "line": 308,
+   "excerpt": "new T.FogExp2(0xffefd7,.009)"
+  },
+  {
+   "id": "0dc2f11fa48e1042e568",
+   "file": "map.js",
+   "rule": "static-geometry",
+   "map": "hafen",
+   "line": 309,
+   "excerpt": "new T.SphereGeometry(195,40,44)"
+  },
+  {
+   "id": "de9373fd902adfbaa9e7",
+   "file": "map.js",
+   "rule": "mesh-construction",
+   "map": "hafen",
+   "line": 317,
+   "excerpt": "new T.Mesh(skyGeo,new T.MeshBasicMaterial({side:T.BackSide,vertexColors:true,fog:false,dep"
+  },
+  {
+   "id": "b951fff4265d24e47fc1",
+   "file": "props.js",
+   "rule": "static-geometry",
+   "map": "hafen",
+   "line": 19,
+   "excerpt": "new THREE.BoxGeometry()"
+  },
+  {
+   "id": "915de1736864c236238c",
+   "file": "props.js",
+   "rule": "static-geometry",
+   "map": "hafen",
+   "line": 20,
+   "excerpt": "new THREE.IcosahedronGeometry(1, 0)"
+  },
+  {
+   "id": "6cc52893bde7d1995cc4",
+   "file": "props.js",
+   "rule": "static-geometry",
+   "map": "hafen",
+   "line": 21,
+   "excerpt": "new THREE.CylinderGeometry(1, .7, 1, 12)"
+  },
+  {
+   "id": "5f9d52a65cb52bd8968e",
+   "file": "props.js",
+   "rule": "static-geometry",
+   "map": "hafen",
+   "line": 22,
+   "excerpt": "new THREE.CylinderGeometry(1, 1, 1, 12)"
+  },
+  {
+   "id": "b3f0e3a18f8daa72d7d9",
+   "file": "props.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 47,
+   "excerpt": "box(x,.35,z,1.13,.7,1.13)"
+  },
+  {
+   "id": "57d0ba09ebc2f082c58e",
+   "file": "props.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 87,
+   "excerpt": "for (const s of [-1,1]) { const turn = s<0 ? Math.PI : 0 // Identical cover height"
+  },
+  {
+   "id": "10579f848a247da6d7a1",
+   "file": "props.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 91,
+   "excerpt": "box(5.38*s,1.22,13.3*s,3.04,2.44,1.35)"
+  },
+  {
+   "id": "6d8cb4bcfbf4cf108648",
+   "file": "props.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 93,
+   "excerpt": "box(3.31*s,.315,13.6*s,.93,.63,.7)"
+  },
+  {
+   "id": "4fc1f6fbe254c0d0923f",
+   "file": "props.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 98,
+   "excerpt": "box(-5.3*s,.36,14.55*s,1.12,.72,.84)"
+  },
+  {
+   "id": "7814b8602a453fa0560c",
+   "file": "props.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 100,
+   "excerpt": "box(-8.76*s,.64,12.02*s,1.8,1.28,.72)"
+  },
+  {
+   "id": "0afbbce5e87f9dd25ad3",
+   "file": "props.js",
+   "rule": "static-placement",
+   "map": "hafen",
+   "line": 111,
+   "excerpt": "place('PiazzaBench',4.55,20,.71,Math.PI/2)"
+  },
+  {
+   "id": "19fdac9fd8ffe57c997d",
+   "file": "props.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 112,
+   "excerpt": "box(4.55,.51,20,2.4,1.02,.68)"
+  },
+  {
+   "id": "d1d38ea1653fff9abc2d",
+   "file": "props.js",
+   "rule": "static-placement",
+   "map": "hafen",
+   "line": 118,
+   "excerpt": "place('TricolorePennants',15.17*s,0,26/34,Math.PI/2,2.58)"
+  },
+  {
+   "id": "443eb5df7c66bcfd63d6",
+   "file": "props.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 119,
+   "excerpt": "for (const f of [-1,1]) { flowers(6.28*s,4.24,11.22*f,s) flowers(6.28*s,4.24,4"
+  },
+  {
+   "id": "68104da04a6a6c0acc20",
+   "file": "props.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 125,
+   "excerpt": "box(15.17*s,2.1,13*f,.27,4.2,.27)"
+  },
+  {
+   "id": "bfd18ebc74beef7e668d",
+   "file": "props.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 127,
+   "excerpt": "box(11.92*s,.56,16.22*f,1.88,1.12,1.88)"
+  },
+  {
+   "id": "e36e8ae2415597046a00",
+   "file": "props.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 128,
+   "excerpt": "box(11.92*s,1.98,16.22*f,.14,1.75,.14)"
+  },
+  {
+   "id": "74f0c02e8c938639b6ea",
+   "file": "props.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 129,
+   "excerpt": "box(11.92*s,2.39,16.22*f,2.62,.31,2.62)"
+  },
+  {
+   "id": "ffa81e467c27ba66650a",
+   "file": "props.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 132,
+   "excerpt": "for(const side of [-1,1]){ cypress(2.85*side,-26.96,3.55) cypress(14.55*side,-26.9"
+  },
+  {
+   "id": "85ba85fae42de6cffa14",
+   "file": "props.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 136,
+   "excerpt": "box(11.9*side,1.8,-22.3,.26,3.6,.26)"
+  },
+  {
+   "id": "a29b43602c41c1404047",
+   "file": "props.js",
+   "rule": "static-placement",
+   "map": "hafen",
+   "line": 139,
+   "excerpt": "place('PiazzaBench',-11.65,-26.65,.83,Math.PI/2)"
+  },
+  {
+   "id": "fc07ccca25274cdc867c",
+   "file": "props.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 140,
+   "excerpt": "box(-11.65,.55,-26.65,2.8,1.1,.78)"
+  },
+  {
+   "id": "823ac77c42f9b07d48a6",
+   "file": "props.js",
+   "rule": "static-placement",
+   "map": "hafen",
+   "line": 141,
+   "excerpt": "place('ProduceCart',12.23,-25.15,.71,-.19)"
+  },
+  {
+   "id": "eda06856615f6a9c105b",
+   "file": "props.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 142,
+   "excerpt": "box(12.23,1.12,-25.15,2.8,2.24,1.51)"
+  },
+  {
+   "id": "478c39bde6eef9728259",
+   "file": "props.js",
+   "rule": "static-placement",
+   "map": "hafen",
+   "line": 143,
+   "excerpt": "place('FruitCrate',10.7,-24.16,.65,.1)"
+  },
+  {
+   "id": "fb3d4d4727a3cfc04ee4",
+   "file": "props.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 144,
+   "excerpt": "box(10.7,.32,-24.16,1,.64,.78)"
+  },
+  {
+   "id": "c9f2be340179e2615f0b",
+   "file": "props.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 145,
+   "excerpt": "for(const [shape,items] of batches){ const src = models.get(shape) const mesh = ne"
+  },
+  {
+   "id": "92b46191c9e595c608f9",
+   "file": "props.js",
+   "rule": "mesh-construction",
+   "map": "hafen",
+   "line": 147,
+   "excerpt": "new THREE.InstancedMesh(src?.geometry ?? shape,src?.material ?? paint,items.length)"
+  },
+  {
+   "id": "4d603ed985fb749c3193",
+   "file": "range.js",
+   "rule": "placement-list",
+   "map": "hafen",
+   "line": 5,
+   "excerpt": "[ [-12.7,-35.1],[-4.8,-36.7],[3.6,-35.4],[-8.3,-39.8], [-13.9,-41],[-2.2,-42.9],[4.2,-"
+  },
+  {
+   "id": "6929fadfc0d9f517e644",
+   "file": "range.js",
+   "rule": "static-geometry",
+   "map": "hafen",
+   "line": 27,
+   "excerpt": "new T.BoxGeometry(w,h,d)"
+  },
+  {
+   "id": "c7d408dc632edd24d8b8",
+   "file": "range.js",
+   "rule": "static-geometry",
+   "map": "hafen",
+   "line": 29,
+   "excerpt": "new T.CylinderGeometry(top,r,h,n)"
+  },
+  {
+   "id": "5f96f536b22521125a3d",
+   "file": "range.js",
+   "rule": "static-geometry",
+   "map": "hafen",
+   "line": 30,
+   "excerpt": "new T.IcosahedronGeometry(1,0)"
+  },
+  {
+   "id": "24ab1738466df24a8fe5",
+   "file": "range.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 47,
+   "excerpt": "for(const [x,w] of [[-12,8],[1,10],[13,6]]){ solid(plaster,x,4.25,-28.3,w,8.5,.6) "
+  },
+  {
+   "id": "2fc9f12b3f81a3ff141b",
+   "file": "range.js",
+   "rule": "placement-list",
+   "map": "hafen",
+   "line": 47,
+   "excerpt": "[[-12,8],[1,10],[13,6]]"
+  },
+  {
+   "id": "bd62ca5712d20ed0416e",
+   "file": "range.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 48,
+   "excerpt": "solid(plaster,x,4.25,-28.3,w,8.5,.6)"
+  },
+  {
+   "id": "b271c506e098217a153b",
+   "file": "range.js",
+   "rule": "static-geometry",
+   "map": "hafen",
+   "line": 60,
+   "excerpt": "new T.ExtrudeGeometry(shape,{depth:.54,bevelEnabled:false,curveSegments:16})"
+  },
+  {
+   "id": "5ad3fbc287fc6ba7a092",
+   "file": "range.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 61,
+   "excerpt": "for(let i=0;i<21;i++){ const a=pi*(i+.5)/21,dist=r+.105 const color=i%2?plaste"
+  },
+  {
+   "id": "72864f8cd3a8589d1c67",
+   "file": "range.js",
+   "rule": "static-geometry",
+   "map": "hafen",
+   "line": 64,
+   "excerpt": "new T.BoxGeometry(.24,dist*pi/21,.67)"
+  },
+  {
+   "id": "31b4dd800678d56acbb5",
+   "file": "range.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 68,
+   "excerpt": "for(const x of [-6,8]){ solid(plaster,x,6.65,-28.3,4,3.7,.6) arch(x,2.5,-28.3,2,fa"
+  },
+  {
+   "id": "fd5f20c40a00163372ad",
+   "file": "range.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 69,
+   "excerpt": "solid(plaster,x,6.65,-28.3,4,3.7,.6)"
+  },
+  {
+   "id": "7c5b927c6b71540d665b",
+   "file": "range.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 97,
+   "excerpt": "for(let i=0;i<96;i++)part(new T.CylinderGeometry(.098,.098,4.45,7),i%4?red:0xff9162,-16.13"
+  },
+  {
+   "id": "9917d7bbc8ffb346ebd7",
+   "file": "range.js",
+   "rule": "static-geometry",
+   "map": "hafen",
+   "line": 97,
+   "excerpt": "new T.CylinderGeometry(.098,.098,4.45,7)"
+  },
+  {
+   "id": "371090488a8f8c539644",
+   "file": "range.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 99,
+   "excerpt": "for(const x of [-6.5,8.75]){ const w=x<0?6:7 solid(cream,x,2.3,-33,w,4.6,.68) "
+  },
+  {
+   "id": "723c62535ed8d7ab0eef",
+   "file": "range.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 101,
+   "excerpt": "solid(cream,x,2.3,-33,w,4.6,.68)"
+  },
+  {
+   "id": "abf3f8274aaaddf507a4",
+   "file": "range.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 119,
+   "excerpt": "solid(cream,0,4.25,-67.8,32,8.5,.4)"
+  },
+  {
+   "id": "13796f68bb4c38c9ed36",
+   "file": "range.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 122,
+   "excerpt": "for(const s of [-1,1]){ solid(cream,s*15.8,4.25,-48,.4,8.5,40) block(teal,s*15.55,"
+  },
+  {
+   "id": "0893545b524b3c31e681",
+   "file": "range.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 123,
+   "excerpt": "solid(cream,s*15.8,4.25,-48,.4,8.5,40)"
+  },
+  {
+   "id": "5538e579fb60b26c6f12",
+   "file": "range.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 135,
+   "excerpt": "for(const x of [-9,6]){ for(let i=0;i<=5;i++){ const z=-34-i*6.6 solid(cre"
+  },
+  {
+   "id": "46ab849ff264018626c0",
+   "file": "range.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 136,
+   "excerpt": "for(let i=0;i<=5;i++){ const z=-34-i*6.6 solid(cream,x,3.92,z,.72,7.84,.72) "
+  },
+  {
+   "id": "715c03af6f84ccf5cf75",
+   "file": "range.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 138,
+   "excerpt": "solid(cream,x,3.92,z,.72,7.84,.72)"
+  },
+  {
+   "id": "917df9fb30cfc0cb570f",
+   "file": "range.js",
+   "rule": "placement-list",
+   "map": "hafen",
+   "line": 148,
+   "excerpt": "[[-13,6],[-8,4],[4,4],[10,8],[15,2]]"
+  },
+  {
+   "id": "d18968ecd9bc4f57c6d5",
+   "file": "range.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 164,
+   "excerpt": "for(const s of [-1,1]){ block(c,x,.57,z+s*.66,w-.16,.72,.055) solid(wood,x+s*("
+  },
+  {
+   "id": "81ca956a693f2c1d4cbb",
+   "file": "range.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 166,
+   "excerpt": "solid(wood,x+s*(w/2-.14),1.96,z-.48,.13,3.92,.13)"
+  },
+  {
+   "id": "11a0c994ded7b6bbc14e",
+   "file": "range.js",
+   "rule": "placement-list",
+   "map": "hafen",
+   "line": 174,
+   "excerpt": "[[-13,-38,red],[-12.6,-52,teal],[-12,-63,red],[2.65,-40,teal],[-5.7,-48,red],[2.2,-54,red]"
+  },
+  {
+   "id": "be6749518aa246d4525e",
+   "file": "range.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 175,
+   "excerpt": "for(const [x,z] of [[-10,-44],[-7,-58],[4.5,-47],[-14,-58],[2,-33],[13.8,-32]]){ drum("
+  },
+  {
+   "id": "32525ff71107fd069a6a",
+   "file": "range.js",
+   "rule": "placement-list",
+   "map": "hafen",
+   "line": 175,
+   "excerpt": "[[-10,-44],[-7,-58],[4.5,-47],[-14,-58],[2,-33],[13.8,-32]]"
+  },
+  {
+   "id": "f08c9dec2ce69f4036fb",
+   "file": "range.js",
+   "rule": "collider-list",
+   "map": "hafen",
+   "line": 180,
+   "excerpt": "box(x,.55,z,1.2,1.1,1.2)"
+  },
+  {
+   "id": "3da9eb54830ea47467a3",
+   "file": "range.js",
+   "rule": "procedural-layout",
+   "map": "hafen",
+   "line": 184,
+   "excerpt": "for(const [x,y,z,r,travel] of [[8,1.6,-42,.68,.65],[13.32,2.13,-46,.78,.62],[10.61,1.85,-4"
+  },
+  {
+   "id": "18d28953bccb771243e3",
+   "file": "range.js",
+   "rule": "placement-list",
+   "map": "hafen",
+   "line": 184,
+   "excerpt": "[[8,1.6,-42,.68,.65],[13.32,2.13,-46,.78,.62],[10.61,1.85,-49,.73,.94],[8.13,3.45,-53,.89,"
+  },
+  {
+   "id": "ada65f30ba02ede24d54",
+   "file": "range.js",
+   "rule": "static-geometry",
+   "map": "hafen",
+   "line": 191,
+   "excerpt": "new T.CylinderGeometry(radius,radius,i?.02:.13,40)"
+  },
+  {
+   "id": "81e2f984270bd022197b",
+   "file": "range.js",
+   "rule": "mesh-construction",
+   "map": "hafen",
+   "line": 193,
+   "excerpt": "new T.Mesh(mergeGeometries(batch.splice(parts)),new T.MeshBasicMaterial({vertexColors:true"
+  },
+  {
+   "id": "ca69cbaf683f7ba58060",
+   "file": "range.js",
+   "rule": "geometry-merge",
+   "map": "hafen",
+   "line": 193,
+   "excerpt": "mergeGeometries(batch.splice(parts))"
+  },
+  {
+   "id": "d24af78373f2e8ad20c1",
+   "file": "range.js",
+   "rule": "mesh-construction",
+   "map": "hafen",
+   "line": 198,
+   "excerpt": "new T.Mesh(mergeGeometries(batch),new T.MeshStandardMaterial({vertexColors:true,roughness:"
+  },
+  {
+   "id": "0917284c930d3ff020c3",
+   "file": "range.js",
+   "rule": "geometry-merge",
+   "map": "hafen",
+   "line": 198,
+   "excerpt": "mergeGeometries(batch)"
+  }
+ ]
+}

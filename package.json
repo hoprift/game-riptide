@@ -8,7 +8,11 @@
     "lan": "npm run build && vite preview --host 0.0.0.0",
     "test": "node --test",
     "dev": "vite --host 127.0.0.1 --port 5218 --strictPort",
+    "prebuild": "npm run --silent forma:check && npm run --silent forma:validate -- --offline",
     "build": "vite build",
+    "forma:check": "node tools/forma/check.mjs",
+    "forma:validate": "node tools/forma/validate.mjs",
+    "forma:status": "node tools/forma/status.mjs",
     "live": "node live.mjs"
   },
   "keywords": [],

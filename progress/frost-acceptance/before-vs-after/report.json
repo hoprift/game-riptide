@@ -1,0 +1,168 @@
+{
+ "before": "before",
+ "after": "after",
+ "views": {
+  "1-top": {
+   "changedPercent": 0.003,
+   "meanAbs": 0.196,
+   "maxChannel": 44,
+   "before": {
+    "calls": 36,
+    "triangles": 89360
+   },
+   "after": {
+    "calls": 38,
+    "triangles": 88592
+   }
+  },
+  "2-diag-ne": {
+   "changedPercent": 0.028,
+   "meanAbs": 0.12,
+   "maxChannel": 93,
+   "before": {
+    "calls": 36,
+    "triangles": 89360
+   },
+   "after": {
+    "calls": 38,
+    "triangles": 88592
+   }
+  },
+  "3-diag-nw": {
+   "changedPercent": 0.029,
+   "meanAbs": 0.095,
+   "maxChannel": 46,
+   "before": {
+    "calls": 36,
+    "triangles": 89360
+   },
+   "after": {
+    "calls": 38,
+    "triangles": 88592
+   }
+  },
+  "4-diag-se": {
+   "changedPercent": 0.038,
+   "meanAbs": 0.1,
+   "maxChannel": 45,
+   "before": {
+    "calls": 36,
+    "triangles": 89360
+   },
+   "after": {
+    "calls": 38,
+    "triangles": 88592
+   }
+  },
+  "5-diag-sw": {
+   "changedPercent": 0.012,
+   "meanAbs": 0.106,
+   "maxChannel": 39,
+   "before": {
+    "calls": 36,
+    "triangles": 89360
+   },
+   "after": {
+    "calls": 38,
+    "triangles": 88592
+   }
+  },
+  "6-player-spawn-a": {
+   "changedPercent": 0.072,
+   "meanAbs": 0.051,
+   "maxChannel": 38,
+   "before": {
+    "calls": 36,
+    "triangles": 89360
+   },
+   "after": {
+    "calls": 38,
+    "triangles": 88592
+   }
+  },
+  "7-player-yard": {
+   "changedPercent": 0.222,
+   "meanAbs": 0.102,
+   "maxChannel": 99,
+   "before": {
+    "calls": 36,
+    "triangles": 89360
+   },
+   "after": {
+    "calls": 38,
+    "triangles": 88592
+   }
+  },
+  "8-hall-inside": {
+   "changedPercent": 0.154,
+   "meanAbs": 0.055,
+   "maxChannel": 57,
+   "before": {
+    "calls": 35,
+    "triangles": 88972
+   },
+   "after": {
+    "calls": 38,
+    "triangles": 88592
+   }
+  },
+  "9-aurora": {
+   "changedPercent": 0.02,
+   "meanAbs": 0.045,
+   "maxChannel": 38,
+   "before": {
+    "calls": 31,
+    "triangles": 82796
+   },
+   "after": {
+    "calls": 34,
+    "triangles": 82416
+   }
+  }
+ },
+ "colliders": {
+  "before": 104,
+  "after": 104,
+  "exact": 104,
+  "unmatched": [],
+  "extra": []
+ },
+ "heights": {
+  "samples": 5785,
+  "maxDiff": 0
+ },
+ "stats": {
+  "before": {
+   "loadMs": 80.59999999403954,
+   "objects": 29,
+   "meshes": 18,
+   "instances": 102,
+   "colliders": 104,
+   "background": "578bbb",
+   "fog": {
+    "color": "91c2f6",
+    "density": 0.012
+   }
+  },
+  "after": {
+   "loadMs": 50.5,
+   "objects": 40,
+   "meshes": 19,
+   "instances": 103,
+   "colliders": 104,
+   "background": "578bbb",
+   "fog": {
+    "color": "91c2f6",
+    "density": 0.012
+   }
+  }
+ },
+ "errors": {
+  "before": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "after": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+ }
+}

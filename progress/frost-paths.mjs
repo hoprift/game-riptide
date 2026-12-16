@@ -2,50 +2,21 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-import {createDuelMap} from '../duel-map.js'
+import {createFrostwerk} from '../frostwerk.js'
 import {createMovement} from '../movement.js'
 import {createSight} from '../sight.js'
 GLTFLoader.prototype.loadAsync=async function(path){
   const b=await readFile('public'+path)
   return this.parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'')
 }
+// The Forma pack loader fetches manifest.json, colliders.json, markers.json and lights.json.
+globalThis.fetch=async path=>new Response(await readFile('public'+path))
 const boxes=[],scene=new T.Scene()
 const solid=(x,y,z,w,h,d)=>boxes.push(new T.Box3().setFromCenterAndSize(new T.Vector3(x,y,z),new T.Vector3(w,h,d)))
-await createDuelMap(scene,solid)
-const structures=scene.children.filter(o=>o.isGroup)
-const count=scene.children.length
-const {addFrostDetails}=await import('../frost-details.js')
-const animate=await addFrostDetails(scene,solid)
+// Frostwerk comes from its Forma export (world sh-frostwerk). Placement contacts between props and structures are
+// checked in Forma (the import keeps the original transforms, see FROSTWERK.md); this script checks the routes.
+const animate=await createFrostwerk(scene,solid)
 animate(4.5)
-const props=scene.children.slice(count)
-for(const obj of props){
-  const bounds=new T.Box3().setFromObject(obj,true)
-  const name=obj.children[0].name
-  if(name.endsWith('lift')){
-    bounds.min.x-=24
-    bounds.max.x+=24
-  }
-  for(const other of structures){
-    const overlap=bounds.clone().intersect(new T.Box3().setFromObject(other,true)).getSize(new T.Vector3())
-    if(Math.min(...overlap.toArray())<.005)continue
-    const verts=obj.children[0].geometry.attributes.position
-    if(name.endsWith('cable')){
-      const structure=new T.Box3().setFromObject(other,true)
-      let count=0
-      for(let i=0;i<verts.count;i++)if(structure.containsPoint(new T.Vector3().fromBufferAttribute(verts,i).applyMatrix4(obj.children[0].matrixWorld)))count++
-      if(count===0)continue
-    }
-    const model=other.children[0]
-    const positions=model.geometry.attributes.position
-    let contacts=0
-    const tri=new T.Triangle()
-    for(let i=0;i<positions.count;i+=3){
-      const world=k=>new T.Vector3().fromBufferAttribute(positions,i+k).applyMatrix4(model.matrixWorld)
-      if(bounds.intersectsTriangle(tri.set(world(0),world(1),world(2))))contacts++
-    }
-    if(contacts)console.log(name,obj.position.toArray(),model.name,contacts, new T.Box3().setFromObject(other,true),bounds)
-  }
-}
 const sight=createSight(boxes,new T.Group())
 for(const s of [-1,1]){
   const walk=(x,z,key,frames)=>{

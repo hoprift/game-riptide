@@ -1,51 +1,26 @@
 import * as T from 'three'
-import {createDuelMap} from './duel-map.js'
 import {createMomiji} from './momiji.js'
-import {addFrostDetails} from './frost-details.js'
+import {createFrostwerk} from './frostwerk.js'
 import {createAvatar} from './avatar.js'
 import {createWeapon} from './arsenal.js'
 import {createSight} from './sight.js'
 import {catalog} from './gameplay.js'
 import {createMotionBuffer,createPoseSender} from './remote-motion.js'
 
-// Batch repeated single-mesh Forma exports before adding the animated avatars.
-// Unique assets (notably the moving lift) retain their original transforms.
-export function batchScenery(scene){
-  const groups=new Map()
-  scene.updateMatrixWorld(true)
-  for(const root of scene.children){
-    if(!root.isGroup||root.children.length!==1)continue
-    const mesh=root.children[0]
-    if(!mesh.isMesh||mesh.isSkinnedMesh||mesh.children.length||mesh.material.transparent)continue
-    if(!groups.has(mesh.geometry))groups.set(mesh.geometry,[])
-    groups.get(mesh.geometry).push(mesh)
-  }
-  for(const [geometry,meshes] of groups){
-    const first=meshes[0]
-    if(meshes.length<2||meshes.some(m=>m.material!==first.material))continue
-    const batch=new T.InstancedMesh(geometry,first.material,meshes.length)
-    batch.castShadow=first.castShadow
-    batch.receiveShadow=first.receiveShadow
-    meshes.forEach((mesh,i)=>{
-      batch.setMatrixAt(i,mesh.matrixWorld)
-      scene.remove(mesh.parent)
-    })
-    batch.computeBoundingSphere()
-    scene.add(batch)
-  }
-}
-
 export async function createArena(sound,map='frostwerk'){
   const scene=new T.Scene(),boxes=[]
-  const solid=(x,y,z,w,h,d)=>boxes.push(new T.Box3().setFromCenterAndSize(
-    new T.Vector3(x,y,z),new T.Vector3(w,h,d)))
-  let animateYard
-  if(map==='momiji')animateYard=await createMomiji(scene,solid)
-  else{
-    await createDuelMap(scene,solid)
-    animateYard=await addFrostDetails(scene,solid)
+  // Returns the box so Forma maps can remove theirs again (map dispose, live reload).
+  const solid=(x,y,z,w,h,d)=>{
+    const box=new T.Box3().setFromCenterAndSize(new T.Vector3(x,y,z),new T.Vector3(w,h,d))
+    boxes.push(box)
+    return box
   }
-  batchScenery(scene)
+  solid.remove=box=>{
+    const i=boxes.indexOf(box)
+    if(i>=0)boxes.splice(i,1)
+  }
+  let animateYard
+  animateYard=await (map==='momiji'?createMomiji:createFrostwerk)(scene,solid)
   const visibility=createSight(boxes,new T.Group())
   const bot=createAvatar(1)
   scene.add(bot.root)
@@ -106,5 +81,7 @@ export async function createArena(sound,map='frostwerk'){
     target.wait=1
     bot.root.visible=false
   }
-  return {map,scene,boxes,visibility,targets:[target],discs:[],spawn,receive,update,removeOpponent}
+  // dispose: frees the map (Forma world, runtime effects, its collision boxes); the game keeps both arenas loaded.
+  const dispose=()=>animateYard.dispose?.()
+  return {map,scene,boxes,visibility,targets:[target],discs:[],spawn,receive,update,removeOpponent,dispose}
 }

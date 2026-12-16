@@ -80,5 +80,11 @@ Nach dem Build prüft `node check-game.mjs` die lokale Produktionsversion in Pla
 
 `npm test` prüft die Bewegungsphysik. `npm run build` erzeugt das Spiel in `dist/`. Für die Browseraufnahme bei laufendem Spielserver Playwright Chromium und FFmpeg installieren und `node capture.mjs` ausführen. Optional kann CHROME_PATH auf eine vorhandene Chromium-Installation zeigen. Das Skript legt Aufnahmen in `progress/` ab. Ausgewählte Aufnahmen zur Veröffentlichung im lokalen Studio nach `public/live/` kopieren.
 
-Die [Modellliste für Frostwerk](FROSTWERK.md) enthält die Forma-IDs der Duellkarte. Die Geometrie in `map.js` entsteht in Three.js mit Seed 1463. Der Boden des Platzes liegt bei Y = 0. Die umgebende Küste ist Kulisse. Die sieben wiederverwendeten GLBs stammen aus dem Forma-Rennspiel-Export in `../agent-threejs-os/demo/racing/pack`. IDs, Revisionen und Detailstufen stehen in `props/sources.json`. Das Projekt enthält kein editierbares Forma-Weltpaket.
+Die [Modellliste für Frostwerk](FROSTWERK.md) enthält die Forma-IDs der Duellkarte. Die Geometrie in `map.js` entsteht in Three.js mit Seed 1463. Der Boden des Platzes liegt bei Y = 0. Die umgebende Küste ist Kulisse. Die sieben wiederverwendeten GLBs stammen aus dem Forma-Rennspiel-Export in `../agent-threejs-os/demo/racing/pack`. IDs, Revisionen und Detailstufen stehen in `props/sources.json`.
+
+### Forma
+
+Alle statischen Umgebungen entstehen in Forma Studio (`../agent-threejs-os`). Das Spiel lädt nur deren Exporte. Regeln: [AGENTS.md](AGENTS.md), Ablauf und Befehle: [docs/FORMA-WORKFLOW.md](docs/FORMA-WORKFLOW.md), Stand der Maps: [docs/FORMA-MIGRATION.md](docs/FORMA-MIGRATION.md). Momiji lädt die Welt `sh-momiji@4` aus `public/worlds/momiji/` ([MOMIJI.md](MOMIJI.md)), Frostwerk die Welt `sh-frostwerk@5` aus `public/worlds/frostwerk/` ([FROSTWERK.md](FROSTWERK.md)). Hafen ist noch Three.js-Code und steht mit seinen Einzelbefunden in `forma.baseline.json`. Änderungen kommen über Formas Game Bridge (`game_diff`, `game_sync`) ins Spiel; mit `npm run dev` und `?forma-live` erscheinen neue Revisionen live, ohne den Pin zu ändern.
+
+`npm run forma:status` zeigt den Stand. `npm run forma:check` meldet neue statische Weltinhalte im Code, `npm run forma:validate` prüft die Pakete. Beide laufen vor jedem `npm run build`. `npm test` enthält dieselbe Prüfung.
 

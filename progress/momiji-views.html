@@ -1,0 +1,66 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Momiji acceptance views</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="module">
+// Renders Momiji through the public interface createMomiji(scene, solid) (plus batchScenery for the legacy module, as
+// duel.js did before the migration; a no-op on the Forma export) from fixed
+// cameras. Used by progress/momiji-acceptance.mjs for the before/after comparison of the Forma migration.
+import * as T from 'three'
+// ?impl=legacy renders the pre-migration module (written from the git tag by momiji-acceptance.mjs).
+const impl=new URLSearchParams(location.search).get('impl')==='legacy'?'/progress/momiji-acceptance/legacy-momiji.js':'/momiji.js'
+const {createMomiji}=await import(/* @vite-ignore */ impl)
+import {batchScenery} from '/progress/legacy-batch.js'
+const W=960,H=540
+const renderer=new T.WebGLRenderer({antialias:true})
+renderer.setPixelRatio(1)
+renderer.setSize(W,H)
+renderer.shadowMap.enabled=true
+renderer.shadowMap.type=T.PCFShadowMap
+document.body.append(renderer.domElement)
+const scene=new T.Scene(),boxes=[]
+const solid=(x,y,z,w,h,d)=>boxes.push(new T.Box3().setFromCenterAndSize(new T.Vector3(x,y,z),new T.Vector3(w,h,d)))
+const t0=performance.now()
+const animate=await createMomiji(scene,solid)
+batchScenery(scene)
+const loadMs=performance.now()-t0
+animate(9)
+const camera=new T.PerspectiveCamera(74,W/H,.025,300)
+const views={
+  '1-top':[[0,62,.01],[0,0,0],60],
+  '2-diag-ne':[[19,17,-24],[0,1,0]],
+  '3-diag-nw':[[-19,17,-24],[0,1,0]],
+  '4-diag-se':[[19,17,24],[0,1,0]],
+  '5-diag-sw':[[-19,17,24],[0,1,0]],
+  '6-player-spawn-a':[[0,1.62,17],[0,1.62,0]],
+  '7-player-flank':[[-6,1.62,-15],[-11,1.4,-3]],
+  '8-pavilion-inside':[[11,2.82,1.6],[11,2.5,-3]],
+}
+function render(name){
+  const [p,l,fov=74]=views[name]
+  camera.fov=fov
+  camera.position.set(...p)
+  camera.lookAt(...l)
+  camera.updateProjectionMatrix()
+  renderer.info.reset()
+  renderer.info.autoReset=false
+  renderer.render(scene,camera)
+  return {calls:renderer.info.render.calls,triangles:renderer.info.render.triangles}
+}
+// Warm-up: shaders and shadow maps.
+render('1-top')
+let objects=0,meshes=0,instances=0
+scene.traverse(o=>{objects++;if(o.isMesh){meshes++;instances+=o.isInstancedMesh?o.count:1}})
+const colliders=boxes.map(b=>[...b.min.toArray(),...b.max.toArray()].map(v=>Math.round(v*1000)/1000)).sort((a,b)=>a.join().localeCompare(b.join()))
+const ray=new T.Raycaster()
+function groundAt(x,z){
+  // Highest collider top below 6 m at (x, z): the floor the movement code stands on.
+  let y=0
+  for(const b of boxes)if(x>=b.min.x&&x<=b.max.x&&z>=b.min.z&&z<=b.max.z&&b.max.y<6)y=Math.max(y,b.max.y)
+  return Math.round(y*1000)/1000
+}
+const heights=[]
+for(let x=-15.5;x<=15.5;x+=.5)for(let z=-20.5;z<=20.5;z+=.5)heights.push(groundAt(x,z))
+window.momiji={views:Object.keys(views),render,stats:{loadMs,objects,meshes,instances,colliders:boxes.length,background:scene.background?.getHexString(),fog:scene.fog&&{color:scene.fog.color.getHexString(),density:scene.fog.density}},colliders,heights}
+document.title='ready'
+</script>
