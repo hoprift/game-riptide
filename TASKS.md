@@ -15,5 +15,5 @@
 
 ## Offen
 
-- [ ] Hafen: zuerst Forma erweitern (Bündelung der Entwurfs-Meshes je Material, prozedurale Texturen als Asset-Format, Zielscheiben als Marker, Instancing der 2 353 Felsen), dann migrieren wie Frostwerk. Analyse und Plan: [docs/FORMA-MIGRATION.md](docs/FORMA-MIGRATION.md#hafen-analyse).
+- [ ] Hafen: Bündelung, Instancing der Felsen und Canvas-Texturen gibt es seit Forma 1.3 (Benchmark 2 366 → 21 Draw Calls, [docs/FORMA-MIGRATION.md](docs/FORMA-MIGRATION.md#benchmark-mit-forma-13-2026-12-16-keine-migration)). Noch offen in Forma: Himmelskuppel, Ebenen-Dicke, Zielscheiben als Marker. Danach migrieren wie Frostwerk. Analyse und Plan: [docs/FORMA-MIGRATION.md](docs/FORMA-MIGRATION.md#hafen-analyse).
 - [ ] `check-party.mjs` mit Map-Wechsel im Zweispieler-Duell erneut laufen lassen, sobald Dev- (5218) und Party-Server (8790) laufen; die Frostwerk-Abnahme deckt den Wechsel über `createArena` im Produktions-Bundle ab.

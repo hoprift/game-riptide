@@ -1,6 +1,6 @@
 // Forma 1.3 Hafen benchmark (P4, dry run: no migration, the game keeps map.js/range.js/props.js).
 //   node progress/hafen-benchmark.mjs capture <label> <legacy|pack-dir> [impl]   9 views + metrics → progress/hafen-benchmark/<label>/
-//     pack-dir: a Forma export (world_export of a dry-run import); copied to progress/hafen-benchmark/.pack-<impl>/ and removed after
+//     pack-dir: a Forma export (world_export of a dry-run import); copied to progress/hafen-benchmark/pack-<impl>/ and removed after
 //   node progress/hafen-benchmark.mjs compare <a> <b>   pixel diff images + report.json/report.md (as frost-acceptance.mjs)
 import {chromium} from 'playwright'
 import {createServer} from 'vite'
@@ -18,8 +18,12 @@ if(mode==='compare'){
   try{execFileSync(process.execPath,[tmp,'compare',a,b],{stdio:'inherit'})}finally{fs.rmSync(tmp)}
 }else if(mode==='capture'){
   const legacy=b==='legacy',impl=legacy?'legacy':(c??'auto')
-  const packDir=out('.pack-'+impl)
-  if(!legacy){fs.rmSync(packDir,{recursive:true,force:true});fs.cpSync(b,packDir,{recursive:true})}
+  const packDir=out('pack-'+impl)
+  if(!legacy){
+    fs.rmSync(packDir,{recursive:true,force:true});fs.cpSync(b,packDir,{recursive:true})
+    // world_export without runtime: the current Forma runtime (FORMA_DIR, default ../agent-threejs-os).
+    for(const f of ['forma-world.js','forma-terrain.js'])if(!fs.existsSync(path.join(packDir,f)))fs.copyFileSync(path.join(process.env.FORMA_DIR??'../agent-threejs-os',f),path.join(packDir,f))
+  }
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--enable-unsafe-swiftshader']})
   const server=await createServer({logLevel:'error',server:{port:0,host:'127.0.0.1'}})
   await server.listen()
@@ -28,8 +32,15 @@ if(mode==='compare'){
     const errors=[]
     page.on('pageerror',e=>errors.push(String(e)))
     page.on('console',m=>{if(m.type()==='error'&&!/favicon/.test(m.location()?.url??''))errors.push(m.text())})
+    // A first load can hit Vite re-optimising a newly seen dependency (three/addons): load once more then.
+    const ready=()=>Promise.race([page.waitForFunction(()=>document.title==='ready',null,{timeout:180000}),new Promise((_,no)=>page.once('pageerror',e=>no(e)))])
     await page.goto(server.resolvedUrls.local[0]+'progress/hafen-views.html?impl='+impl)
-    await page.waitForFunction(()=>document.title==='ready',null,{timeout:180000})
+    try{await ready()}catch(e){
+      if(!/dynamically imported module/.test(String(e)))throw e
+      errors.length=0
+      await page.reload()
+      await ready()
+    }
     const dir=out(a)
     fs.mkdirSync(dir,{recursive:true})
     const {views,stats,colliders,heights}=await page.evaluate(()=>window.momiji)

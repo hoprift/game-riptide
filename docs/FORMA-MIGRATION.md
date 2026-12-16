@@ -62,6 +62,30 @@ Die vier offenen Punkte des Dry Runs sind gelöst: Lift als Prop mit Wegpunkt-Ma
 
 Aktuelle Analyse mit Migrationsplan: Formas [TASKS.md, Hafen-Analyse](../../agent-threejs-os/TASKS.md). Wichtigster Befund: Die 2 353 Entwurfs-Meshes sind 1 350 Laub-Ikosaeder und 1 001 Dodekaeder-Felsen, also zwei Grundformen; mit Polyeder-Blockformen in Forma werden daraus gebündelte Blöcke.
 
+### Benchmark mit Forma 1.3 (2026-12-16, keine Migration)
+
+Ein Dry-Run-Import des Hafens, exportiert mit und ohne automatisches Batching und gerendert mit `progress/hafen-benchmark.mjs` (9 Ansichten, Ergebnisse unter `progress/hafen-benchmark/`):
+
+| | Spielcode | Forma `batching: off` | Forma `auto` |
+| --- | --- | --- | --- |
+| Draw Calls statische Welt | 20 | 2 366 | 21 |
+| Dreiecke | 166 800 | 167 456 | 167 456 |
+| `world.glb` | – | 16,1 MB | 10,5 MB |
+| Laden | 353 ms | 420 ms | 141 ms |
+| Collider | 156 | 156 exakt | 156 exakt |
+
+Punkte 1 und 2 der Liste unten sind damit in Forma umgesetzt. Die Felsen und das Laub werden zu zwei instanzierten Batches, die Canvas-Pflastertextur wird zum Textur-Asset und ist im Paket eingebettet. Das Bild von `off` und `auto` ist gleich (höchstens 0,09 % der Pixel). Gegenüber dem Spielcode fehlen noch zwei Dinge, die vor einer Migration in Forma gelöst werden müssen:
+- Der Himmelsverlauf: Die `BackSide`-Kugel wird ein normaler Block und ist von innen unsichtbar.
+- Ein Teil der Rinnen an den Hauswänden: Ebenen werden 2 cm dick, mittig aufgedickt.
+
+Details: Forma [docs/PERFORMANCE.md](../../agent-threejs-os/docs/PERFORMANCE.md#hafen-benchmark-130).
+
+```
+node progress/hafen-benchmark.mjs capture legacy legacy
+node progress/hafen-benchmark.mjs capture forma-auto <forma-export-ordner> auto
+node progress/hafen-benchmark.mjs compare legacy forma-auto
+```
+
 <a id="hafen-analyse"></a>Frühere Zahlen:
 
 7/7 Assets verifiziert, 24 Props, 6 027 Blöcke, 2 353 Entwurfs-Meshes (Felsen), 156 Collider. Der Import wäre geometrisch vollständig, aber nicht abnahmefähig. Folgende Erweiterungen kommen zuerst in Forma:

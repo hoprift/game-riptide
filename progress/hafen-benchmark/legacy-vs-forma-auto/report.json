@@ -1,0 +1,184 @@
+{
+ "before": "legacy",
+ "after": "forma-auto",
+ "views": {
+  "1-top": {
+   "changedPercent": 3.728,
+   "meanAbs": 0.997,
+   "maxChannel": 134,
+   "before": {
+    "calls": 35,
+    "triangles": 303556
+   },
+   "after": {
+    "calls": 40,
+    "triangles": 320172
+   }
+  },
+  "2-diag-ne": {
+   "changedPercent": 24.856,
+   "meanAbs": 11.305,
+   "maxChannel": 173,
+   "before": {
+    "calls": 35,
+    "triangles": 303556
+   },
+   "after": {
+    "calls": 40,
+    "triangles": 320172
+   }
+  },
+  "3-diag-nw": {
+   "changedPercent": 23.912,
+   "meanAbs": 10.23,
+   "maxChannel": 173,
+   "before": {
+    "calls": 35,
+    "triangles": 303556
+   },
+   "after": {
+    "calls": 40,
+    "triangles": 320172
+   }
+  },
+  "4-diag-se": {
+   "changedPercent": 26.147,
+   "meanAbs": 12.446,
+   "maxChannel": 166,
+   "before": {
+    "calls": 35,
+    "triangles": 303556
+   },
+   "after": {
+    "calls": 40,
+    "triangles": 320172
+   }
+  },
+  "5-diag-sw": {
+   "changedPercent": 25.013,
+   "meanAbs": 11.796,
+   "maxChannel": 158,
+   "before": {
+    "calls": 35,
+    "triangles": 303556
+   },
+   "after": {
+    "calls": 40,
+    "triangles": 320172
+   }
+  },
+  "6-plaza": {
+   "changedPercent": 28.452,
+   "meanAbs": 21.684,
+   "maxChannel": 190,
+   "before": {
+    "calls": 35,
+    "triangles": 303556
+   },
+   "after": {
+    "calls": 40,
+    "triangles": 320172
+   }
+  },
+  "7-courtyard": {
+   "changedPercent": 23.585,
+   "meanAbs": 17.197,
+   "maxChannel": 186,
+   "before": {
+    "calls": 35,
+    "triangles": 303556
+   },
+   "after": {
+    "calls": 40,
+    "triangles": 320172
+   }
+  },
+  "8-range": {
+   "changedPercent": 4.958,
+   "meanAbs": 4.21,
+   "maxChannel": 226,
+   "before": {
+    "calls": 20,
+    "triangles": 212482
+   },
+   "after": {
+    "calls": 26,
+    "triangles": 239002
+   }
+  },
+  "9-harbour": {
+   "changedPercent": 0,
+   "meanAbs": 0,
+   "maxChannel": 11,
+   "before": {
+    "calls": 28,
+    "triangles": 234786
+   },
+   "after": {
+    "calls": 33,
+    "triangles": 264260
+   }
+  }
+ },
+ "colliders": {
+  "before": 156,
+  "after": 156,
+  "exact": 156,
+  "unmatched": [],
+  "extra": []
+ },
+ "heights": {
+  "samples": 0,
+  "maxDiff": 0
+ },
+ "stats": {
+  "before": {
+   "loadMs": 353.3999999910593,
+   "objects": 37,
+   "meshes": 26,
+   "instances": 2089,
+   "textures": 1,
+   "total": {
+    "calls": 20,
+    "triangles": 166800
+   },
+   "colliders": 156,
+   "background": "99deff",
+   "fog": {
+    "color": "ffefd7",
+    "density": 0.009
+   }
+  },
+  "after": {
+   "loadMs": 140.79999999701977,
+   "objects": 32,
+   "meshes": 21,
+   "instances": 2385,
+   "textures": 1,
+   "total": {
+    "calls": 21,
+    "triangles": 167456
+   },
+   "colliders": 156,
+   "background": "99deff",
+   "fog": {
+    "color": "ffefd7",
+    "density": 0.009
+   },
+   "pack": {
+    "colliders.json": 35,
+    "lights.json": 0,
+    "manifest.json": 4,
+    "markers.json": 0,
+    "nav.json": 0,
+    "props.glb": 670,
+    "world.glb": 10750,
+    "world.json": 6561
+   }
+  }
+ },
+ "errors": {
+  "before": [],
+  "after": []
+ }
+}

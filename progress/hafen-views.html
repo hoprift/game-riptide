@@ -6,7 +6,7 @@
 // Forma 1.3 benchmark (dry run, no migration): renders Cala Sol (Hafen) from fixed cameras either with the game's
 // own modules (?impl=legacy: map.js, range.js, props.js as main.js calls them; the shooting discs are dynamic and
 // hidden, the comparison is about static geometry) or from a Forma world pack (?impl=auto|off, copied into
-// progress/hafen-benchmark/.pack-<impl>/ by hafen-benchmark.mjs). Lights as in main.js for every variant.
+// progress/hafen-benchmark/pack-<impl>/ by hafen-benchmark.mjs). Lights as in main.js for every variant.
 import * as T from 'three'
 const impl=new URLSearchParams(location.search).get('impl')??'legacy'
 const W=960,H=540
@@ -34,7 +34,7 @@ if(impl==='legacy'){
   for(const d of createRange(scene,solid))d.root.visible=false
   await createProps(scene,solid)
 }else{
-  const base='/progress/hafen-benchmark/.pack-'+impl+'/'
+  const base='/progress/hafen-benchmark/pack-'+impl+'/'
   const {loadWorld}=await import(/* @vite-ignore */ base+'forma-world.js')
   const world=await loadWorld(scene,base,{lights:false})
   for(const c of world.colliders??[])if(c.shape==='box'&&!c.yaw&&!c.tilt)solid(...c.c,...c.s)
