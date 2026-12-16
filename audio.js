@@ -1,3 +1,29 @@
+export function createDuelCues(play) {
+  let overtimeAt = null, nextBeat = 0
+  return (state, audible, now) => {
+    if (state?.phase !== 'live') {
+      overtimeAt = null
+      nextBeat = 0
+      return
+    }
+    overtimeAt ??= now + 45000
+    if (now >= overtimeAt) {
+      overtimeAt = Infinity
+      if (audible) play('overtime')
+    }
+    const hp = state.players.find(p => p.id === state.you)?.hp
+    if (!audible || !(hp > 0 && hp <= 30)) {
+      nextBeat = 0
+      return
+    }
+    if (now >= nextBeat) {
+      const stress = 1 - hp/30
+      play('heartbeat', stress)
+      nextBeat = now + 860 - 210*stress
+    }
+  }
+}
+
 // The dry signal carries positional cues. Only world sounds feed the room reflections.
 export function createAudio() {
   let ctx, master, mix, effects, noise, muted = false, foot = 1, distantFoot = 1
@@ -100,7 +126,22 @@ export function createAudio() {
       send.connect(delay).connect(damp).connect(stereo).connect(mix)
       damp.connect(feedback).connect(delay)
     }
-    return send
+    // Distant outdoor returns only carry shots, keeping footsteps localizable.
+    const open = ctx.createGain()
+    open.gain.value = 0
+    channels.volShots.connect(open)
+    for (const [seconds,pan] of [[.132,-.68],[.206,.62]]) {
+      const delay = ctx.createDelay(.3)
+      delay.delayTime.value = seconds
+      const air = ctx.createBiquadFilter()
+      air.type = 'bandpass'
+      air.frequency.value = 720
+      air.Q.value = .52
+      const stereo = ctx.createStereoPanner()
+      stereo.pan.value = pan
+      open.connect(delay).connect(air).connect(stereo).connect(mix)
+    }
+    return {send,open}
   }
 
   function ambience(zone) {
@@ -157,7 +198,7 @@ export function createAudio() {
       for (const source of bed.sources) source.stop(now+.22)
       bed = null
       indoor = undefined
-      room.gain.setTargetAtTime(0,now,.012)
+      for(const node of Object.values(room)) node.gain.setTargetAtTime(0,now,.012)
     }
     if (!active) return
     room ??= createRoom()
@@ -167,9 +208,10 @@ export function createAudio() {
       play('landmark',zone)
     }
     if (indoor !== inside) {
-      const reflection = inside ? .17 : .035
-      if(indoor===undefined)room.gain.setValueAtTime(reflection,now)
-      else room.gain.setTargetAtTime(reflection,now,.042)
+      for(const [node,level] of [[room.send,inside?.2:.023],[room.open,inside?0:.092]]){
+        if(indoor===undefined)node.gain.setValueAtTime(level,now)
+        else node.gain.setTargetAtTime(level,now,.042)
+      }
       indoor = inside
       // Keep surf and wind well below the quieter crouching footsteps.
       const outside = zone === 'arctic' ? .31 : .15
@@ -205,7 +247,7 @@ export function createAudio() {
       reloadBus.connect(channels.volSelf)
     }
     let bus = name === 'reload' ? reloadBus : name === 'shot' ? channels.volShots :
-      ['kill','hit','purchase','ui','round'].includes(name) ? channels.volFeedback : channels.volSelf
+      ['kill','hit','purchase','ui','round','heartbeat','overtime'].includes(name) ? channels.volFeedback : channels.volSelf
     const human = 0.96 + Math.random() * 0.08
 
     function voice(source, end, delay, duration, level, pan, attack) {
@@ -252,6 +294,12 @@ export function createAudio() {
       tone(at+.004,hz*2.013,hz*2,length*.48,gain*.31,'sine',-pan)
       tone(at+.032,hz*.997,hz*.997,length,gain*.23,'sine',-pan,.009)
     }
+    function headChime(delay) {
+      // Inharmonic overtones decay sooner than the metallic fundamental.
+      tone(delay, 1670, 1640, .28, .127)
+      tone(delay+.002, 2744, 2728, .155, .076, 'sine', -.12)
+      tone(delay+.004, 4170, 4120, .078, .041, 'sine', .12)
+    }
     switch (name) {
       case 'landmark':
         bus=bed.point
@@ -273,6 +321,18 @@ export function createAudio() {
         rush(0,3600*human,880,.036,.105)
         tone(.002,480*human,170,.061,.084,'triangle')
         tone(.012,1175*human,1175,.072,.022)
+        break
+      case 'heartbeat': {
+        const level = .043 + .032*index
+        tone(0, 94, 51, .20, level, 'sine', 0, .018)
+        tone(.155, 112, 64, .15, level*.63, 'sine', 0, .013)
+        rush(0, 310, 145, .44, level*.32, 0, .085)
+        break
+      }
+      case 'overtime':
+        pluck(0, 440, .38, .083)
+        pluck(.18, 659.25, .6, .076)
+        tone(.18, 165, 110, .55, .058, 'sine', 0, .04)
         break
       case 'round': {
         const {phase,won}=index
@@ -297,6 +357,8 @@ export function createAudio() {
         break
       }
       case 'slash':
+        tone(.082, 236, 82, .122, .16, 'sine', -.08, .016)
+        tone(.113, 1720, 1190, .19, .041, 'sine', -.2)
         rush(.025,360,2600,.18,.39,.2,.04)
         rush(.095,2400,270,.21,.25,-.28,.018)
         rush(.315,560,245,.13,.115,.12,.021)
@@ -320,6 +382,12 @@ export function createAudio() {
           [118, 3800, .76, .94], [104, 1380, .53, 1]
         ][index]
         const gain = power * (burst ? .79 : 1)
+        const [bass,decay,snap] = [
+          [64,.175,1620],[86,.09,2350],[77,.118,3080],[51,.27,1120],[56,.21,830]
+        ][index]
+        tone(.004,bass*1.65,bass,decay,.29*gain,'sine',0,.006)
+        tone(.012,bass*2.15,bass*1.92,decay*.78,.14*gain,'triangle',0,.009)
+        rush(.026,snap*human,snap*.52,.056,.38*gain,.12)
         // A short pitch ramp gives the transient weight even on small speakers.
         tone(0, body * 3 * human, body * .68, .067, .41 * gain, 'triangle')
         tone(.009, body * .64, body * .29, tail * .74, .53 * gain)
@@ -358,7 +426,7 @@ export function createAudio() {
         tone(.021,227*human,95,.109,.195)
         rush(.027,2800,640,.048,.22)
         pluck(.025,1174.66*pitch,.14,.118)
-        if(index.head)pluck(.052,2349.32,.234,.112)
+        if(index.head)headChime(.032)
         break
       }
       case 'kill': {
@@ -368,11 +436,15 @@ export function createAudio() {
         effects.gain.setTargetAtTime(1-.59*(levels.volFeedback??1), now, 0.009)
         effects.gain.setTargetAtTime(1, now + 0.16, 0.081)
         const chain = Math.min(3,(index.streak??1)-1)
-        if(index.head)pluck(.012,2349.32,.24,.116)
+        if(index.head)headChime(.012)
         tone(.019, 248, 55, .28, .49, 'triangle')
         rush(.014, 4200, 490, .21, .53)
         rush(.046, 460, 5800, .49, .19, -.3, .143)
         const root = 146.83 * 2 ** (chain / 12)
+        // Answer the initial chord with one additional note per quick kill.
+        for(let i=0;i<chain;i++){
+          pluck(.26+i*.078,root*[6,8,10][i],.31+i*.055,.105,i===1?-.22:.22)
+        }
         tone(.192, root, root, .72, .28)
         tone(.192, root * .5, root * .5, .71, .31)
         ;[587.33, 880, 1108.73, 1479.98].forEach((note, i) => {

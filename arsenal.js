@@ -193,9 +193,15 @@ export function createWeapon(index, firstPerson, variant=0) {
     [.19,.4,.64,.79,30,16,-.25,-1.45]
   ][index]
   const smooth=T.MathUtils.smoothstep
+  const [weight,twist]=[[1.04,.018],[.78,-.026],[.9,.022],[1.24,-.016],[1.16,.031]][index]
   function update({dt=0,time=0,speed=0,fire=0,aim=0,reload=0,slide=false,sneak=false,grounded=true,vertical=0,
     strafe=0,forward=0,silent=false,land=0,mantle=0,shake=0,draw=1},inspect=0) {
-    const kick=fire*fire
+    // A short impulse, delayed wrist rotation and a small return past rest.
+    // Evaluate from animation progress so switching models cannot retain velocity.
+    const elapsed=1-fire
+    const settle=smooth(elapsed,.32,.66)*(1-smooth(elapsed,.66,1))
+    const kick=(fire*fire-.15*settle)*weight
+    const roll=smooth(elapsed,0,.2)*(1-smooth(elapsed,.2,.77))
     const dip=smooth(reload,0,.24)*(1-smooth(reload,.7,1))
     const pulse=smooth(reload,catchAt,chargeAt)*(1-smooth(reload,chargeAt,end))
     const release=smooth(reload,start,catchAt+.09)
@@ -231,8 +237,8 @@ export function createWeapon(index, firstPerson, variant=0) {
     compression=damp(compression,land,land>compression?28:12,dt)
     // Let the hands trail changes of direction, then settle without moving the reticle.
     const lateral=strafe/8.6, longitudinal=forward/8.6
-    drift=damp(drift,lateral,10,dt)
-    carry=damp(carry,longitudinal,10,dt)
+    drift=damp(drift,lateral,10/weight,dt)
+    carry=damp(carry,longitudinal,10/weight,dt)
     swayLag=damp(swayLag,.45*drift-lateral,28,dt)
     brakeLag=damp(brakeLag,carry-longitudinal,28,dt)
     const sway=swayLag*(1-aim)*(1-dip)
@@ -260,7 +266,7 @@ export function createWeapon(index, firstPerson, variant=0) {
       .178*relax+.016*step*walk-.058*dip+.022*lean+.028*step*drive+.026*sway+.045*climb+.003*Math.sin(time*1.14)*rest,
       -height-(.219-height)*relax+.011*Math.cos(2*phase)*walk+.003*breath+.044*dip+.014*kick
         +drive*(.014*Math.cos(2*phase)-.026)-.026*float+.011*pulse-.049*compression*(1-.82*aim)-.15*climb,
-      -.374+.042*kick-.020*aim-.018*walk-.03*dip+.02*drive*step-.037*brake+.034*climb
+      -.374+.049*kick*(1-.28*aim)-.020*aim-.018*walk-.03*dip+.02*drive*step-.037*brake+.034*climb
     )
     root.rotation.set(
       .065*relax+.014*walk*step+kick*(index===0?.194:.088)+.16*dip+.1*pulse-.11*drive-.07*float-.09*compression*relax-.28*climb+.04*brake,
@@ -271,7 +277,8 @@ export function createWeapon(index, firstPerson, variant=0) {
     const raising=1-smooth(draw,0,.84)
     const catchWeight=smooth(draw,.5,.82)*(1-smooth(draw,.82,1))
     root.position.x+=.028*Math.sin(Math.PI*draw)**2
-    root.position.y+=.009*catchWeight
+    root.position.y+=.009*catchWeight*weight
+    root.rotation.z+=twist*(roll-.28*settle)*(1-.7*aim)
     root.rotation.x+=.015*catchWeight+.005*breath+.42*follow*relax
     root.rotation.z+=.015*Math.sin(phase-.45)*walk+.007*Math.sin(time*2.35-.74)*rest
     root.position.y-=.32*raising

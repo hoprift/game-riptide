@@ -17,11 +17,11 @@ function approach(value, target, rate, dt) {
 export function createMovement(boxes,minZ=-68) {
   const p = new Vector3(0, 0, 18)
   const v = new Vector3()
-  const player = { position: p, velocity: v, grounded: true, slide: false, sneak: false, silent: false, crouch: 0, mantle: 0, land: 0, update }
+  const player = { position: p, velocity: v, grounded: true, sprinting: false, slide: false, sneak: false, silent: false, crouch: 0, mantle: 0, land: 0, update }
   const origin = new Vector3(), ledge = new Vector3()
   let climbing = false, duration = 0, jumpBase = 0, reach = 0
   let jumpHeld = false, duckHeld = false, standUntilRelease = false
-  let jumpBuffer = 0, grace = 0, slideTime = 0, cooldown = 0, stride = 0
+  let jumpBuffer = 0, grace = 0, slideBuffer = 0, slideTime = 0, cooldown = 0, stride = 0
   let impact = 0, impactAge = 0
   let wallContact = false
 
@@ -159,7 +159,7 @@ export function createMovement(boxes,minZ=-68) {
     }
   }
 
-  function update(dt, keys, yaw, event = () => {}) {
+  function update(dt, keys, yaw, event = () => {}, aim = 0) {
     const jump = keys.has('Space')
     const duckPressed = keys.has('ControlLeft') || keys.has('ControlRight') || keys.has('KeyC')
     if (!duckPressed) standUntilRelease=false
@@ -181,14 +181,8 @@ export function createMovement(boxes,minZ=-68) {
     const dx = (side*Math.cos(yaw) + z*Math.sin(yaw)) / length
     const dz = (z*Math.cos(yaw) - side*Math.sin(yaw)) / length
     if (jump && !jumpHeld && !climbing && !stand) jumpBuffer = 0.14
-    if (duck && !silent && !duckHeld && player.grounded && cooldown <= 0 && Math.hypot(v.x,v.z) > 6) {
-      slideTime = 0.78
-      cooldown = 1.1
-      const boost = Math.min(1.28, 11/Math.hypot(v.x,v.z))
-      v.x *= boost
-      v.z *= boost
-      event('slide')
-    }
+    if (!duck || silent || climbing) slideBuffer = 0
+    else if (!duckHeld) slideBuffer = .12
     jumpHeld = jump
     duckHeld = duck
 
@@ -202,6 +196,7 @@ export function createMovement(boxes,minZ=-68) {
         impactAge+=h
         player.land=impact*(1-MathUtils.smoothstep(impactAge,0,.09+.1*impact))
       }
+      player.sprinting = false
       if (climbing) { climb(h); continue }
       grace = player.grounded ? 0.1 : grace - h
       if (jumpBuffer > 0 && grace > 0) {
@@ -223,6 +218,19 @@ export function createMovement(boxes,minZ=-68) {
       }
       jumpBuffer -= h
       const speed = Math.hypot(v.x,v.z)
+      // Allow a crouch just before touchdown, consuming the press only once.
+      if (slideBuffer > 0 && player.grounded) {
+        slideBuffer = 0
+        if (cooldown <= 0 && speed > 6) {
+          slideTime = .78
+          cooldown = 1.1
+          const boost = Math.min(1.28, 11/speed)
+          v.x *= boost
+          v.z *= boost
+          event('slide')
+        }
+      }
+      slideBuffer -= h
       if (!duck || silent || !player.grounded || speed < 3.2) slideTime = 0
       player.slide = slideTime > 0
       slideTime -= h
@@ -230,15 +238,20 @@ export function createMovement(boxes,minZ=-68) {
       if (duck || !player.crouch || clear(p.y, 1.8 - crouch*0.62)) player.crouch = crouch
       const height = 1.8 - player.crouch*0.62
       if (player.slide) {
-        const angle = (x || z) ? clamp(Math.atan2(v.x*dz - v.z*dx, v.x*dx + v.z*dz), -1.6*h, 1.6*h) : 0
-        const scale = 1 - 9*h/speed
+        const turn = 2.1*h
+        const angle = (x || z) ? clamp(Math.atan2(v.x*dz - v.z*dx, v.x*dx + v.z*dz), -turn, turn) : 0
+        const scale = 1 - 9*h/Math.hypot(v.x,v.z)
         const vx = v.x
         v.x = (vx*Math.cos(angle) - v.z*Math.sin(angle))*scale
         v.z = (vx*Math.sin(angle) + v.z*Math.cos(angle))*scale
       } else {
-        const target = duck || player.crouch > 0.25 ? 2.2 : silent ? 2.8 : (sprint ? 8.6 : 5.3)*speedScale
+        const low = duck || player.crouch > .25
+        player.sprinting = sprint && !low && !silent && (x !== 0 || z !== 0)
+        const pace = low ? 2.2 : silent ? 2.8 : (player.sprinting ? 8.6 : 5.3)*speedScale
+        // Sprint takes priority, even while the camera is zooming back out.
+        const target = player.sprinting ? pace : pace*(1 - .4*aim)
         if (player.grounded && !(x || z)) {
-          const brake = speed ? approach(speed,0,70,h)/speed : 0
+          const brake = speed ? approach(speed,0,84,h)/speed : 0
           v.x *= brake
           v.z *= brake
         } else if (player.grounded && !wallContact) {
@@ -246,8 +259,8 @@ export function createMovement(boxes,minZ=-68) {
           // Changing strafe direction shouldn't leave a long diagonal drift.
           const along = v.x*dx + v.z*dz
           const across = v.z*dx - v.x*dz
-          const forward = approach(along,target,along<0 ? 100 : along>target ? 68 : 53,h)
-          const lateral = approach(across,0,76,h)
+          const forward = approach(along,target,along<0 ? 125 : along>target ? 68 : 60,h)
+          const lateral = approach(across,0,94,h)
           // A slight turn can finish accelerating before the last lateral drift ends.
           const cap = Math.max(speed,target)
           const nextSq = forward*forward + lateral*lateral

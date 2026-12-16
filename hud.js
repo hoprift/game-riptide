@@ -33,6 +33,7 @@ export function createHUD() {
     <div class="rt-metrics"><span class="rt-fps" hidden></span><span id="duel-ping" hidden></span></div>
     <div class="rt-hit"><i></i><i></i><i></i><i></i>
       <span class="rt-burst" aria-hidden="true"></span>
+      <span class="rt-kill-wave" aria-hidden="true"></span>
       <svg viewBox="0 0 24 12" fill="currentColor"><path d="M1 2l6 4 5-6 5 6 6-4-3 9H4Z"/></svg>
     </div>
     <div class="rt-reward">
@@ -96,7 +97,7 @@ export function createHUD() {
     if(reduced.matches)return
     reticle.animate([{transform:'scale(1.48)'},{transform:'scale(1)'}],short)
   }
-  const burst=get('.rt-burst'),echo=get('.rt-medal span'),medal=get('.rt-medal svg')
+  const burst=get('.rt-burst'),killWave=get('.rt-kill-wave'),echo=get('.rt-medal span'),medal=get('.rt-medal svg')
   // Keep the hold and fade even when players opt out of movement.
   function show(el,frames,duration){
     return el.animate(reduced.matches?frames.map(({opacity,offset})=>({opacity,offset})):frames,{duration})
@@ -117,6 +118,15 @@ export function createHUD() {
       lastHit=now
       marker.classList.toggle('rt-critical',head)
       marker.classList.toggle('rt-final',killed)
+      killWave.getAnimations().forEach(a=>a.cancel())
+      if(killed&&!reduced.matches){
+        killWave.animate([
+          {opacity:0,scale:'.58'},
+          {opacity:.94,scale:'.86',offset:.17},
+          {opacity:.48,scale:'1.22',offset:.48},
+          {opacity:0,scale:'1.58'}
+        ],{duration:285,easing:'ease-out'})
+      }
       markerAnimation?.cancel()
       markerAnimation=show(marker,[
         {opacity:1,transform:'scale(1.42)'},

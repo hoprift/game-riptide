@@ -13,6 +13,33 @@ function simulate(boxes=[], fps=60) {
   return { player, run, events }
 }
 
+test('Zoom slows all eight directions equally relative to each walking pace',()=>{
+  function move(inputs,aim){
+    const player=createMovement([])
+    player.position.z=0
+    const keys=new Set(inputs)
+    for(let i=0;i<60;i++) player.update(1/60,keys,.7,undefined,aim)
+    return player
+  }
+  for(const x of ['', 'KeyA','KeyD']) for(const z of ['', 'KeyW','KeyS']){
+    if(!x&&!z) continue
+    for(const mode of ['', 'KeyC','KeyG']){
+      const inputs=[x,z,mode].filter(Boolean)
+      const normal=move(inputs,0).velocity
+      const zoomed=move(inputs,1).velocity
+      assert.ok(zoomed.distanceTo(normal.multiplyScalar(.6))<1e-6)
+    }
+    for(const shift of ['ShiftLeft','ShiftRight']){
+      const inputs=[x,z,shift].filter(Boolean)
+      const sprint=move(inputs,1)
+      assert.ok(sprint.sprinting)
+      assert.ok(sprint.velocity.equals(move(inputs,0).velocity))
+    }
+  }
+  for(const inputs of [['ShiftLeft'],['ShiftLeft','KeyG','KeyW'],['ShiftLeft','KeyC','KeyW']])
+    assert.equal(move(inputs,1).sprinting,false)
+})
+
 test('Strafing slows both sides equally without reducing diagonal forward speed',()=>{
   for(const [speed,keys] of [[5.3,[]],[8.6,['ShiftLeft']]]){
     const {player,run}=simulate()
@@ -112,6 +139,20 @@ test('Sprint and slide maintain direction with keys released', () => {
   assert.deepEqual(events,['step','slide'])
   run(30)
   assert.ok(!player.slide && !player.crouch)
+})
+
+test('Only a recent, held crouch carries a sprint into a landing slide',()=>{
+  for(const fps of [30,60,144]){
+    for(const lead of [.08,.2]){
+      const {player,run,events}=simulate([],fps)
+      const sprint=['KeyW','ShiftLeft']
+      run(fps,...sprint)
+      run(Math.round((.7-lead)*fps),...sprint,'Space')
+      run(Math.ceil((lead+.06)*fps),...sprint,'KeyC')
+      assert.equal(player.slide,lead===.08)
+      assert.equal(events.filter(e=>e==='slide').length,lead===.08?1:0)
+    }
+  }
 })
 
 test('Jump input just before landing triggers one follow-up jump', () => {

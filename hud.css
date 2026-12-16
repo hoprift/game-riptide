@@ -77,6 +77,12 @@ body:not(.duel) #duel-ping,#duel-ping:empty{display:none}
 .rt-hit {filter:drop-shadow(0 1px 1.5px #001020);color:white}
 .rt-hit.rt-final {color:var(--mint)}
 .rt-hit.rt-critical {color:#ffd05c}
+.rt-kill-wave {
+  position:absolute;inset:-28px;opacity:0;pointer-events:none;
+  border:2px solid currentColor;border-radius:50%;
+  box-shadow:0 0 7px currentColor,inset 0 0 6px currentColor;
+  mask:repeating-conic-gradient(from -18deg,black 0 36deg,transparent 36deg 90deg);
+}
 .rt-burst {
   position:absolute;inset:-31px;opacity:0;pointer-events:none;
   background:repeating-conic-gradient(from 13deg,currentColor 0 4deg,transparent 4deg 45deg);

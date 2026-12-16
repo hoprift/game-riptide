@@ -13,7 +13,7 @@ import {createMovement} from './movement.js'
 import {createCameraFeel} from './camera-feel.js'
 import {createAvatar} from './avatar.js'
 import {createWeapon} from './arsenal.js'
-import {createAudio} from './audio.js'
+import {createAudio,createDuelCues} from './audio.js'
 import {createHUD} from './hud.js'
 import {createScoreboard} from './scoreboard.js'
 
@@ -63,6 +63,7 @@ const props=await createProps(scene,solid)
 const visibility=createSight(walls,props)
 let player=createMovement(boxes)
 const avatar=createAvatar(), sound=createAudio(),hud=createHUD()
+const duelCues=createDuelCues(sound.play)
 const scoreboard=createScoreboard()
 const hitEffects=createHitEffects()
 hitEffects.attach(scene)
@@ -195,6 +196,7 @@ const party=createParty({
     }
   },
   phase(state){
+    duelCues(state,false,performance.now())
     sound.round(state)
     if(state.phase!=='live'){keys.clear();requested=false;stopDance()}
     if(state.phase==='break'||state.phase==='finished'){
@@ -517,12 +519,13 @@ function animate(dt){
   const live=world===solo||party.live
   const indoor=world===solo?player.position.z<-28:world.map==='frostwerk'&&inLab(player.position)
   sound.environment({zone:world===solo?'coast':world.map==='momiji'?'mountain':'arctic',active,indoor,yaw})
+  duelCues(party.state, active && !document.hidden, performance.now())
   if(live&&(active||equipment.open))player.update(dt,keys,yaw,event=>{
     if(event!=='step')return sound.play(event,{surface:surfaceAt(player.position),strength:player.land})
     if(player.silent)return
     steps++
     sound.play('step',{speed:Math.hypot(player.velocity.x,player.velocity.z),sneak:player.sneak,surface:surfaceAt(player.position)})
-  })
+  },aim)
   const {velocity:v,position:p,grounded,slide,crouch,sneak,silent,mantle,land}=player
   sun.target.position.z=Math.min(0,Math.round(p.z/4)*4+4)
   sun.position.z=17+sun.target.position.z
@@ -531,14 +534,15 @@ function animate(dt){
   dryTime=reload?1:dryTime+dt
   const speed=Math.hypot(v.x,v.z)
   foot=grounded&&!mantle?damp(foot,p.y,25,dt):p.y
-  aim=damp(aim,keys.has('Mouse2')&&!reload&&!mantle&&draw===1&&!catalog[index].melee?1:0,16,dt)
+  const zooming=keys.has('Mouse2')&&!player.sprinting&&!slide&&!reload&&!mantle&&draw===1&&!catalog[index].melee
+  aim=damp(aim,zooming?1:0,16,dt)
   recoil.update(dt)
   // Three quarters move the camera. The rest offsets the reticle and its ray together.
   sight.set(Math.tan(recoil.x*.25),Math.tan(recoil.y*.25),-1)
   fire=Math.max(0,fire-dt/(catalog[index].animation??.15))
   const automatic=keys.has('Mouse0')&&catalog[index].automatic
   cooldown=automatic&&!reload&&cooldown>0 ? cooldown-dt : Math.max(0,cooldown-dt)
-  const scoped=index===3&&aim>.64&&keys.has('Mouse2')&&!reload&&!mantle&&active&&live
+  const scoped=index===3&&aim>.64&&zooming&&active&&live
   const feel=cameraFeel.update(dt,{player,yaw,aim,third:thirdPerson(),intensity:settings.value.cameraMotion,
     enabled:active&&live&&!scoped&&!elimination.down&&emoteTime==null})
   eye.set(p.x,foot+1.61-.62*crouch+feel.height,p.z)
