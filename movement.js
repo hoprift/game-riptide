@@ -1,17 +1,18 @@
+import {boundsBuffer} from './kern-bounds.js'
 import { Vector3 } from 'three'
 import { shooter_motion } from './kern.js'
 
 const events = [null, 'jump', 'land', 'mantle', 'slide', 'step']
 
 // The first 34 slots are also the server snapshot. Input and events are ephemeral.
-export function createMovement(boxes, minZ = -68) {
+export function createMovement(boxes, minZ = -68, fixed) {
   const position = new Vector3(0, 0, 18)
   const velocity = new Vector3()
   const player = {position, velocity, grounded:true, sprinting:false, slide:false, sneak:false,
     silent:false, crouch:0, mantle:0, land:0, update, step, restore, snapshot}
   const packet = new Float64Array(64)
   packet[43] = minZ
-  let colliders = new Float64Array(0)
+  const colliders = boundsBuffer(boxes, 0, fixed)
 
   function store() {
     position.toArray(packet)
@@ -53,20 +54,10 @@ export function createMovement(boxes, minZ = -68) {
   }
 
   function step(input, event) {
-    if (input.length !== 9) throw Error('Ungültige Eingabe für Kern')
+    if (input.length !== 9) throw Error('UngÃ¼ltige Eingabe fÃ¼r Kern')
     store()
     packet.set(input, 34)
-    if (colliders.length !== boxes.length*6) colliders = new Float64Array(boxes.length*6)
-    for (let i=0; i<boxes.length; i++) {
-      const {min, max} = boxes[i], offset = 6*i
-      colliders[offset] = min.x
-      colliders[offset+1] = min.y
-      colliders[offset+2] = min.z
-      colliders[offset+3] = max.x
-      colliders[offset+4] = max.y
-      colliders[offset+5] = max.z
-    }
-    if (!shooter_motion(packet, colliders)) throw Error('Kern konnte die Bewegung nicht berechnen')
+    if (!shooter_motion(packet, colliders())) throw Error('Kern konnte die Bewegung nicht berechnen')
     read()
     if (event) for (let i=44; i<64 && packet[i]; i++) event(events[packet[i]])
   }

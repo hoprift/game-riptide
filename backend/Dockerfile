@@ -1,6 +1,8 @@
-FROM rust:1-bookworm AS build
+FROM rust:1-slim-bookworm AS build
 WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
+COPY vendor ./vendor
+COPY maps.json balance.json ./
 COPY src ./src
 RUN cargo build --locked --release
 

@@ -1,1 +1,10 @@
-target
+*
+!Cargo.toml
+!Cargo.lock
+!vendor/
+!vendor/**
+!src/
+!src/**
+!balance.json
+!maps.json
+**/target/

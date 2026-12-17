@@ -15,3 +15,12 @@ Client und Server gemeinsam aktualisieren. Vorherige Clients unterstützen diese
 Im Shooter-Ordner `npm ci`, `node tools/sync-kern.mjs`, `node tools/export-colliders.mjs --check`, `npm test`, `npm run build` und `cargo test --locked --manifest-path backend/Cargo.toml` ausführen. Für die Browserprüfung `npm run dev` und `npm run party` starten. `node check-game.mjs` testet den Build, `node check-range.mjs` den Schießstand und `node check-party.mjs` zwei Browserprofile. CHROME_PATH kann auf Edge zeigen.
 
 Nach geänderter Kartenrevision `node tools/export-colliders.mjs` ausführen. Der Export lädt die gepinnten Forma-Welten mit dem Spielcode. Änderungen an Balance oder Rust-Quellen mit `node tools/sync-kern.mjs --sync` nach SDK-Build und Installation synchronisieren. Das benötigt den benachbarten Kern-Checkout. Die Prüfläufe benötigen ihn nicht.
+
+## Docker und Render
+
+Das Backend stellt nur `/health` und `/party-ws` bereit. Das Webspiel bleibt ein eigener Vite-Build. Bei getrennter Domain für das Frontend den vollständigen `VITE_PARTY_URL` mit Schema `wss://` und Pfad `/party-ws` vor dem Frontend-Build setzen. Ohne diesen Wert nutzt der Browser dieselbe Domain, in der lokalen Entwicklung Port 8790.
+
+- Render-Docker-Service mit Root Directory `backend`, Dockerfile `Dockerfile`, Kontext `.` und leerem Docker Command. Der Prozess übernimmt PORT und bindet im Container an 0.0.0.0. Health Check Path ist `/health`.
+- Eine Instanz betreiben. Der Dienst speichert laufende Räume und Wiederverbindungen im Arbeitsspeicher. Er hat keinen vorgeschalteten geschlossenen Testzugang. Vor einem externen Test den Zugang gesondert absichern.
+- Lokal mit `docker build -t riptide-kern:phase56 backend` und `node tools/check-kern-docker.mjs` prüfen. Der Test startet einen kurzlebigen Container mit zufälligem Loopback-Port, verbindet zwei Clients und prüft Bewegung und Wiederverbindung.
+- `node --expose-gc tools/benchmark-kern.mjs` vergleicht dieselben Eingaben mit frischen und vorab gepackten Kollisionsdaten. Der Produktionsbuild verwendet statische Karten. Während der Entwicklung werden Änderungen an Forma-Boxen bei jedem Schritt übernommen.

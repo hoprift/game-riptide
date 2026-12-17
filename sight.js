@@ -1,9 +1,10 @@
+import {boundsBuffer} from './kern-bounds.js'
 import {Box3, Matrix4, Mesh, Ray, Raycaster, Vector3} from 'three'
 
 import {shooter_sight} from './kern.js'
 
 function resolve(op,data){
-  if(!shooter_sight(op,data))throw Error('Ungültige Sichtabfrage')
+  if(!shooter_sight(op,data))throw Error('UngÃ¼ltige Sichtabfrage')
 }
 function header(data,ray,limit){
   ray.origin.toArray(data)
@@ -70,19 +71,12 @@ export function createSight(walls,props,include){
       hits.length=0
     }
   }
-  let cover=new Float64Array(0), candidates=new Float64Array(137)
+  const bounds=boundsBuffer(walls,7)
+  let candidates=new Float64Array(137)
   const veto=new Float64Array(2)
   function obstacle(ray,limit){
-    // Repack live Forma bounds, including in-place changes after a map reload.
-    const size=7+6*walls.length
-    if(cover.length!==size)cover=new Float64Array(size)
+    const cover=bounds()
     header(cover,ray,limit)
-    let offset=7
-    for(const wall of walls){
-      wall.min.toArray(cover,offset)
-      wall.max.toArray(cover,offset+3)
-      offset+=6
-    }
     resolve(0,cover)
     cast.ray.copy(ray)
     cast.far=cover[6]
