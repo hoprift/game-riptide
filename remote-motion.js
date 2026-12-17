@@ -77,8 +77,9 @@ export function createPoseSender(){
     const elapsed=now-last
     const edge=!sent||pendingMiss||(local.emoteTime!=null)!==(sent.emoteTime!=null)||local.fire===1||local.steps!==sent.steps||
       local.index!==sent.index||local.grounded!==sent.grounded||local.silent!==sent.silent
-    if(elapsed<(edge?12:50))return
-    if(!edge&&elapsed<300&&!local.speed&&!sent.speed&&
+    const due=publish.due?.()
+    if(!due&&elapsed<(edge?12:50))return
+    if(!due&&!edge&&elapsed<300&&!local.speed&&!sent.speed&&
        local.x===sent.x&&local.y===sent.y&&local.z===sent.z&&local.yaw===sent.yaw&&
        Math.abs(local.pitch-sent.pitch)<.0001&&Math.abs(local.aim-sent.aim)<.001&&
        local.sneak===sent.sneak&&local.draw===sent.draw&&!local.reload&&!sent.reload&&!local.fire&&!sent.fire&&

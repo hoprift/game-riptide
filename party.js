@@ -1,4 +1,5 @@
 import {createPartyUI} from './party-ui.js'
+import {createPrediction} from './party-prediction.js'
 
 function endpoint(){
   if(import.meta.env.VITE_PARTY_URL)return import.meta.env.VITE_PARTY_URL
@@ -8,10 +9,19 @@ function endpoint(){
 }
 
 export function createParty({prepare,round,exit,pose,hit,phase,emote,equipment}){
-  let socket,state,pinger,timeout,attempt=0
+  let socket,state,pinger,timeout,retry,attempt=0,deadline=0,backoff=300,latency=0,lastResponse
+  const prediction=createPrediction(),shots=[]
+  function clearMotion(){
+    prediction.reset()
+    shots.length=0
+  }
   const playing=()=>state&&state.phase!=='lobby'
   function reset(error){
     attempt++
+    clearMotion()
+    clearTimeout(retry)
+    deadline=latency=0
+    backoff=300
     const wasPlaying=playing()
     clearInterval(pinger)
     clearTimeout(timeout)
@@ -30,12 +40,19 @@ export function createParty({prepare,round,exit,pose,hit,phase,emote,equipment})
   }
   function receive(message){
     switch(message.type){
+      case 'ack':
+        if(state?.phase==='live'&&message.round===state.round)prediction.reconcile(message)
+        break
       case 'emote':if(state?.phase==='lobby')emote(message.on);break
       case 'state':{
         const previous=state
+        clearTimeout(timeout)
+        deadline=0
+        backoff=300
+        if(message.round!==previous?.round||message.phase!=='live')clearMotion()
         state=message
         if(playing()){
-          if(!previous||previous.round!==state.round||previous.phase==='lobby')round(state)
+          if(!previous||previous.round!==state.round||previous.phase==='lobby'||(previous.phase==='finished'&&state.phase!=='finished'))round(state)
           if(previous?.phase!==state.phase)phase(state)
         }else if(previous&&previous.phase!=='lobby')exit()
         ui.update(state)
@@ -45,6 +62,7 @@ export function createParty({prepare,round,exit,pose,hit,phase,emote,equipment})
       case 'hit':if(playing())hit(message,state);break
       case 'pong':{
         const ms=Math.round(performance.now()-message.at)
+        latency=ms
         ui.ping(ms)
         const me=state?.players.find(p=>p.id===state.you)
         if(me){me.ping=ms;transmit({type:'latency',ms})}
@@ -56,7 +74,7 @@ export function createParty({prepare,round,exit,pose,hit,phase,emote,equipment})
         break
       }
       case 'left':reset();break
-      case 'error':ui.error(message.message);break
+      case 'error':if(deadline)reset(message.message);else ui.error(message.message);break
     }
   }
   async function send(data){
@@ -69,33 +87,80 @@ export function createParty({prepare,round,exit,pose,hit,phase,emote,equipment})
       return
     }
     if(token!==attempt)return
+    connect(data)
+  }
+  function recover(ws){
+    if(ws!==socket)return
+    clearTimeout(timeout)
+    clearInterval(pinger)
+    socket=null
+    ws?.close()
+    if(!state?.token)return reset('Verbindung zum Party-Server unterbrochen. Bitte erneut beitreten.')
+    if(!deadline)deadline=performance.now()+18000
+    const remaining=deadline-performance.now()
+    if(remaining<=0)return reset('Wiederverbindung fehlgeschlagen. Bitte erneut beitreten.')
+    shots.length=0
+    prediction.suspend()
+    ui.reconnecting()
+    retry=setTimeout(()=>{
+      if(performance.now()>=deadline)return reset('Wiederverbindung fehlgeschlagen. Bitte erneut beitreten.')
+      connect({type:'resume',code:state.code,token:state.token})
+    },Math.min(backoff,remaining))
+    backoff=Math.min(backoff*2,2200)
+  }
+  function connect(data){
     let ws
     try{ws=socket=new WebSocket(endpoint())}
     catch{return reset('Party-Adresse ungültig.')}
-    timeout=setTimeout(()=>reset('Party-Server antwortet nicht.'),9000)
+    timeout=setTimeout(()=>recover(ws),deadline?Math.min(3500,deadline-performance.now()):9000)
     ws.onopen=()=>{
       if(socket!==ws)return
-      clearTimeout(timeout)
+      lastResponse=performance.now()
       transmit(data)
-      const ping=()=>transmit({type:'ping',at:Math.floor(performance.now())})
+      const ping=()=>{
+        if(performance.now()-lastResponse>9000)return recover(ws)
+        transmit({type:'ping',at:Math.floor(performance.now())})
+      }
       ping()
       pinger=setInterval(ping,3000)
     }
-    ws.onmessage=e=>{if(socket===ws)receive(JSON.parse(e.data))}
-    ws.onclose=()=>{if(socket===ws)reset('Verbindung zum Party-Server unterbrochen. Bitte erneut beitreten.')}
+    ws.onmessage=e=>{
+      if(socket!==ws)return
+      lastResponse=performance.now()
+      const message=JSON.parse(e.data)
+      if(message.type==='error')clearTimeout(timeout)
+      receive(message)
+    }
+    ws.onclose=()=>recover(ws)
   }
   function leave(){
     transmit({type:'leave'})
     reset()
   }
+  function publish(data){
+    if(deadline||state?.phase!=='live')return false
+    const packet={...data,round:state.round}
+    if(data.type==='shot'){
+      if(shots.length>=32)return false
+      shots.push({...packet,lag:Math.min(200,Math.round(latency/2+55))})
+      return true
+    }
+    if(data.type!=='pose'||!prediction.send(packet,transmit))return false
+    for(const shot of shots)transmit(shot)
+    shots.length=0
+    return true
+  }
+  publish.due=()=>shots.length>0||prediction.due
   const ui=createPartyUI({send,leave,equipment})
   return {
     leave,
     get state(){return state},
     emote(on){if(state?.phase==='lobby')transmit({type:'emote',on})},
-    get live(){return state?.phase==='live'},
-    publish(data){
-      return playing()&&transmit({...data,round:state.round})
+    get live(){return !deadline&&state?.phase==='live'},
+    publish,
+    predict(player,dt,keys,yaw,event,aim){
+      if(!playing())return player.update(dt,keys,yaw,event,aim)
+      if(!deadline&&state.phase==='live')prediction.predict(player,dt,keys,yaw,event,aim)
     }
   }
 }

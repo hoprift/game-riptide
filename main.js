@@ -459,6 +459,7 @@ function shoot(angle){
 function pulse(index,angle,paths){
   aimRay()
   if(angle)scatter(ray.direction,angle)
+  if(world!==solo)party.publish({type:'shot',index,sequence:++sequence,direction:ray.direction.toArray()})
   const {impact,victim,disc,head:headHit,blocked}=world.visibility.trace(ray,world!==solo||avatar.root.visible?eye:null,world.targets,world.discs)
   const distance=victim?player.position.distanceTo(victim.bot.root.position):eye.distanceTo(impact)
   if(!damageAt(index,distance,true))return
@@ -481,9 +482,8 @@ function pulse(index,angle,paths){
   if(!amount)return
   if(world!==solo){
     // Keep positions for in-flight confirmations, even during overlapping hits.
-    impacts.set(++sequence,impact.clone())
+    impacts.set(sequence,impact.clone())
     if(impacts.size>64)impacts.delete(impacts.keys().next().value)
-    party.publish({type:'hit',index,head,sequence})
     return
   }
   const result=hitTarget(victim,amount,kills)
@@ -509,7 +509,7 @@ function animate(dt){
   const indoor=world===solo?player.position.z<-28:world.map==='frostwerk'&&inLab(player.position)
   sound.environment({zone:world===solo?'coast':world.map==='momiji'?'mountain':'arctic',active,indoor,yaw})
   duelCues(party.state, active && !document.hidden, performance.now())
-  if(live&&(active||equipment.open))player.update(dt,keys,yaw,event=>{
+  if(live&&(active||equipment.open))party.predict(player,dt,keys,yaw,event=>{
     if(event!=='step')return sound.play(event,{surface:surfaceAt(player.position),strength:player.land})
     if(player.silent)return
     steps++

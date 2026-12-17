@@ -204,7 +204,7 @@ export function createPartyUI({send,leave,equipment}){
 
   function showRoom(me,other){
     const host=state.host===me.id
-    const both=!!other&&me.ready&&other.ready
+    const both=!!other&&other.connected!==false&&me.ready&&other.ready
     lobby.dataset.partySize=String(state.players.length)
     $('party-layout').querySelector('span').textContent=state.free?'Freier Kauf':state.loadout.map(i=>catalog[i].name).join(' + ')
     equipment.syncParty(state)
@@ -225,12 +225,12 @@ export function createPartyUI({send,leave,equipment}){
       const row=document.createElement('div')
       const label=document.createElement('strong'),badge=document.createElement('small')
       label.textContent=p?(p.id===state.host?'★ ':'')+p.name+(i?'':' (Du)'):'Freier Platz'
-      badge.textContent=p?(p.ready?'Bereit':'Nicht bereit'):'1 / 2'
-      if(p?.ready)badge.className='pt-check'
+      badge.textContent=p?(p.connected===false?'Verbindung verloren':p.ready?'Bereit':'Nicht bereit'):'1 / 2'
+      if(p?.connected!==false&&p?.ready)badge.className='pt-check'
       row.append(label,badge)
       return row
     }))
-    note.textContent=!other?'Teile deinen Link oder Party-Code.':both?(host?'Beide bereit. Starte das Duell!':'Warte auf den Start durch den Host.'):me.ready?'Warte auf deinen Gegner.':'Melde dich bereit für das Duell.'
+    note.textContent=other?.connected===false?'Warte auf Wiederverbindung …':!other?'Teile deinen Link oder Party-Code.':both?(host?'Beide bereit. Starte das Duell!':'Warte auf den Start durch den Host.'):me.ready?'Warte auf deinen Gegner.':'Melde dich bereit für das Duell.'
     ready.setAttribute('aria-pressed',String(me.ready))
     ready.textContent=me.ready?'✓ Bereit':'Bereit melden'
     ready.title=me.ready?'Bereit zurücknehmen':'Bereit melden'
@@ -249,7 +249,7 @@ export function createPartyUI({send,leave,equipment}){
   function showMatch(me,other){
     const {phase,winner,remaining}=state
     $('duel-you').textContent=me.name
-    $('duel-other').textContent=other.name
+    $('duel-other').textContent=other.connected===false?'Verbindung verloren':other.name
     tick($('duel-left'),me.score,phase!=='countdown')
     tick($('duel-right'),other.score,phase!=='countdown')
     const hp=Math.max(0,Math.min(100,me.hp))
@@ -325,5 +325,9 @@ export function createPartyUI({send,leave,equipment}){
   }
   const invite=new URL(location.href).searchParams.get('party')
   if(invite)open(invite)
-  return {update,clear,ping,error}
+  function reconnecting(){
+    note.textContent=$('party-ping').textContent=$('duel-ping').textContent='Verbinde erneut …'
+    start.disabled=true
+  }
+  return {update,clear,ping,error,reconnecting}
 }

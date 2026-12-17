@@ -20,15 +20,14 @@ type Rooms = HashMap<String, Room>;
 type Shared = Arc<Mutex<Rooms>>;
 type Outcome = Result<(), &'static str>;
 static BALANCE: std::sync::LazyLock<Vec<Value>> = std::sync::LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../balance.json")).expect("Invalid balance.json")
+    serde_json::from_str(include_str!("../balance.json")).expect("Invalid balance.json")
 });
 
-fn damage_at(item: &Value, distance: f64, head: bool) -> u16 {
-    let start = item["falloffStart"].as_f64().unwrap();
-    let end = item["falloffEnd"].as_f64().unwrap();
-    let t = ((distance - start) / (end - start)).clamp(0., 1.);
-    let points = item[if head { "head" } else { "body" }].as_f64().unwrap();
-    (points * (1. - t * (1. - item["minFactor"].as_f64().unwrap()))).round() as u16
+mod authority;
+use authority::Authority;
+const RESUME: Duration = Duration::from_secs(20);
+fn token() -> String {
+    format!("{:032x}", rand::random::<u128>())
 }
 
 struct Player {
@@ -41,17 +40,16 @@ struct Player {
     hp: u16,
     shield: u16,
     score: u8,
-    last_hit: Option<(Instant, usize, u8)>,
-    last_pose: Option<Instant>,
-    position: [f64; 3],
+    authority: Authority,
+    token: String,
+    expires: Option<Instant>,
 }
 impl Player {
     fn reset(&mut self) {
         self.rematch = false;
         self.hp = 100;
         self.shield = 100;
-        self.last_hit = None;
-        self.last_pose = None;
+        self.authority = Authority::spawn([0.; 3], Instant::now());
     }
     fn send(&self, v: &Value) {
         let _ = self.tx.try_send(v.to_string());
@@ -97,10 +95,10 @@ impl Room {
         let players: Vec<_> = self
             .players
             .iter()
-            .map(|p| json!({"id":p.id,"name":p.name,"ping":p.ping,"ready":p.ready,"rematch":p.rematch,"hp":p.hp,"shield":p.shield,"score":p.score}))
+            .map(|p| json!({"id":p.id,"name":p.name,"ping":p.ping,"connected":p.expires.is_none(),"ready":p.ready,"rematch":p.rematch,"hp":p.hp,"shield":p.shield,"score":p.score}))
             .collect();
         for p in &self.players {
-            p.send(&json!({"type":"state","third":self.third,"loadout":self.loadout,"free":self.free,"choice":self.choice,"map":self.map,"you":p.id,"host":host.id,"code":code,"players":players,"phase":self.phase,"round":self.round,"goal":self.goal,"winner":self.winner,"remaining":self.seconds*1000}));
+            p.send(&json!({"type":"state","token":p.token,"third":self.third,"loadout":self.loadout,"free":self.free,"choice":self.choice,"map":self.map,"you":p.id,"host":host.id,"code":code,"players":players,"phase":self.phase,"round":self.round,"goal":self.goal,"winner":self.winner,"remaining":self.seconds*1000}));
         }
     }
     fn phase(&mut self, phase: &'static str, seconds: u64, now: Instant) {
@@ -130,15 +128,18 @@ impl Room {
         self.winner = None;
         for (i, p) in self.players.iter_mut().enumerate() {
             p.reset();
-            p.position = [
-                0.,
-                0.,
-                if (self.round as usize + i) % 2 == 1 {
-                    17.
-                } else {
-                    -17.
-                },
-            ];
+            p.authority = Authority::spawn(
+                [
+                    0.,
+                    0.,
+                    if (self.round as usize + i) % 2 == 1 {
+                        17.
+                    } else {
+                        -17.
+                    },
+                ],
+                now,
+            );
         }
         self.phase("countdown", 3, now);
     }
@@ -180,7 +181,10 @@ impl Room {
             }
             return Ok(());
         }
-        if kind == "pose" || kind == "hit" {
+        if kind == "hit" {
+            return Ok(());
+        }
+        if kind == "pose" || kind == "shot" {
             if self.phase != "live" || v["round"] != self.round {
                 return Ok(());
             }
@@ -195,56 +199,28 @@ impl Room {
                 return Ok(());
             }
             if kind == "pose" {
-                if !valid_pose(v)
-                    || self.players[i]
-                        .last_pose
-                        .is_some_and(|last| now.duration_since(last) < Duration::from_millis(10))
-                {
+                if !valid_pose(v) {
                     return Ok(());
                 }
-                self.players[i].last_pose = Some(now);
-                self.players[i].position = ["x", "y", "z"].map(|k| v[k].as_f64().unwrap());
+                let sender = &mut self.players[i];
+                let pose = sender.authority.step(v, self.map, now, index);
+                sender.send(&sender.authority.ack(self.round));
                 let other = &self.players[1 - i];
-                if other.tx.capacity() > 8 {
-                    other.send(v)
+                if let Some(pose) = pose
+                    && other.tx.capacity() > 8
+                {
+                    other.send(&pose)
                 }
                 return Ok(());
             }
-            let Some(head) = v["head"].as_bool() else {
+            let [sender, opponent] = self.players.get_disjoint_mut([i, 1 - i]).unwrap();
+            let Some((head, points)) =
+                sender
+                    .authority
+                    .fire(&opponent.authority, v, self.map, now, index, self.third)
+            else {
                 return Ok(());
             };
-            // Client determines contact. Only the server can change health, scores or rounds.
-            let item = &BALANCE[index];
-            let distance = self.players[i]
-                .position
-                .iter()
-                .zip(self.players[1 - i].position)
-                .map(|(a, b)| (a - b).powi(2))
-                .sum::<f64>()
-                .sqrt();
-            let points = damage_at(item, distance, head);
-            if points == 0 {
-                return Ok(());
-            }
-            let interval = (item["interval"].as_f64().unwrap() * 1000.).round() as u128;
-            let pulses = item["pulses"].as_u64().unwrap_or(1) as u8;
-            let mut batch = (now, index, 1);
-            if let Some((at, previous, count)) = self.players[i].last_hit {
-                let delta = now.duration_since(at).as_millis();
-                if previous == index && delta < 100 && count < pulses {
-                    batch = (at, index, count + 1);
-                } else if delta
-                    < if previous == index {
-                        interval.saturating_sub(18)
-                    } else {
-                        90
-                    }
-                {
-                    return Ok(());
-                }
-            }
-            self.players[i].last_hit = Some(batch);
-            let opponent = &mut self.players[1 - i];
             let absorbed = opponent.shield.min(points);
             opponent.shield -= absorbed;
             let hp_damage = opponent.hp.min(points - absorbed);
@@ -278,7 +254,12 @@ impl Room {
                 self.lobby();
             } else {
                 self.players[i].rematch = v["ready"].as_bool().ok_or("Ungültige Zusage.")?;
-                if self.players.len() == 2 && self.players.iter().all(|p| p.rematch) {
+                if self.players.len() == 2
+                    && self
+                        .players
+                        .iter()
+                        .all(|p| p.rematch && p.expires.is_none())
+                {
                     self.round = 0;
                     for p in &mut self.players {
                         p.score = 0;
@@ -356,7 +337,9 @@ impl Room {
                     }
                 }
                 "start" => {
-                    if self.players.len() != 2 || !self.players.iter().all(|p| p.ready) {
+                    if self.players.len() != 2
+                        || !self.players.iter().all(|p| p.ready && p.expires.is_none())
+                    {
                         return Err("Beide müssen bereit sein.");
                     }
                     self.countdown(now);
@@ -412,6 +395,9 @@ fn request(rooms: &mut Rooms, party: &mut Option<String>, id: &str, tx: &Tx, v: 
             let _ = tx.try_send(json!({"type":"left"}).to_string());
         }
         Some("create" | "join") => {
+            if v["type"] == "create" && rooms.len() >= 512 {
+                return Err("Server ausgelastet.");
+            }
             if party.is_some() {
                 return Err("Verlasse zuerst deine aktuelle Party.");
             }
@@ -451,9 +437,9 @@ fn request(rooms: &mut Rooms, party: &mut Option<String>, id: &str, tx: &Tx, v: 
                 hp: 100,
                 shield: 100,
                 score: 0,
-                last_hit: None,
-                last_pose: None,
-                position: [0.; 3],
+                authority: Authority::spawn([0.; 3], Instant::now()),
+                token: token(),
+                expires: None,
             });
             room.sync(&code);
             *party = Some(code);
@@ -471,12 +457,67 @@ fn request(rooms: &mut Rooms, party: &mut Option<String>, id: &str, tx: &Tx, v: 
     Ok(())
 }
 
+fn resume(
+    rooms: &mut Rooms,
+    v: &Value,
+    tx: &Tx,
+    now: Instant,
+) -> Result<(String, String), &'static str> {
+    let error = "Sitzung abgelaufen.";
+    let code = v["code"].as_str().ok_or(error)?;
+    let room = rooms.get_mut(code).ok_or(error)?;
+    let secret = v["token"].as_str().ok_or(error)?;
+    let p = room
+        .players
+        .iter_mut()
+        .find(|p| p.token == secret && p.expires.is_none_or(|t| t > now))
+        .ok_or(error)?;
+    p.token = token();
+    p.tx = tx.clone();
+    p.expires = None;
+    let id = p.id.clone();
+    let ack = p.authority.ack(room.round);
+    room.sync(code);
+    if room.phase == "live" {
+        let _ = tx.try_send(ack.to_string());
+    }
+    Ok((code.to_string(), id))
+}
+fn disconnect(rooms: &mut Rooms, code: &str, id: &str, tx: &Tx, now: Instant) {
+    if let Some(room) = rooms.get_mut(code)
+        && let Some(p) = room
+            .players
+            .iter_mut()
+            .find(|p| p.id == id && p.tx.same_channel(tx))
+    {
+        p.expires = Some(now + RESUME);
+        p.ready = false;
+        p.rematch = false;
+        room.sync(code);
+    }
+}
+fn expire(rooms: &mut Rooms, now: Instant) {
+    rooms.retain(|code, room| {
+        let before = room.players.len();
+        room.players.retain(|p| p.expires.is_none_or(|t| t > now));
+        if room.players.is_empty() {
+            return false;
+        }
+        if before != room.players.len() {
+            room.lobby();
+            room.sync(code)
+        }
+        room.tick(code, now);
+        true
+    })
+}
 async fn session(mut socket: WebSocket, rooms: Shared) {
     let (tx, mut rx) = mpsc::channel::<String>(64);
     let mut party = None;
-    let id = format!("{:016x}", rand::random::<u64>());
+    let mut id = format!("{:016x}", rand::random::<u64>());
     let mut heartbeat = tokio::time::interval(Duration::from_secs(10));
     let mut last = Instant::now();
+    let mut budget = 180_f64;
     loop {
         let outgoing = tokio::select! {
         _=heartbeat.tick()=>{
@@ -486,12 +527,19 @@ async fn session(mut socket: WebSocket, rooms: Shared) {
         Some(value)=rx.recv()=>Message::Text(value.into()),
         msg=socket.recv()=>{
         let Some(Ok(frame))=msg else{break};
+        budget=(budget+last.elapsed().as_secs_f64()*120.).min(180.)-1.;
+        if budget<0.{break}
         last=Instant::now();
         match frame{
         Message::Close(_)=>break,
         Message::Text(s)=>{
         let Ok(v)=serde_json::from_str::<Value>(&s) else{continue};
-        if let Err(message)=request(&mut rooms.lock().unwrap(),&mut party,&id,&tx,v){
+        let mut locked=rooms.lock().unwrap();
+        if let Some(code)=&party && !locked.get(code).is_some_and(|room| room.players.iter().any(|p|p.id==id&&p.tx.same_channel(&tx))){break}
+        let result=if party.is_none()&&v["type"]=="resume"{
+            resume(&mut locked,&v,&tx,Instant::now()).map(|(code,old)|{party=Some(code);id=old;})
+        }else{request(&mut locked,&mut party,&id,&tx,v)};
+        if let Err(message)=result{
         let _=tx.try_send(json!({"type":"error","message":message}).to_string());
         }
         }
@@ -508,7 +556,7 @@ async fn session(mut socket: WebSocket, rooms: Shared) {
         }
     }
     if let Some(code) = party {
-        leave(&mut rooms.lock().unwrap(), &code, &id)
+        disconnect(&mut rooms.lock().unwrap(), &code, &id, &tx, Instant::now())
     }
 }
 async fn upgrade(ws: WebSocketUpgrade, State(rooms): State<Shared>) -> impl IntoResponse {
@@ -525,9 +573,7 @@ async fn main() {
         loop {
             interval.tick().await;
             let now = Instant::now();
-            for (code, room) in clock.lock().unwrap().iter_mut() {
-                room.tick(code, now)
-            }
+            expire(&mut clock.lock().unwrap(), now);
         }
     });
     let app = Router::new()

@@ -3,11 +3,25 @@ import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--enable-unsafe-swiftshader']})
 const errors=[]
 async function client(url){
-  const page=await browser.newPage({viewport:{width:1088,height:650}})
-  page.setDefaultTimeout(35000)
+  const page=await browser.newPage({viewport:{width:1088,height:650},deviceScaleFactor:process.env.SHOOTER_SCREENSHOTS?1:.4})
+  page.setDefaultTimeout(90000)
   page.on('pageerror',e=>{errors.push(e);console.error(e)})
   page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))})
-  // Inject test-only positioning into two isolated dev tabs. No debug hooks ship with the game.
+  await page.addInitScript(()=>{
+    const Native=window.WebSocket
+    window.WebSocket=class extends Native{
+      constructor(...args){
+        super(...args)
+        if(this.url.includes('/party-ws')){
+          window.connections=(window.connections||0)+1
+          window.closePartyConnection=()=>this.close()
+          window.partySocket=this
+          this.addEventListener('message',e=>{if(JSON.parse(e.data).type==='ack')window.ackSocket=this})
+        }
+      }
+    }
+  })
+  // Inject test-only input controls into two isolated dev tabs. No debug hooks ship with the game.
   await page.route('**/main.js*',async route=>{
     const response=await route.fetch()
     await route.fulfill({response,body:await response.text()+'\n'+`
@@ -22,7 +36,7 @@ async function client(url){
         get map(){return world.map},
         get drawn(){return loadout.slot===2&&loadout.draw===1},
         get inspecting(){return inspectStart!==null},
-        closeGap(){player.position.set(0,0,-15.65);player.velocity.set(0,0,0)},
+
         get z(){return player.position.z},
         get remote(){return arena.targets[0].bot.root.position.z},
         paths(){
@@ -42,8 +56,54 @@ async function client(url){
             shielded:arena.visibility.obstacle(line,34)<34
           }
         },
-        approach(){player.velocity.set(0,0,0);player.position.z=-Math.sign(player.position.z)*13},
-        fire(down){input('Mouse0',down,{type:'mousedown',preventDefault(){}})}
+        // Follow a walkable grid path with real WASM input. Never teleport a player.
+        approach(goal){
+          const blockers=arena.boxes.filter(b=>b.min.y<1.8&&b.max.y>.36)
+          const free=(x,z)=>Math.abs(x)<=15.5&&Math.abs(z)<=20.5&&
+            !blockers.some(b=>x>b.min.x-.4&&x<b.max.x+.4&&z>b.min.z-.4&&z<b.max.z+.4)
+          const parent=new Map()
+          const start=[Math.round(player.position.x*2)/2,Math.round(player.position.z*2)/2]
+          const queue=[start],seen=new Set([String(start)])
+          let end
+          for(const node of queue){
+            const [x,z]=node
+            if(x===0&&z===goal){end=node;break}
+            for(const [dx,dz] of [[0,.5],[0,-.5],[-.5,0],[.5,0]]){
+              const next=[x+dx,z+dz]
+              if(seen.has(String(next))||!free(...next))continue
+              seen.add(String(next))
+              parent.set(next,node)
+              queue.push(next)
+            }
+          }
+          if(!end)throw Error('No approach path: '+goal)
+          const path=[]
+          for(let node=end;node!==start;node=parent.get(node))path.unshift(node)
+          const steer=()=>{
+            const {x,z}=player.position
+            while(path.length&&Math.hypot(path[0][0]-x,path[0][1]-z)<.19)path.shift()
+            if(!path.length){
+              keys.delete('KeyW')
+              keys.delete('KeyG')
+              window.arrived=true
+              return
+            }
+            yaw=Math.atan2(x-path[0][0],z-path[0][1])
+            keys.add('KeyW')
+            if(path.length<=3)keys.add('KeyG')
+            requestAnimationFrame(steer)
+          }
+          window.arrived=false
+          steer()
+        },
+        fire(down){
+          if(down){
+            const target=arena.targets[0].bot.root.position
+            yaw=Math.atan2(player.position.x-target.x,player.position.z-target.z)
+            pitch=loadout.slot===2?-.22:-.03
+          }
+          input('Mouse0',down,{type:'mousedown',preventDefault(){}})
+        }
       }
     `})
   })
@@ -51,7 +111,7 @@ async function client(url){
   await page.waitForFunction(()=>!!window.checkParty)
   return page
 }
-const shot=(p,name)=>p.screenshot({path:'progress/'+name+'.jpg',quality:92,timeout:30000})
+const shot=(p,name)=>process.env.SHOOTER_SCREENSHOTS&&p.screenshot({path:'progress/'+name+'.jpg',quality:92,timeout:30000})
 try{
   const a=await client('http://127.0.0.1:5218/')
   await a.click('#mode')
@@ -97,9 +157,16 @@ try{
       await b.keyboard.up('w')
       console.log('Silent walk and opponent steps OK')
     }
-    await b.evaluate(()=>checkParty.approach())
-    await a.waitForFunction(z=>Math.abs(checkParty.remote-z)<.15,Math.sign(z)*13)
+    if(round===1){
+      await b.evaluate(()=>{window.closePartyConnection()})
+      await b.waitForFunction(()=>window.connections>1&&window.ackSocket===window.partySocket&&checkParty.state.players.every(p=>p.connected))
+      console.log('Reconnected and received authoritative snapshot')
+    }
+    await b.evaluate(goal=>checkParty.approach(goal),Math.sign(z)*13)
+    await b.waitForFunction(()=>window.arrived)
+    await a.waitForFunction(goal=>Math.abs(checkParty.remote-goal)<.4,Math.sign(z)*13)
     if(round===1)await shot(a,'88-Duell')
+    await a.waitForTimeout(300)
     await a.evaluate(()=>checkParty.fire(true))
     await a.waitForFunction(()=>checkParty.state.phase!=='live')
     await a.evaluate(()=>checkParty.fire(false))
@@ -156,8 +223,10 @@ try{
   await shot(a,'122-Bayonet')
   await a.keyboard.press('i')
   assert.ok(!await a.evaluate(()=>checkParty.inspecting))
-  await b.evaluate(()=>checkParty.closeGap())
-  await a.waitForFunction(()=>Math.abs(checkParty.remote+15.65)<.12)
+  await b.evaluate(()=>checkParty.approach(-15.5))
+  await b.waitForFunction(()=>window.arrived)
+  await a.waitForFunction(()=>Math.abs(checkParty.remote+15.5)<.4)
+  await a.waitForTimeout(300)
   await a.evaluate(()=>checkParty.fire(true))
   await a.waitForFunction(()=>checkParty.state.players[0].shield===45&&checkParty.state.players[0].hp===100)
   await a.evaluate(()=>checkParty.fire(false))

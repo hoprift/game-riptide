@@ -1,5 +1,17 @@
 use super::*;
 
+// Place both players in the open corridor at the north spawn, facing each other.
+fn face(r: &mut Room, now: Instant, weapons: [usize; 2]) {
+    for (i, p) in r.players.iter_mut().enumerate() {
+        p.authority = Authority::spawn([0., 0., 17. - i as f64 * 1.5], now);
+        let pose = json!({"yaw":i as f64*std::f64::consts::PI,"pitch":0,"inputs":[],"seq":1});
+        p.authority.step(&pose, r.map, now, weapons[i]).unwrap();
+    }
+}
+fn shot(index: usize, round: u8, sequence: u64, from_b: bool) -> Value {
+    json!({"type":"shot","round":round,"index":index,"direction":[0.,-0.22,if from_b {0.9755}else{-0.9755}],"sequence":sequence})
+}
+
 fn pair() -> (Rooms, String, mpsc::Receiver<String>) {
     let mut rooms = Rooms::default();
     let (tx, rx) = mpsc::channel(128);
@@ -48,7 +60,7 @@ fn ready_and_host_transfer() {
 
 #[test]
 fn match_and_rematch() {
-    let (mut rooms, code, mut rx) = pair();
+    let (mut rooms, code, _rx) = pair();
     let r = rooms.get_mut(&code).unwrap();
     let now = Instant::now();
     let at = |s| now + Duration::from_secs(s);
@@ -63,20 +75,14 @@ fn match_and_rematch() {
     r.handle(&code, "a", &hit, now).unwrap();
     assert_eq!(r.players[1].shield, 100);
     r.tick(&code, at(3));
-    let pose = json!({"type":"pose","round":1,"x":1,"y":0,"z":2,"yaw":0,"pitch":0,"index":1});
-    while rx.try_recv().is_ok() {}
-    r.handle(&code, "a", &pose, at(3)).unwrap();
-    assert_eq!(
-        serde_json::from_str::<Value>(&rx.try_recv().unwrap()).unwrap(),
-        pose
-    );
-    assert!(rx.try_recv().is_err());
+    face(r, at(3), [1, 1]);
+    let hit = shot(1, 1, 1, false);
     for _ in 0..3 {
         r.handle(&code, "a", &hit, at(3)).unwrap();
     }
     assert_eq!((r.players[1].shield, r.players[1].hp), (66, 100));
-    let head = json!({"head":true,"type":"hit","round":1,"index":1});
     for t in 4..=6 {
+        let head = json!({"type":"shot","round":1,"index":1,"direction":[0,0,-1],"sequence":t});
         r.handle(&code, "a", &head, at(t)).unwrap();
     }
     assert_eq!(r.phase, "break");
@@ -87,13 +93,11 @@ fn match_and_rematch() {
     r.tick(&code, at(12));
     r.handle(&code, "a", &hit, at(12)).unwrap();
     assert_eq!((r.players[1].shield, r.players[1].hp), (100, 100));
-    let pump = json!({"type":"hit","round":2,"index":4,"head":false});
-    r.handle(&code, "a", &pump, at(12)).unwrap();
-    assert_eq!(r.players[1].shield, 100);
-    r.players[0].position = [0., 0., 15.];
+    face(r, at(12), [4, 1]);
     for t in [13, 14] {
-        for _ in 0..BALANCE[4]["pulses"].as_u64().unwrap() {
-            r.handle(&code, "a", &pump, at(t)).unwrap();
+        for i in 0..BALANCE[4]["pulses"].as_u64().unwrap() {
+            r.handle(&code, "a", &shot(4, 2, t * 10 + i, false), at(t))
+                .unwrap();
         }
     }
     assert_eq!(r.phase, "finished");
@@ -130,7 +134,7 @@ fn shield_absorbs_then_breaks_once_and_syncs_both_players() {
     let now = Instant::now();
     r.phase("live", 0, now);
     while rx.try_recv().is_ok() {}
-    let shot = json!({"type":"hit","round":0,"index":1,"head":false});
+    face(r, now, [1, 1]);
     let mut read = || serde_json::from_str::<Value>(&rx.try_recv().unwrap()).unwrap();
     for (t, shield, hp, absorbed, broken) in [
         (0, 66, 100, 34, false),
@@ -138,8 +142,13 @@ fn shield_absorbs_then_breaks_once_and_syncs_both_players() {
         (2, 0, 98, 32, true),
         (3, 0, 64, 0, false),
     ] {
-        r.handle(&code, "a", &shot, now + Duration::from_secs(t))
-            .unwrap();
+        r.handle(
+            &code,
+            "a",
+            &shot(1, 0, t + 1, false),
+            now + Duration::from_secs(t),
+        )
+        .unwrap();
         for _ in 0..2 {
             let hit = read();
             assert_eq!(hit["damage"], 34);
@@ -163,17 +172,12 @@ fn capped_damage_and_return() {
     let r = rooms.get_mut(&code).unwrap();
     let now = Instant::now();
     r.phase("live", 0, now);
+    face(r, now, [1, 1]);
     r.players[0].hp = 13;
     r.players[0].shield = 0;
     r.players[1].score = 2;
     while rx.try_recv().is_ok() {}
-    r.handle(
-        &code,
-        "b",
-        &json!({"type":"hit","round":0,"head":false,"index":1,"sequence":7}),
-        now,
-    )
-    .unwrap();
+    r.handle(&code, "b", &shot(1, 0, 7, true), now).unwrap();
     let hit: Value = serde_json::from_str(&rx.try_recv().unwrap()).unwrap();
     assert_eq!(hit["damage"], 13);
     assert_eq!(hit["shieldBroken"], false);
@@ -251,7 +255,8 @@ fn host_controls_layout_and_fixed_rules_apply_to_both() {
     assert!(!r.players[0].ready);
     r.phase("live", 0, now);
     assert!(r.handle(&code, "a", &open, now).is_err());
-    let hit = |index| json!({"type":"hit","round":0,"index":index,"head":false});
+    face(r, now, [2, 5]);
+    let hit = |index| shot(index, 0, 1, index != 2);
     for id in ["a", "b"] {
         r.handle(&code, id, &hit(3), now).unwrap();
     }
@@ -262,6 +267,7 @@ fn host_controls_layout_and_fixed_rules_apply_to_both() {
     r.lobby();
     r.handle(&code, "a", &open, now).unwrap();
     r.phase("live", 0, now);
+    face(r, now, [2, 3]);
     r.handle(&code, "b", &hit(3), now).unwrap();
     assert_eq!((r.players[0].shield, r.players[0].hp), (0, 100));
 }
@@ -304,11 +310,119 @@ fn map_selection_and_distance_limits() {
     assert!(!r.players[1].ready);
     r.countdown(now);
     r.tick(&code, now + Duration::from_secs(3));
-    let hit = json!({"type":"hit","round":1,"index":5,"head":false});
+    let hit = shot(5, 1, 1, false);
     r.handle(&code, "a", &hit, now).unwrap();
     assert_eq!(r.players[1].shield, 100);
-    r.players[0].position = [0., 0., -16.];
+    face(r, now, [5, 1]);
     r.handle(&code, "a", &hit, now).unwrap();
     assert_eq!(r.players[1].shield, 45);
-    assert_eq!(damage_at(&BALANCE[4], 8., false), 10);
+    assert_eq!(
+        engine_core::shooter_weapon::damage_at(20., 8., 4., 12., 0.),
+        10
+    );
+}
+#[test]
+fn authoritative_motion_and_cover_reject_forged_positions_and_damage() {
+    let (mut rooms, code, _rx) = pair();
+    let r = rooms.get_mut(&code).unwrap();
+    let now = Instant::now();
+    for map in ["frostwerk", "momiji"] {
+        r.map = map;
+        r.countdown(now);
+        r.phase("live", 0, now);
+        let round = r.round;
+        let pose = json!({"type":"pose","round":round,"index":1,"seq":1,"yaw":0,"pitch":0,"x":1,"y":1,"z":-12,"inputs":[[0.05,0,0,0,-1,0,0,0,0]]});
+        r.handle(&code, "a", &pose, now).unwrap();
+        let ack = r.players[0].authority.ack(round);
+        assert_eq!(ack["seq"], 1);
+        assert_eq!(ack["motion"][0], 0.);
+        let z = ack["motion"][2].as_f64().unwrap();
+        assert!(z.abs() > 16. && z < if round == 1 { 17. } else { -17. });
+        r.handle(&code, "a", &pose, now).unwrap();
+        assert_eq!(ack, r.players[0].authority.ack(round));
+        let mut overspeed = pose.clone();
+        overspeed["seq"] = json!(2);
+        overspeed["inputs"] = json!([[0.15, 0, 0, 1, 0, 0, 0, 0, 0]]);
+        r.handle(&code, "a", &overspeed, now).unwrap();
+        assert_eq!(ack["motion"], r.players[0].authority.ack(round)["motion"]);
+        let cheat = json!({"type":"hit","round":round,"index":1,"head":true});
+        r.handle(&code, "a", &cheat, now).unwrap();
+        let wall = json!({"type":"shot","round":round,"index":1,"sequence":1,"direction":[0,0,-1]});
+        r.handle(&code, "a", &wall, now).unwrap();
+        assert_eq!(r.players[1].shield, 100);
+    }
+}
+#[test]
+fn rewind_has_a_bounded_window() {
+    for (lag, shield) in [(0, 100), (150, 66), (300, 66)] {
+        let (mut rooms, code, _rx) = pair();
+        let r = rooms.get_mut(&code).unwrap();
+        let now = Instant::now();
+        r.phase("live", 0, now);
+        face(r, now, [1, 1]);
+        for i in 1..=4 {
+            let pose = json!({"type":"pose","round":0,"index":1,"seq":i+1,"yaw":0,"pitch":0,"x":0,"y":0,"z":15.5,"inputs":[[0.05,0,0,1,0,0,0,0,0]]});
+            r.handle(&code, "b", &pose, now + Duration::from_millis(i * 50))
+                .unwrap();
+        }
+        let mut ray = shot(1, 0, 1, false);
+        ray["lag"] = json!(lag);
+        r.handle(&code, "a", &ray, now + Duration::from_millis(200))
+            .unwrap();
+        assert_eq!(r.players[1].shield, shield);
+    }
+}
+#[test]
+fn resume_rotates_secret_and_expires_disconnected_seats() {
+    let (mut rooms, code, _rx) = pair();
+    let now = Instant::now();
+    let p = &rooms[&code].players[0];
+    let stale = p.tx.clone();
+    let resume_msg = json!({"type":"resume","code":code,"token":p.token});
+    disconnect(&mut rooms, &code, "a", &stale, now);
+    let (tx, _rx2) = mpsc::channel(10);
+    assert_eq!(resume(&mut rooms, &resume_msg, &tx, now).unwrap().1, "a");
+    assert!(resume(&mut rooms, &resume_msg, &tx, now).is_err());
+    disconnect(&mut rooms, &code, "a", &stale, now);
+    assert!(rooms[&code].players[0].expires.is_none());
+    disconnect(&mut rooms, &code, "a", &tx, now);
+    expire(&mut rooms, now + RESUME);
+    assert_eq!(rooms[&code].players.len(), 1);
+    assert_eq!(rooms[&code].players[0].id, "b");
+}
+#[test]
+fn hit_direction_damage_sequence_and_ammo_are_server_checked() {
+    let now = Instant::now();
+    let (mut rooms, code, _rx) = pair();
+    let room = rooms.get_mut(&code).unwrap();
+    room.phase("live", 0, now);
+    face(room, now, [0, 1]);
+    let a = &mut room.players[0].authority;
+    let b = Authority::spawn([0., 0., 15.5], now);
+    let mut packet = shot(0, 0, 1, false);
+    packet["head"] = json!(true);
+    packet["damage"] = json!(999);
+    packet["direction"] = json!([0, 0, 1]);
+    assert!(a.fire(&b, &packet, "momiji", now, 0, false).is_none());
+    packet["direction"] = json!([0., -0.22, -0.9755]);
+    assert_eq!(
+        a.fire(&b, &packet, "momiji", now, 0, false),
+        Some((false, 60))
+    );
+    let later = |n| now + Duration::from_millis(n * 325_u64);
+    assert!(a.fire(&b, &packet, "momiji", later(1), 0, false).is_none());
+    for i in 1..8 {
+        assert_eq!(
+            a.fire(&b, &shot(0, 0, i + 1, false), "momiji", later(i), 0, false),
+            Some((false, 60))
+        );
+    }
+    assert!(
+        a.fire(&b, &shot(0, 0, 9, false), "momiji", later(8), 0, false)
+            .is_none()
+    );
+    assert_eq!(
+        a.fire(&b, &shot(0, 0, 10, false), "momiji", later(12), 0, false),
+        Some((false, 60))
+    );
 }
