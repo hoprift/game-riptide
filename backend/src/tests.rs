@@ -95,10 +95,7 @@ fn match_and_rematch() {
     assert_eq!((r.players[1].shield, r.players[1].hp), (100, 100));
     face(r, at(12), [4, 1]);
     for t in [13, 14] {
-        for i in 0..BALANCE[4]["pulses"].as_u64().unwrap() {
-            r.handle(&code, "a", &shot(4, 2, t * 10 + i, false), at(t))
-                .unwrap();
-        }
+        r.handle(&code, "a", &shot(4, 2, t, false), at(t)).unwrap();
     }
     assert_eq!(r.phase, "finished");
     assert_eq!(r.players[0].score, 2);
@@ -354,7 +351,7 @@ fn authoritative_motion_and_cover_reject_forged_positions_and_damage() {
 }
 #[test]
 fn rewind_has_a_bounded_window() {
-    for (lag, shield) in [(0, 100), (150, 66), (300, 66)] {
+    for (lag, shield) in [(0, 100), (190, 66), (600, 66)] {
         let (mut rooms, code, _rx) = pair();
         let r = rooms.get_mut(&code).unwrap();
         let now = Instant::now();
@@ -366,7 +363,8 @@ fn rewind_has_a_bounded_window() {
                 .unwrap();
         }
         let mut ray = shot(1, 0, 1, false);
-        ray["lag"] = json!(lag);
+        r.players[0].authority.rtt(lag);
+        ray["lag"] = json!(if lag == 0 { 200 } else { 0 });
         r.handle(&code, "a", &ray, now + Duration::from_millis(200))
             .unwrap();
         assert_eq!(r.players[1].shield, shield);
@@ -421,8 +419,17 @@ fn hit_direction_damage_sequence_and_ammo_are_server_checked() {
         a.fire(&b, &shot(0, 0, 9, false), "momiji", later(8), 0, false)
             .is_none()
     );
+    assert!(
+        a.fire(&b, &shot(0, 0, 10, false), "momiji", later(12), 0, false)
+            .is_none()
+    );
+    a.refill(0, later(12));
+    assert!(
+        a.fire(&b, &shot(0, 0, 11, false), "momiji", later(14), 0, false)
+            .is_none()
+    );
     assert_eq!(
-        a.fire(&b, &shot(0, 0, 10, false), "momiji", later(12), 0, false),
+        a.fire(&b, &shot(0, 0, 12, false), "momiji", later(16), 0, false),
         Some((false, 60))
     );
 }

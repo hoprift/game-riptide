@@ -79,6 +79,7 @@ const start=document.querySelector('#start'),button=document.querySelector('#res
 const options=document.querySelector('#pause-settings')
 const keys=new Set(), actions=new Map()
 const loadout=createLoadout((name,index)=>{
+  if(name==='reload'&&world!==solo)party.publish({type:'refill',index})
   sound.play(name,index,catalog[index].reload)
 })
 let active=false,started=false,third=false,muted=false,requested=false
@@ -149,6 +150,7 @@ let world=solo,arena,loading
 const thirdPerson=()=>world===solo?third:party.state?.third===true
 const arenas={}
 const party=createParty({
+  stock:data=>loadout.syncStock(data),
   equipment,
   emote:lobby.guestDance,
   async prepare(){
@@ -449,9 +451,11 @@ function shoot(angle){
     hud.shot()
   }
   const paths=world!==solo&&!item.melee?[]:null
-  for(let n=0;n<(item.pulses||1);n++)pulse(index,angle,paths)
+  // Online the server expands a single trigger into every pellet.
+  const count=world===solo?(item.pulses||1):1
+  for(let n=0;n<count;n++)pulse(index,world===solo?angle:0,paths)
   // One packet per trigger. A single pellet hit takes precedence over flybys.
-  if(paths?.length===3*(item.pulses||1)){
+  if(paths?.length===3*count){
     return [...ray.origin.toArray(),...paths].map(v=>Math.round(v*1000)/1000)
   }
 }
@@ -535,6 +539,7 @@ function animate(dt){
   eye.set(p.x,foot+1.61-.62*crouch+feel.height,p.z)
   camera.rotation.set(pitch+recoil.y*.75,yaw-recoil.x*.75,feel.roll,'YXZ')
   camera.position.copy(eye)
+  if(world!==solo)party.smooth(camera.position,dt)
   const zoom=index===3?45:20
   camera.fov=damp(camera.fov,74-zoom*aim+feel.fov,12,dt)
   let outside=(thirdPerson()||(world===solo&&emoteTime!=null))&&!elimination.down&&!scoped

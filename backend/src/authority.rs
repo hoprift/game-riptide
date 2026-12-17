@@ -1,6 +1,6 @@
 use super::*;
 use engine_core::shooter_motion::shooter_motion;
-use engine_core::shooter_weapon::damage_at;
+use engine_core::shooter_weapon::{damage_at, shooter_weapon};
 use std::collections::VecDeque;
 
 struct Arena {
@@ -30,6 +30,57 @@ static ARENAS: std::sync::LazyLock<HashMap<String, Arena>> = std::sync::LazyLock
 struct Body {
     feet: [f64; 3],
     duck: f64,
+    yaw: f64,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Zone {
+    Head,
+    Torso,
+    Arm,
+    Leg,
+}
+
+impl Body {
+    fn between(self, next: Self, f: f64) -> Self {
+        let d = next.yaw - self.yaw;
+        Self {
+            feet: std::array::from_fn(|i| self.feet[i] + (next.feet[i] - self.feet[i]) * f),
+            duck: self.duck + (next.duck - self.duck) * f,
+            yaw: self.yaw + d.sin().atan2(d.cos()) * f,
+        }
+    }
+    // Project the ray into the avatar frame. Keep the gaps between legs and below arms open.
+    fn intersect(self, eye: [f64; 3], dir: [f64; 3]) -> Option<(Zone, f64)> {
+        let (s, c) = self.yaw.sin_cos();
+        let rotate = |[x, y, z]: [f64; 3]| [x * c - z * s, y, x * s + z * c];
+        let o = rotate(std::array::from_fn(|i| eye[i] - self.feet[i]));
+        let d = rotate(dir);
+        let neck = 1.42 - 0.62 * self.duck;
+        let hip = 0.78 - 0.40 * self.duck;
+        let parts = [
+            (
+                Zone::Head,
+                [-0.167, neck, -0.175, 0.167, neck + 0.39, 0.175],
+            ),
+            (Zone::Torso, [-0.215, hip, -0.155, 0.215, neck, 0.155]),
+            (
+                Zone::Arm,
+                [-0.325, hip + 0.08, -0.21, -0.215, neck - 0.03, 0.13],
+            ),
+            (
+                Zone::Arm,
+                [0.215, hip + 0.08, -0.21, 0.325, neck - 0.03, 0.13],
+            ),
+            (Zone::Leg, [-0.205, 0., -0.145, -0.025, hip, 0.145]),
+            (Zone::Leg, [0.025, 0., -0.145, 0.205, hip, 0.145]),
+        ];
+        parts
+            .into_iter()
+            .map(|(zone, b)| (zone, ray(o, d, &b)))
+            .filter(|(_, t)| t.is_finite())
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+    }
 }
 
 pub struct Authority {
@@ -41,8 +92,12 @@ pub struct Authority {
     history: VecDeque<(Instant, Body)>,
     view: [f64; 3],
     held: usize,
-    last_fire: Option<(Instant, usize, u64)>,
-    magazines: Vec<(Instant, u64)>,
+    next_fire: Instant,
+    drawn: Instant,
+    reload: Option<Instant>,
+    used: Vec<u64>,
+    delay: u64,
+    aim: f64,
 }
 
 fn forward(yaw: f64, pitch: f64) -> [f64; 3] {
@@ -64,11 +119,22 @@ impl Authority {
             shot: 0,
             last_move: now,
             credit: 0.1,
-            history: VecDeque::from([(now, Body { feet, duck: 0. })]),
+            history: VecDeque::from([(
+                now,
+                Body {
+                    feet,
+                    duck: 0.,
+                    yaw: 0.,
+                },
+            )]),
             view: [0., 0., if feet[2] < 0. { 1. } else { -1. }],
             held: 1,
-            last_fire: None,
-            magazines: vec![(now, 0); BALANCE.len()],
+            next_fire: now,
+            drawn: now,
+            reload: None,
+            used: vec![0; BALANCE.len()],
+            delay: 55,
+            aim: 0.,
         }
     }
     pub fn ack(&self, round: u8) -> Value {
@@ -80,6 +146,9 @@ impl Authority {
             .filter(|n| *n > self.seq && *n <= 9_007_199_254_740_991)?;
         let inputs = v["inputs"].as_array().filter(|a| a.len() <= 24)?;
         let arena = ARENAS.get(map)?;
+        let yaw = v["yaw"].as_f64()?;
+        let pitch = v["pitch"].as_f64()?;
+        let mut aim = self.aim;
         let mut p = self.motion;
         let mut credit =
             (self.credit + now.saturating_duration_since(self.last_move).as_secs_f64()).min(0.35);
@@ -96,7 +165,20 @@ impl Authority {
             {
                 return None;
             }
+            if p[34] <= 0. || p[37].fract() != 0. || p[38].fract() != 0. {
+                return None;
+            }
             p[43] = arena.min_z;
+            aim = if p[7] == 0.
+                && p[8] == 0.
+                && p[12] == 0.
+                && self.reload.is_none()
+                && now >= self.drawn
+            {
+                p[36].min(1. - (1. - aim) * (-16. * p[34]).exp())
+            } else {
+                0.
+            };
             credit -= p[34];
             if credit < -1e-6 {
                 // Acknowledge and discard the whole oversized batch. No partial movement.
@@ -111,19 +193,57 @@ impl Authority {
         self.last_move = now;
         self.credit = credit.max(0.);
         self.seq = seq;
+        self.settle(now);
+        if self.held != index {
+            self.reload = None;
+            self.aim = 0.;
+            if self.history.len() > 1 {
+                self.drawn = now + Duration::from_secs_f64(BALANCE[index]["draw"].as_f64()?);
+                self.next_fire = self.drawn;
+            }
+        } else {
+            self.aim = aim
+        }
         self.held = index;
-        self.view = forward(v["yaw"].as_f64()?, v["pitch"].as_f64()?);
+        self.view = forward(yaw, pitch);
         self.history.push_back((
             now,
             Body {
                 feet: [p[0], p[1], p[2]],
                 duck: p[11],
+                yaw,
             },
         ));
         while self.history.len() > 64 {
             self.history.pop_front();
         }
         let mut pose = v.clone();
+        pose.as_object_mut()?.retain(|k, _| {
+            matches!(
+                k.as_str(),
+                "type"
+                    | "round"
+                    | "index"
+                    | "yaw"
+                    | "pitch"
+                    | "steps"
+                    | "stamp"
+                    | "fire"
+                    | "aim"
+                    | "surface"
+                    | "draw"
+                    | "land"
+                    | "reload"
+                    | "mantle"
+                    | "strafe"
+                    | "forward"
+                    | "emoteTime"
+                    | "miss"
+            )
+        });
+        for (k, i) in [("sneak", 9), ("silent", 10), ("slide", 8)] {
+            pose[k] = json!(p[i] != 0.);
+        }
         let data = pose.as_object_mut()?;
         data.remove("inputs");
         for (k, val) in [
@@ -140,40 +260,73 @@ impl Authority {
         Some(pose)
     }
     fn rewind(&self, at: Instant) -> Body {
-        self.history
-            .iter()
-            .rev()
-            .find(|(t, _)| *t <= at)
-            .unwrap_or(&self.history[0])
-            .1
+        let mut previous = self.history[0];
+        for &(t, body) in &self.history {
+            if t > at {
+                let span = t.duration_since(previous.0).as_secs_f64();
+                if span <= 0. || at <= previous.0 {
+                    return previous.1;
+                }
+                return previous
+                    .1
+                    .between(body, at.duration_since(previous.0).as_secs_f64() / span);
+            }
+            previous = (t, body);
+        }
+        previous.1
+    }
+    pub fn rtt(&mut self, ms: u64) {
+        self.delay = (ms / 2 + 55).min(200)
+    }
+    fn settle(&mut self, now: Instant) {
+        if self.reload.is_some_and(|end| now >= end) {
+            self.used[self.held] = 0;
+            self.reload = None;
+        }
+    }
+    pub fn refill(&mut self, index: usize, now: Instant) {
+        self.settle(now);
+        if index == self.held
+            && self.used[index] > 0
+            && self.reload.is_none()
+            && self.motion[12] == 0.
+            && now >= self.drawn
+        {
+            self.reload =
+                Some(now + Duration::from_secs_f64(BALANCE[index]["reload"].as_f64().unwrap()));
+        }
+    }
+    pub fn stock(&self, now: Instant) -> Value {
+        let index = self.held;
+        let left = self
+            .reload
+            .map(|end| end.saturating_duration_since(now).as_secs_f64())
+            .unwrap_or_default();
+        let used = if self.reload.is_some() && left == 0. {
+            0
+        } else {
+            self.used[index]
+        };
+        json!({"index":index,"ammo":BALANCE[index]["max"].as_u64().unwrap()-used,"remaining":left,"sequence":self.shot})
     }
     fn expend(&mut self, now: Instant, index: usize) -> bool {
+        self.settle(now);
         let item = &BALANCE[index];
-        if let Some((at, previous, count)) = self.last_fire {
-            let delta = now.saturating_duration_since(at).as_secs_f64();
-            if previous == index && delta < 0.1 && count < item["pulses"].as_u64().unwrap_or(1) {
-                self.last_fire = Some((at, index, count + 1));
-                return true;
-            }
-            let interval = if previous == index {
-                item["interval"].as_f64().unwrap()
-            } else {
-                item["draw"].as_f64().unwrap()
-            };
-            if delta + 0.018 < interval {
-                return false;
-            }
-        }
-        let (at, used) = &mut self.magazines[index];
-        if now.saturating_duration_since(*at).as_secs_f64() >= item["reload"].as_f64().unwrap() {
-            *used = 0
-        }
-        if item["melee"] != true && *used >= item["max"].as_u64().unwrap() {
+        if now < self.drawn
+            || self.reload.is_some()
+            || now + Duration::from_millis(18) < self.next_fire
+        {
             return false;
         }
-        *used += 1;
-        *at = now;
-        self.last_fire = Some((now, index, 1));
+        if item["melee"] != true {
+            if self.used[index] >= item["max"].as_u64().unwrap() {
+                return false;
+            }
+            self.used[index] += 1;
+        }
+        // Carry early arrivals forward, so jitter tolerance cannot raise sustained fire rate.
+        self.next_fire =
+            self.next_fire.max(now) + Duration::from_secs_f64(item["interval"].as_f64().unwrap());
         true
     }
     pub fn fire(
@@ -183,67 +336,93 @@ impl Authority {
         map: &str,
         now: Instant,
         index: usize,
-        third: bool,
+        _third: bool,
     ) -> Option<(bool, u16)> {
         let seq = v["sequence"]
             .as_u64()
             .filter(|s| *s > self.shot && *s <= 9_007_199_254_740_991)?;
         let mut dir: [f64; 3] = serde_json::from_value(v["direction"].clone()).ok()?;
         let length = dir[0].hypot(dir[1]).hypot(dir[2]);
-        if !(0.98..=1.02).contains(&length) || self.held != index || self.motion[12] > 0. {
+        if !(0.98..=1.02).contains(&length)
+            || self.held != index
+            || self.motion[12] > 0.
+            || self.seq == 0
+        {
             return None;
         }
         for v in &mut dir {
             *v /= length
         }
         let dot: f64 = dir.iter().zip(self.view).map(|(a, b)| a * b).sum();
-        if dot < if third { 0.6 } else { 0.95 } {
+        if dot < 0.97 {
             return None;
         }
         self.shot = seq;
         if !self.expend(now, index) {
             return None;
         }
-        let lag = v["lag"].as_f64().unwrap_or_default().clamp(0., 200.);
         let at = now
-            .checked_sub(Duration::from_secs_f64(lag / 1000.))
+            .checked_sub(Duration::from_millis(self.delay))
             .unwrap_or(now);
         let victim = target.rewind(at);
-        let [x, y, z] = victim.feet;
-        let neck = y + 1.42 - 0.62 * victim.duck;
         let eye = [
             self.motion[0],
             self.motion[1] + 1.61 - 0.62 * self.motion[11],
             self.motion[2],
         ];
-        let head = ray(
-            eye,
-            dir,
-            &[x - 0.19, neck, z - 0.19, x + 0.19, neck + 0.39, z + 0.19],
-        );
-        let body = ray(eye, dir, &[x - 0.32, y, z - 0.32, x + 0.32, neck, z + 0.32]);
-        let impact = head.min(body);
-        if !impact.is_finite()
-            || ARENAS
+        let [x, y, z] = victim.feet;
+        let distance = (x - eye[0]).hypot(y - self.motion[1]).hypot(z - eye[2]);
+        let item = &BALANCE[index];
+        let mut spread = [
+            item["hip"].as_f64()?,
+            item["focused"].as_f64()?,
+            self.aim,
+            self.motion[3].hypot(self.motion[5]),
+            self.motion[6],
+            self.motion[9],
+            if item["melee"] == true { 1. } else { 0. },
+        ];
+        if !shooter_weapon(3, &mut spread) {
+            return None;
+        }
+        let mut points = 0u16;
+        let mut head = false;
+        for _ in 0..item["pulses"].as_u64().unwrap_or(1) {
+            let mut sample = [
+                dir[0],
+                dir[1],
+                dir[2],
+                spread[0],
+                rand::random(),
+                rand::random(),
+            ];
+            if !shooter_weapon(4, &mut sample) {
+                return None;
+            }
+            let ray_dir = [sample[0], sample[1], sample[2]];
+            let Some((zone, impact)) = victim.intersect(eye, ray_dir) else {
+                continue;
+            };
+            if ARENAS
                 .get(map)?
                 .boxes
                 .as_chunks::<6>()
                 .0
                 .iter()
-                .any(|b| ray(eye, dir, b) <= impact)
-        {
-            return None;
+                .any(|b| ray(eye, ray_dir, b) <= impact)
+            {
+                continue;
+            }
+            let critical = zone == Zone::Head && item["melee"] != true;
+            head |= critical;
+            points += damage_at(
+                item[if critical { "head" } else { "body" }].as_f64()?,
+                distance,
+                item["falloffStart"].as_f64()?,
+                item["falloffEnd"].as_f64()?,
+                item["minFactor"].as_f64()?,
+            );
         }
-        let distance = (x - eye[0]).hypot(y - self.motion[1]).hypot(z - eye[2]);
-        let item = &BALANCE[index];
-        let head = head < body;
-        let points = damage_at(
-            item[if head { "head" } else { "body" }].as_f64()?,
-            distance,
-            item["falloffStart"].as_f64()?,
-            item["falloffEnd"].as_f64()?,
-            item["minFactor"].as_f64()?,
-        );
         (points > 0).then_some((head, points))
     }
 }
@@ -266,4 +445,94 @@ fn ray(origin: [f64; 3], dir: [f64; 3], b: &[f64]) -> f64 {
         }
     }
     near
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn oriented_zones_and_gaps() {
+        let b = Body::default();
+        let hit = |b: Body, x, y| b.intersect([x, y, 2.], [0., 0., -1.]).map(|(z, _)| z);
+        assert_eq!(hit(b, 0., 1.61), Some(Zone::Head));
+        assert_eq!(hit(b, 0., 1.1), Some(Zone::Torso));
+        for sign in [-1., 1.] {
+            assert_eq!(hit(b, sign * 0.28, 1.15), Some(Zone::Arm));
+            assert_eq!(hit(b, sign * 0.12, 0.36), Some(Zone::Leg));
+        }
+        assert_eq!(hit(b, 0., 0.42), None);
+        assert_eq!(hit(b, 0.2, 1.6), None);
+        assert_eq!(hit(Body { duck: 1., ..b }, 0., 1.61), None);
+        assert_eq!(
+            hit(
+                Body {
+                    yaw: std::f64::consts::FRAC_PI_2,
+                    ..b
+                },
+                0.28,
+                1.15
+            ),
+            None
+        );
+    }
+    #[test]
+    fn interpolate_and_cap_rewind() {
+        let now = Instant::now();
+        let mut a = Authority::spawn([0.; 3], now);
+        a.history[0].1.yaw = 3.;
+        a.history.push_back((
+            now + Duration::from_millis(100),
+            Body {
+                feet: [2., 0., 0.],
+                duck: 1.,
+                yaw: -3.,
+            },
+        ));
+        let body = a.rewind(now + Duration::from_millis(50));
+        assert_eq!(body.feet[0], 1.);
+        assert_eq!(body.duck, 0.5);
+        assert!(body.yaw.cos() < -0.999);
+        a.rtt(80);
+        assert_eq!(a.delay, 95);
+        a.rtt(9999);
+        assert_eq!(a.delay, 200);
+    }
+    #[test]
+    fn one_pump_trigger_and_interrupted_reload() {
+        let now = Instant::now();
+        let mut a = Authority::spawn([0., 0., 17.], now);
+        let b = Authority::spawn([0., 0., 15.5], now);
+        let mut pose = json!({"seq":1,"inputs":[],"yaw":0.0,"pitch":-0.30,"damage":999});
+        assert!(
+            a.step(&pose, "momiji", now, 4)
+                .unwrap()
+                .get("damage")
+                .is_none()
+        );
+        let mut v = json!({"sequence":1,"direction":[0.,-0.30,-0.95394]});
+        assert_eq!(a.fire(&b, &v, "momiji", now, 4, false), Some((false, 200)));
+        v["sequence"] = json!(2);
+        assert_eq!(a.fire(&b, &v, "momiji", now, 4, false), None);
+        a.refill(4, now);
+        assert!(a.reload.is_some());
+        pose["seq"] = json!(2);
+        a.step(&pose, "momiji", now, 1).unwrap();
+        assert!(a.reload.is_none());
+        a.settle(now + Duration::from_secs(3));
+        assert_eq!(a.used[4], 1);
+    }
+    #[test]
+    fn reject_invalid_batches_atomically() {
+        let now = Instant::now();
+        let mut a = Authority::spawn([0., 0., 17.], now);
+        for (i, n) in [(0, 0.), (1, 1e9), (2, 1.1), (3, 0.5), (4, -2.), (7, 2.)] {
+            let frame = [0.01, 0., 0., 1., 0., 0., 0., 0., 0.];
+            let mut bad = frame;
+            bad[i] = n;
+            let pose = json!({"seq":1,"inputs":[frame,bad],"yaw":0.,"pitch":0.});
+            assert!(a.step(&pose, "momiji", now, 1).is_none());
+            assert_eq!(a.seq, 0);
+            assert_eq!(a.motion[2], 17.);
+        }
+    }
 }

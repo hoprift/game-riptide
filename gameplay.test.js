@@ -135,3 +135,18 @@ test('Falloff, close range, permanent third slot and draw timing',()=>{
   kit.restart()
   assert.equal(kit.modelAt(2),knife)
 })
+
+test('server magazine corrections are bounded and apply only to the held weapon',()=>{
+  const kit=createLoadout(),index=kit.index
+  const ammo=kit.max-1,remaining=catalog[index].reload/2
+  assert.ok(kit.syncStock({index,ammo,remaining}))
+  assert.equal(kit.ammo,ammo)
+  assert.equal(kit.reload,.5)
+  for(const partial of [{index:knife},{ammo:kit.max+1},{ammo:-1},{remaining:Infinity},{remaining:-1}]){
+    assert.equal(kit.syncStock({index,ammo,remaining,...partial}),false)
+  }
+  assert.equal(kit.ammo,ammo)
+  assert.ok(kit.syncStock({index,ammo:kit.max,remaining:0}))
+  assert.equal(kit.reload,0)
+  assert.equal(kit.ammo,kit.max)
+})

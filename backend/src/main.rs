@@ -24,6 +24,7 @@ static BALANCE: std::sync::LazyLock<Vec<Value>> = std::sync::LazyLock::new(|| {
 });
 
 mod authority;
+mod gate;
 use authority::Authority;
 const RESUME: Duration = Duration::from_secs(20);
 fn token() -> String {
@@ -204,7 +205,12 @@ impl Room {
                 }
                 let sender = &mut self.players[i];
                 let pose = sender.authority.step(v, self.map, now, index);
-                sender.send(&sender.authority.ack(self.round));
+                if pose.is_some() && v["refill"] == true {
+                    sender.authority.refill(index, now);
+                }
+                let mut ack = sender.authority.ack(self.round);
+                ack["stock"] = sender.authority.stock(now);
+                sender.send(&ack);
                 let other = &self.players[1 - i];
                 if let Some(pose) = pose
                     && other.tx.capacity() > 8
@@ -357,19 +363,38 @@ fn valid_pose(v: &Value) -> bool {
         ("z", 21.5),
         ("y", 12.),
         ("yaw", 1e6),
-        ("pitch", 3.2),
+        ("pitch", 1.65),
     ]
     .iter()
     .all(|(k, max)| v[*k].as_f64().is_some_and(|n| n.abs() <= *max))
-        && [
-            "aim", "fire", "reload", "speed", "vertical", "slide", "grounded", "sneak", "crouch",
-            "strafe", "forward",
-        ]
-        .iter()
-        .all(|k| {
-            v.get(*k)
-                .is_none_or(|a| a.is_boolean() || a.as_f64().is_some_and(|n| n.abs() <= 100.))
+        && ["grounded", "slide", "silent", "sneak", "refill"]
+            .iter()
+            .all(|k| v.get(*k).is_none_or(Value::is_boolean))
+        && v.get("emoteTime")
+            .is_none_or(|v| v.is_null() || v.as_f64().is_some_and(|n| (0.0..=8.).contains(&n)))
+        && v.get("miss").is_none_or(|a| {
+            a.as_array().is_some_and(|a| {
+                (6..=33).contains(&a.len())
+                    && a.len() % 3 == 0
+                    && a.iter().all(|n| n.as_f64().is_some_and(|f| f.abs() < 200.))
+            })
         })
+        && v.get("surface")
+            .is_none_or(|s| s.as_str().is_some_and(|s| s.len() <= 32))
+        && ["steps", "stamp"].iter().all(|k| {
+            v.get(*k)
+                .is_none_or(|a| a.as_f64().is_some_and(|n| (0.0..=1e12).contains(&n)))
+        })
+        && ["draw", "fire", "reload", "aim", "crouch"].iter().all(|k| {
+            v.get(*k)
+                .is_none_or(|a| a.as_f64().is_some_and(|n| (0.0..=1.).contains(&n)))
+        })
+        && ["speed", "vertical", "land", "mantle", "strafe", "forward"]
+            .iter()
+            .all(|k| {
+                v.get(*k)
+                    .is_none_or(|a| a.as_f64().is_some_and(|n| n.abs() <= 100.))
+            })
 }
 
 fn leave(rooms: &mut Rooms, code: &str, id: &str) {
@@ -385,6 +410,7 @@ fn leave(rooms: &mut Rooms, code: &str, id: &str) {
 }
 fn request(rooms: &mut Rooms, party: &mut Option<String>, id: &str, tx: &Tx, v: Value) -> Outcome {
     match v["type"].as_str() {
+        Some("access") => {}
         Some("ping") => {
             let _ = tx.try_send(json!({"type":"pong","at":v["at"]}).to_string());
         }
@@ -476,7 +502,8 @@ fn resume(
     p.tx = tx.clone();
     p.expires = None;
     let id = p.id.clone();
-    let ack = p.authority.ack(room.round);
+    let mut ack = p.authority.ack(room.round);
+    ack["stock"] = p.authority.stock(now);
     room.sync(code);
     if room.phase == "live" {
         let _ = tx.try_send(ack.to_string());
@@ -515,14 +542,18 @@ async fn session(mut socket: WebSocket, rooms: Shared) {
     let (tx, mut rx) = mpsc::channel::<String>(64);
     let mut party = None;
     let mut id = format!("{:016x}", rand::random::<u64>());
-    let mut heartbeat = tokio::time::interval(Duration::from_secs(10));
+    let mut heartbeat = tokio::time::interval(Duration::from_secs(2));
+    let mut probe = None;
+    let mut measured = None;
     let mut last = Instant::now();
     let mut budget = 180_f64;
     loop {
         let outgoing = tokio::select! {
         _=heartbeat.tick()=>{
         if last.elapsed()>Duration::from_secs(35){break}
-        Message::Ping(Default::default())
+        let nonce=rand::random::<[u8;8]>();
+        probe=Some((nonce,Instant::now()));
+        Message::Ping(nonce.to_vec().into())
         }
         Some(value)=rx.recv()=>Message::Text(value.into()),
         msg=socket.recv()=>{
@@ -532,10 +563,21 @@ async fn session(mut socket: WebSocket, rooms: Shared) {
         last=Instant::now();
         match frame{
         Message::Close(_)=>break,
+        Message::Pong(bytes)=>{
+            if let Some((nonce,sent))=probe && bytes.as_ref()==nonce {
+                probe=None;
+                let sample=sent.elapsed().as_millis().min(500) as u64;
+                measured=Some(measured.map_or(sample,|old:u64|(old*3+sample)/4));
+            }
+        }
         Message::Text(s)=>{
         let Ok(v)=serde_json::from_str::<Value>(&s) else{continue};
         let mut locked=rooms.lock().unwrap();
         if let Some(code)=&party && !locked.get(code).is_some_and(|room| room.players.iter().any(|p|p.id==id&&p.tx.same_channel(&tx))){break}
+        if let Some(ms)=measured && v["type"]=="pose" && let Some(code)=&party &&
+            let Some(p)=locked.get_mut(code).and_then(|r|r.players.iter_mut().find(|p|p.id==id)){
+            p.authority.rtt(ms);
+        }
         let result=if party.is_none()&&v["type"]=="resume"{
             resume(&mut locked,&v,&tx,Instant::now()).map(|(code,old)|{party=Some(code);id=old;})
         }else{request(&mut locked,&mut party,&id,&tx,v)};
@@ -559,10 +601,24 @@ async fn session(mut socket: WebSocket, rooms: Shared) {
         disconnect(&mut rooms.lock().unwrap(), &code, &id, &tx, Instant::now())
     }
 }
-async fn upgrade(ws: WebSocketUpgrade, State(rooms): State<Shared>) -> impl IntoResponse {
+async fn upgrade(
+    ws: WebSocketUpgrade,
+    headers: axum::http::HeaderMap,
+    State((rooms, gate)): State<(Shared, Arc<gate::Gate>)>,
+) -> axum::response::Response {
+    let origin = headers.get("origin");
+    if origin.is_some_and(|v| v.to_str().is_err())
+        || !gate.allows(origin.and_then(|v| v.to_str().ok()))
+    {
+        return axum::http::StatusCode::FORBIDDEN.into_response();
+    }
     ws.max_frame_size(4096)
         .max_message_size(4096)
-        .on_upgrade(move |s| session(s, rooms))
+        .on_upgrade(move |mut s| async move {
+            if gate.admit(&mut s).await {
+                session(s, rooms).await
+            }
+        })
 }
 #[tokio::main]
 async fn main() {
@@ -576,11 +632,17 @@ async fn main() {
             expire(&mut clock.lock().unwrap(), now);
         }
     });
+    let host = std::env::var("BIND_HOST").unwrap_or_else(|_| "127.0.0.1".into());
+    let gate = gate::Gate::new(
+        &host,
+        std::env::var("RIPTIDE_ACCESS").ok(),
+        std::env::var("RIPTIDE_ORIGIN").ok(),
+    )
+    .expect("Duellzugang");
     let app = Router::new()
         .route("/health", get(|| async { "ok" }))
         .route("/party-ws", get(upgrade))
-        .with_state(rooms);
-    let host = std::env::var("BIND_HOST").unwrap_or_else(|_| "127.0.0.1".into());
+        .with_state((rooms, Arc::new(gate)));
     let port = std::env::var("PORT").unwrap_or_else(|_| "8790".into());
     let listener = tokio::net::TcpListener::bind(format!("{host}:{port}"))
         .await

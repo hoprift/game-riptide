@@ -53,3 +53,45 @@ test('failed sends retain inputs but client prediction remains bounded under bac
   assert.ok(pred.reconcile({seq:16,motion:[...before]}))
   assert.ok(pred.send({},()=>true))
 })
+
+test('delayed, missing and reordered acknowledgements converge without replaying effects',()=>{
+  const pred=createPrediction(),local=createMovement([],-21),server=createMovement([],-21)
+  const replies=[]
+  for(let i=1;i<=80;i++){
+    pred.predict(local,.016,new Set([i%2?'KeyW':'KeyD']),0,()=>{},0)
+    assert.ok(pred.send({},({seq,inputs})=>{
+      if(seq%7)for(const input of inputs)server.step(input)
+      replies.push({seq,motion:[...server.snapshot()]})
+      return true
+    }))
+    if(i%8===0){
+      assert.ok(pred.reconcile(replies[i-3]))
+      assert.equal(pred.reconcile(replies[i-5]),false)
+    }
+  }
+  assert.ok(pred.reconcile(replies.at(-1)))
+  assert.deepEqual(local.snapshot(),server.snapshot())
+})
+
+test('camera alone eases small corrections and snaps after large errors',()=>{
+  const pred=createPrediction(),player=createMovement([],-21)
+  function correct(x){
+    pred.predict(player,.01,new Set(),0,()=>{},0)
+    pred.send({},()=>true)
+    const motion=[...player.snapshot()]
+    motion[0]=x
+    assert.ok(pred.reconcile({seq:pred.sent,motion}))
+    assert.equal(player.position.x,x)
+    const camera=player.position.clone()
+    pred.smooth(camera,.016)
+    return camera.x
+  }
+  const x=correct(.1)
+  assert.ok(x>0&&x<.1)
+  assert.equal(correct(2),2)
+  correct(2.1)
+  pred.reset()
+  const camera=player.position.clone()
+  pred.smooth(camera,.016)
+  assert.equal(camera.x,2.1)
+})

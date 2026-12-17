@@ -10,7 +10,7 @@
     "dev": "vite --host 127.0.0.1 --port 5218 --strictPort",
     "kern:check": "node tools/sync-kern.mjs && node tools/export-colliders.mjs --check",
     "kern:bench": "node --expose-gc tools/benchmark-kern.mjs",
-    "test:docker": "docker build -t riptide-kern:phase56 backend && node tools/check-kern-docker.mjs",
+    "test:docker": "docker build -t riptide-kern:phase57 backend && node tools/check-kern-docker.mjs",
     "prebuild": "npm run --silent kern:check && npm run --silent forma:check && npm run --silent forma:validate -- --offline",
     "build": "vite build",
     "forma:check": "node tools/forma/check.mjs",
@@ -33,5 +33,8 @@
     "playwright": "^1.66.0",
     "three": "^0.187.0",
     "vite": "^8.4.3"
+  },
+  "devDependencies": {
+    "ws": "^8.23.3"
   }
 }

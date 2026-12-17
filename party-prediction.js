@@ -2,11 +2,19 @@
 // Replaying movement must not replay sounds or other one-shot effects.
 export function createPrediction(){
   const outstanding=[]
+  const drift=[0,0,0]
+  function smooth(position,dt){
+    const decay=Math.exp(-22*dt)
+    position.x+=drift[0]*=decay
+    position.y+=drift[1]*=decay
+    position.z+=drift[2]*=decay
+  }
   let player,seq=0,ack=-1,batch=[],elapsed=0,snapshot
   function reset(){
     player=snapshot=undefined
     seq=0
     ack=-1
+    drift.fill(0)
     outstanding.length=0
     discard()
   }
@@ -15,6 +23,7 @@ export function createPrediction(){
     elapsed=0
   }
   function suspend(){
+    drift.fill(0)
     outstanding.length=0
     discard()
     ack=-1
@@ -41,11 +50,17 @@ export function createPrediction(){
     ack=id
     while(outstanding.length&&outstanding[0].seq<=ack)outstanding.shift()
     if(!player){snapshot=motion;return true}
+    const before=player.position.toArray()
     player.restore(motion)
     for(const entry of outstanding)for(const input of entry.inputs)player.step(input)
     for(const input of batch)player.step(input)
+    // Only the rendered view eases small corrections. Never interpolate a respawn.
+    drift[0]+=before[0]-player.position.x
+    drift[1]+=before[1]-player.position.y
+    drift[2]+=before[2]-player.position.z
+    if(Math.hypot(...drift)>.18)drift.fill(0)
     return true
   }
-  return {reset,suspend,predict,send,reconcile,
+  return {reset,suspend,predict,send,reconcile,smooth,get sent(){return seq},
     get due(){return batch.length>=20||elapsed>=.24}}
 }

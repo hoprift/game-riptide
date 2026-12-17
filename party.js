@@ -8,15 +8,19 @@ function endpoint(){
   return (location.protocol==='https:'?'wss://':'ws://')+location.host+'/party-ws'
 }
 
-export function createParty({prepare,round,exit,pose,hit,phase,emote,equipment}){
+export function createParty({stock,prepare,round,exit,pose,hit,phase,emote,equipment}){
   let socket,state,pinger,timeout,retry,attempt=0,deadline=0,backoff=300,latency=0,lastResponse
   const prediction=createPrediction(),shots=[]
+  let refill,stockAfter=0,access=''
   function clearMotion(){
     prediction.reset()
+    refill=undefined
+    stockAfter=0
     shots.length=0
   }
   const playing=()=>state&&state.phase!=='lobby'
   function reset(error){
+    access=''
     attempt++
     clearMotion()
     clearTimeout(retry)
@@ -41,7 +45,8 @@ export function createParty({prepare,round,exit,pose,hit,phase,emote,equipment})
   function receive(message){
     switch(message.type){
       case 'ack':
-        if(state?.phase==='live'&&message.round===state.round)prediction.reconcile(message)
+        if(state?.phase==='live'&&message.round===state.round&&prediction.reconcile(message)&&
+          message.stock&&message.seq>=stockAfter&&!shots.length&&refill===undefined)stock(message.stock)
         break
       case 'emote':if(state?.phase==='lobby')emote(message.on);break
       case 'state':{
@@ -73,11 +78,12 @@ export function createParty({prepare,round,exit,pose,hit,phase,emote,equipment})
         if(other)other.ping=message.ms
         break
       }
+      case 'denied':reset('Testpasswort fehlt oder ist falsch.');break
       case 'left':reset();break
       case 'error':if(deadline)reset(message.message);else ui.error(message.message);break
     }
   }
-  async function send(data){
+  async function send(data,key=''){
     if(socket?.readyState===WebSocket.OPEN)return transmit(data)
     if(!['create','join'].includes(data.type)||socket)return
     const token=++attempt
@@ -87,6 +93,7 @@ export function createParty({prepare,round,exit,pose,hit,phase,emote,equipment})
       return
     }
     if(token!==attempt)return
+    access=key
     connect(data)
   }
   function recover(ws){
@@ -100,6 +107,8 @@ export function createParty({prepare,round,exit,pose,hit,phase,emote,equipment})
     const remaining=deadline-performance.now()
     if(remaining<=0)return reset('Wiederverbindung fehlgeschlagen. Bitte erneut beitreten.')
     shots.length=0
+    refill=undefined
+    stockAfter=0
     prediction.suspend()
     ui.reconnecting()
     retry=setTimeout(()=>{
@@ -116,6 +125,10 @@ export function createParty({prepare,round,exit,pose,hit,phase,emote,equipment})
     ws.onopen=()=>{
       if(socket!==ws)return
       lastResponse=performance.now()
+      if(access){
+        if(!ws.url.startsWith('wss:')&&!['localhost','127.0.0.1','[::1]'].includes(new URL(ws.url).hostname))return reset('Testzugang benötigt WSS.')
+        transmit({type:'access',key:access})
+      }
       transmit(data)
       const ping=()=>{
         if(performance.now()-lastResponse>9000)return recover(ws)
@@ -140,20 +153,25 @@ export function createParty({prepare,round,exit,pose,hit,phase,emote,equipment})
   function publish(data){
     if(deadline||state?.phase!=='live')return false
     const packet={...data,round:state.round}
+    if(data.type==='refill'){refill=data.index;return true}
     if(data.type==='shot'){
       if(shots.length>=32)return false
-      shots.push({...packet,lag:Math.min(200,Math.round(latency/2+55))})
+      shots.push(packet)
       return true
     }
-    if(data.type!=='pose'||!prediction.send(packet,transmit))return false
+    if(data.type!=='pose')return false
+    if(refill===data.index)packet.refill=true
+    if(!prediction.send(packet,transmit))return false
+    if(packet.refill||shots.length)stockAfter=prediction.sent+(shots.length?1:0)
+    refill=undefined
     for(const shot of shots)transmit(shot)
     shots.length=0
     return true
   }
-  publish.due=()=>shots.length>0||prediction.due
+  publish.due=()=>refill!==undefined||shots.length>0||prediction.due
   const ui=createPartyUI({send,leave,equipment})
   return {
-    leave,
+    leave,smooth:prediction.smooth,
     get state(){return state},
     emote(on){if(state?.phase==='lobby')transmit({type:'emote',on})},
     get live(){return !deadline&&state?.phase==='live'},

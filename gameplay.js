@@ -56,6 +56,13 @@ export function createLoadout(event=()=>{}){
     get draw(){return p[4]},
     get reload(){return p[5]},
     modelAt,ammoAt,
+    syncStock({index,ammo,remaining}){
+      if(index!==modelAt(p[0])||!Number.isInteger(ammo)||ammo<0||ammo>catalog[index].max||
+         !Number.isFinite(remaining)||remaining<0||remaining>catalog[index].reload)return false
+      p[13+5*index]=ammo
+      p[5]=remaining?Math.max(Number.EPSILON,1-remaining/catalog[index].reload):0
+      return true
+    },
     restart(){apply(5,p)},
     equip(pair){
       if(!Array.isArray(pair)||pair.length!==2||!Number.isInteger(pair[0])||!Number.isInteger(pair[1]))return false
