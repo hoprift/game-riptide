@@ -48,6 +48,7 @@ export async function createArena(sound,map='frostwerk'){
       else sound.play('remoteShot',{weapon:data.index,...relativeSound(data,listener)})
     }
     previousFire=data.fire||0
+    return target.wait===0&&!!listener
   }
   function update(dt,time,local,party){
     listener=local

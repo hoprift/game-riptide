@@ -1,3 +1,14 @@
+.rt-flyby {
+  position:absolute;
+  left:50%;
+  top:calc(50% - 2px);
+  height:4px;
+  transform-origin:left center;
+  transform:translateX(110%);
+  background:linear-gradient(90deg,transparent,#ffbf5680 42%,#fff5ba 83%,white);
+  filter:drop-shadow(0 0 3px #ffad37) drop-shadow(0 0 8px #ffbf5480);
+  border-radius:100% 2px 2px 100%;
+}
 #rt-hud {
   --mint:var(--ui-mint);
   --orange:var(--ui-orange);

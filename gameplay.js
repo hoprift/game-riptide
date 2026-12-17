@@ -127,3 +127,28 @@ export function scatter(direction, angle, random = Math.random) {
     .addScaledVector(tangent, radius * Math.cos(azimuth))
     .addScaledVector(bitangent, radius * Math.sin(azimuth))
 }
+
+// One ray origin followed by up to ten impact points (shotgun).
+export function nearMiss(paths,eye,rotation){
+  if(!Array.isArray(paths)||paths.length<6||paths.length>33||paths.length%3||
+    !paths.every(n=>Number.isFinite(n)&&Math.abs(n)<200))return
+  const start=new Vector3().fromArray(paths)
+  const chest=eye.clone().sub(start)
+  chest.y-=.4
+  const dir=new Vector3()
+  let closest=1.65,pass
+  for(let i=3;i<paths.length;i+=3){
+    dir.fromArray(paths,i).sub(start)
+    const length=dir.length()
+    const along=chest.dot(dir.normalize())
+    // A wall impact before the listener is not a pass.
+    if(along<=0||along>=length)continue
+    const offset=dir.multiplyScalar(along).sub(chest)
+    const distance=offset.length()
+    if(distance>=closest)continue
+    closest=distance
+    offset.applyQuaternion(rotation.clone().invert())
+    pass={angle:Math.atan2(-offset.y,offset.x),strength:1-distance/1.65}
+  }
+  return pass
+}

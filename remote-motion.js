@@ -71,10 +71,11 @@ export function createMotionBuffer(){
 // Keep a heartbeat for stationary players, preserving animation edges even
 // when they fall between the regular 20 Hz position samples.
 export function createPoseSender(){
-  let sent,last=-Infinity
+  let sent,pendingMiss,last=-Infinity
   function update(local,now,publish){
+    if(local.fire===1||local.index!==sent?.index)pendingMiss=local.miss
     const elapsed=now-last
-    const edge=!sent||(local.emoteTime!=null)!==(sent.emoteTime!=null)||local.fire===1||local.steps!==sent.steps||
+    const edge=!sent||pendingMiss||(local.emoteTime!=null)!==(sent.emoteTime!=null)||local.fire===1||local.steps!==sent.steps||
       local.index!==sent.index||local.grounded!==sent.grounded||local.silent!==sent.silent
     if(elapsed<(edge?12:50))return
     if(!edge&&elapsed<300&&!local.speed&&!sent.speed&&
@@ -83,12 +84,14 @@ export function createPoseSender(){
        local.sneak===sent.sneak&&local.draw===sent.draw&&!local.reload&&!sent.reload&&!local.fire&&!sent.fire&&
        !local.land&&!sent.land&&!local.mantle&&!sent.mantle)return
     const packet={type:'pose',...local,stamp:Math.round(now*10)/10}
+    if(pendingMiss)packet.miss=pendingMiss
     for(const key of rounded){
       if(typeof packet[key]==='number')packet[key]=Math.round(packet[key]*10000)/10000
     }
     if(publish(packet)===false)return
+    pendingMiss=undefined
     last=now
     sent=local
   }
-  return {update,reset(){last=-Infinity;sent=undefined}}
+  return {update,reset(){last=-Infinity;sent=pendingMiss=undefined}}
 }

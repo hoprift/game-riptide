@@ -182,5 +182,21 @@ export function createHUD() {
     bull.getAnimations().forEach(a=>a.cancel())
     show(bull,[{opacity:1,translate:'0 6px'},{opacity:1,translate:'0 0',offset:.65},{opacity:0,translate:'0 -6px'}],1100)
   }
-  return {update,hit,shot,configure,discHit,resetFeedback}
+  function flyby({angle,strength}){
+    const streak=document.createElement('i')
+    streak.className='rt-flyby'
+    streak.style.rotate=angle+'rad'
+    const edge=Math.min(innerWidth/Math.abs(Math.cos(angle)),innerHeight/Math.abs(Math.sin(angle)))/2
+    streak.style.width=edge*.51+'px'
+    panel.append(streak)
+    const peak=.42+.58*strength
+    const animation=show(streak,[
+      {opacity:0,transform:'translateX(26%) scaleX(.24)'},
+      {opacity:peak,offset:.24,transform:'translateX(57%) scaleX(.86)'},
+      {opacity:peak*.8,offset:.52,transform:'translateX(104%)'},
+      {opacity:0,transform:'translateX(178%) scaleX(.55)'}
+    ],175)
+    animation.onfinish=()=>streak.remove()
+  }
+  return {update,hit,shot,flyby,configure,discHit,resetFeedback}
 }

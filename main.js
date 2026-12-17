@@ -19,7 +19,7 @@ import {createScoreboard} from './scoreboard.js'
 
 import {createSettings} from './settings.js'
 import {createEquipment} from './equipment.js'
-import {catalog,damageAt,createRecoil,createLoadout,scatter,spreadAngle} from './gameplay.js'
+import {catalog,damageAt,createRecoil,createLoadout,scatter,spreadAngle,nearMiss} from './gameplay.js'
 
 let scale=1, redraw=true
 const V=T.Vector3, damp=T.MathUtils.damp
@@ -178,7 +178,11 @@ const party=createParty({
   },
   round:spawnRound,
   exit:backToLobby,
-  pose:data=>arena.receive(data),
+  pose(data){
+    if(!arena.receive(data)||!active||!party.live||!data.miss||catalog[data.index].melee)return
+    const pass=nearMiss(data.miss,eye,camera.quaternion)
+    if(pass)hud.flyby(pass)
+  },
   hit(data,state){
     if(data.by===state.you){
       const enemy=arena.targets[0]
@@ -461,12 +465,17 @@ function shoot(angle){
     recoil.push(index,aim)
     hud.shot()
   }
-  for(let n=0;n<(item.pulses||1);n++)pulse(index,angle)
+  const paths=world!==solo&&!item.melee?[]:null
+  for(let n=0;n<(item.pulses||1);n++)pulse(index,angle,paths)
+  // One packet per trigger. A single pellet hit takes precedence over flybys.
+  if(paths?.length===3*(item.pulses||1)){
+    return [...ray.origin.toArray(),...paths].map(v=>Math.round(v*1000)/1000)
+  }
 }
-function pulse(index,angle){
+function pulse(index,angle,paths){
   aimRay()
   if(angle)scatter(ray.direction,angle)
-  const {impact,victim,disc,head:headHit}=world.visibility.trace(ray,world!==solo||avatar.root.visible?eye:null,world.targets,world.discs)
+  const {impact,victim,disc,head:headHit,blocked}=world.visibility.trace(ray,world!==solo||avatar.root.visible?eye:null,world.targets,world.discs)
   const distance=victim?player.position.distanceTo(victim.bot.root.position):eye.distanceTo(impact)
   if(!damageAt(index,distance,true))return
   if(disc){
@@ -478,7 +487,11 @@ function pulse(index,angle){
     burst(impact,28,0xffc951)
     return
   }
-  if(!victim){burst(impact,5,0xffbb60);return}
+  if(!victim){
+    if(!blocked)paths?.push(impact.x,impact.y,impact.z)
+    burst(impact,5,0xffbb60)
+    return
+  }
   const head=!catalog[index].melee&&headHit
   const amount=damageAt(index,distance,head)
   if(!amount)return
@@ -566,13 +579,14 @@ function animate(dt){
   const blocked=outside&&world.visibility.trace(aimRay(),eye,world.targets,world.discs).blocked
   const angle=spreadAngle({index,aim,speed,grounded,sneak})
   const empty=loadout.ammo===0&&!catalog[index].melee
-  if(live&&active&&!mantle&&draw===1&&!reload&&(requested||automatic)&&(cooldown<=0||empty))shoot(angle)
+  let miss
+  if(live&&active&&!mantle&&draw===1&&!reload&&(requested||automatic)&&(cooldown<=0||empty))miss=shoot(angle)
   requested=false
   const motion={emoteTime,draw,speed,fire,aim,reload,slide,sneak,grounded,vertical:v.y,silent,mantle,land,pitch:pitch+recoil.y,
     strafe:v.x*Math.cos(yaw)-v.z*Math.sin(yaw),forward:-v.z*Math.cos(yaw)-v.x*Math.sin(yaw)}
   const pose={...motion,dt,time}
   if(outside)avatar.update(pose)
-  if(world!==solo)arena.update(dt,time,{...motion,steps,surface:surfaceAt(p),index,yaw,x:p.x,y:p.y,z:p.z},party)
+  if(world!==solo)arena.update(dt,time,{...motion,miss,steps,surface:surfaceAt(p),index,yaw,x:p.x,y:p.y,z:p.z},party)
   weapons.forEach(({fp,tp},i)=>{
     tp.root.visible=fp.root.visible=loadout.slot===i
     if(i!==loadout.slot)return
