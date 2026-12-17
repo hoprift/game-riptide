@@ -5,15 +5,20 @@ const PEEK_DISTANCE=1.5
 
 // Static scenery shares geometry with the rendered instances. Narrow the search
 // with world-space bounds, then test only the triangles on the ray.
-function propTree(root){
+function propTree(root,include){
   const entries=[]
   const matrix=new Matrix4()
   root.updateWorldMatrix(true,true)
   root.traverse(batch=>{
-    if(!batch.isInstancedMesh)return
+    if(!batch.isMesh||!(include?include(batch):batch.isInstancedMesh))return
     const {geometry,material}=batch
     if(!geometry.boundingBox)geometry.computeBoundingBox()
     const mesh=new Mesh(geometry,material)
+    if(!batch.isInstancedMesh){
+      const world=batch.matrixWorld.clone()
+      entries.push({mesh,world,bounds:geometry.boundingBox.clone().applyMatrix4(world)})
+      return
+    }
     for(let i=0;i<batch.count;i++){
       batch.getMatrixAt(i,matrix)
       const world=matrix.clone().premultiply(batch.matrixWorld)
@@ -34,8 +39,8 @@ function propTree(root){
   return entries.length?split(entries):null
 }
 
-export function createSight(walls,props){
-  const tree=propTree(props)
+export function createSight(walls,props,include){
+  const tree=propTree(props,include)
   const cast=new Raycaster(), hits=[],tmp=new Vector3()
   const path=new Ray()
   function distance(ray,box){

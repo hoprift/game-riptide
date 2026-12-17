@@ -1,7 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Ray,Vector3} from 'three'
-import {createRange,stations} from './range.js'
+import {createRange} from './range.js'
+import gallery from './public/worlds/hafen/markers.json' with {type:'json'}
+const {markers}=gallery
+const {stations,discs}=createRange({markers,group:id=>{
+  const root=new Scene()
+  root.position.fromArray(markers.find(m=>m.data?.group===id).position)
+  return root
+}})
 import {createHolograms,updateTargets,updateDiscs} from './training.js'
 import {createSight} from './sight.js'
 
@@ -44,7 +51,6 @@ test('Market actors disappear independently and return at full health',()=>{
 })
 
 test('Gallery discs reject corners and stay inactive until respawn',()=>{
-  const discs=createRange(new Scene(),()=>{})
   assert.equal(discs.length,6)
   const d=discs[0], eye=d.root.position.clone()
   eye.z+=3

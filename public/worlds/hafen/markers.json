@@ -1,0 +1,425 @@
+{
+ "units": "m",
+ "markers": [
+  {
+   "id": "obj-createrange-qnpte0",
+   "kind": "object",
+   "position": [
+    8,
+    1.6,
+    -42
+   ],
+   "yaw": 0,
+   "data": {
+    "source": "range.js.createRange",
+    "path": "[0].root",
+    "group": "group-fr2imd",
+    "radius": 0.68,
+    "baseX": 8,
+    "travel": 0.65
+   },
+   "import": {
+    "source": "riptide-shooter/hafen",
+    "key": "returned:range.js.createRange[0].root",
+    "hash": "1s9q395"
+   }
+  },
+  {
+   "id": "obj-createrange-ji17rn",
+   "kind": "object",
+   "position": [
+    13.32,
+    2.13,
+    -46
+   ],
+   "yaw": 0,
+   "data": {
+    "source": "range.js.createRange",
+    "path": "[1].root",
+    "group": "group-2nlmpd",
+    "radius": 0.78,
+    "baseX": 13.32,
+    "travel": 0.62
+   },
+   "import": {
+    "source": "riptide-shooter/hafen",
+    "key": "returned:range.js.createRange[1].root",
+    "hash": "j4ow0f"
+   }
+  },
+  {
+   "id": "obj-createrange-1dzo8u",
+   "kind": "object",
+   "position": [
+    10.61,
+    1.85,
+    -49
+   ],
+   "yaw": 0,
+   "data": {
+    "source": "range.js.createRange",
+    "path": "[2].root",
+    "group": "group-vvrubv",
+    "radius": 0.73,
+    "baseX": 10.61,
+    "travel": 0.94
+   },
+   "import": {
+    "source": "riptide-shooter/hafen",
+    "key": "returned:range.js.createRange[2].root",
+    "hash": "gxvb9h"
+   }
+  },
+  {
+   "id": "obj-createrange-vzwwnd",
+   "kind": "object",
+   "position": [
+    8.13,
+    3.45,
+    -53
+   ],
+   "yaw": 0,
+   "data": {
+    "source": "range.js.createRange",
+    "path": "[3].root",
+    "group": "group-tfatci",
+    "radius": 0.89,
+    "baseX": 8.13,
+    "travel": 0.73
+   },
+   "import": {
+    "source": "riptide-shooter/hafen",
+    "key": "returned:range.js.createRange[3].root",
+    "hash": "chltfq"
+   }
+  },
+  {
+   "id": "obj-createrange-r2h7ys",
+   "kind": "object",
+   "position": [
+    13.32,
+    3.6,
+    -59
+   ],
+   "yaw": 0,
+   "data": {
+    "source": "range.js.createRange",
+    "path": "[4].root",
+    "group": "group-4tww5q",
+    "radius": 0.94,
+    "baseX": 13.32,
+    "travel": 0.52
+   },
+   "import": {
+    "source": "riptide-shooter/hafen",
+    "key": "returned:range.js.createRange[4].root",
+    "hash": "oosy7w"
+   }
+  },
+  {
+   "id": "obj-createrange-0dtf33",
+   "kind": "object",
+   "position": [
+    10.8,
+    4.53,
+    -65
+   ],
+   "yaw": 0,
+   "data": {
+    "source": "range.js.createRange",
+    "path": "[5].root",
+    "group": "group-0216z8",
+    "radius": 0.98,
+    "baseX": 10.8,
+    "travel": 1.38
+   },
+   "import": {
+    "source": "riptide-shooter/hafen",
+    "key": "returned:range.js.createRange[5].root",
+    "hash": "1cex9no"
+   }
+  },
+  {
+   "id": "obj-createprops-o3aywe",
+   "kind": "object",
+   "name": "Port market",
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "data": {
+    "source": "props.js.createProps",
+    "path": "$",
+    "ref": "group:port-market-dhp4vc"
+   },
+   "import": {
+    "source": "riptide-shooter/hafen",
+    "key": "returned:props.js.createProps$",
+    "hash": "1cqrkd1",
+    "name": "Port market"
+   }
+  },
+  {
+   "id": "station-0",
+   "kind": "npc",
+   "position": [
+    -12.7,
+    0,
+    -35.1
+   ],
+   "yaw": 0,
+   "data": {
+    "station": 0
+   }
+  },
+  {
+   "id": "station-1",
+   "kind": "npc",
+   "position": [
+    -4.8,
+    0,
+    -36.7
+   ],
+   "yaw": 0,
+   "data": {
+    "station": 1
+   }
+  },
+  {
+   "id": "station-2",
+   "kind": "npc",
+   "position": [
+    3.6,
+    0,
+    -35.4
+   ],
+   "yaw": 0,
+   "data": {
+    "station": 2
+   }
+  },
+  {
+   "id": "station-3",
+   "kind": "npc",
+   "position": [
+    -8.3,
+    0,
+    -39.8
+   ],
+   "yaw": 0,
+   "data": {
+    "station": 3
+   }
+  },
+  {
+   "id": "station-4",
+   "kind": "npc",
+   "position": [
+    -13.9,
+    0,
+    -41
+   ],
+   "yaw": 0,
+   "data": {
+    "station": 4
+   }
+  },
+  {
+   "id": "station-5",
+   "kind": "npc",
+   "position": [
+    -2.2,
+    0,
+    -42.9
+   ],
+   "yaw": 0,
+   "data": {
+    "station": 5
+   }
+  },
+  {
+   "id": "station-6",
+   "kind": "npc",
+   "position": [
+    4.2,
+    0,
+    -44.3
+   ],
+   "yaw": 0,
+   "data": {
+    "station": 6
+   }
+  },
+  {
+   "id": "station-7",
+   "kind": "npc",
+   "position": [
+    -7,
+    0,
+    -45.1
+   ],
+   "yaw": 0,
+   "data": {
+    "station": 7
+   }
+  },
+  {
+   "id": "station-8",
+   "kind": "npc",
+   "position": [
+    -11.6,
+    0,
+    -48.3
+   ],
+   "yaw": 0,
+   "data": {
+    "station": 8
+   }
+  },
+  {
+   "id": "station-9",
+   "kind": "npc",
+   "position": [
+    1.8,
+    0,
+    -49.7
+   ],
+   "yaw": 0,
+   "data": {
+    "station": 9
+   }
+  },
+  {
+   "id": "station-10",
+   "kind": "npc",
+   "position": [
+    -4.4,
+    0,
+    -50.5
+   ],
+   "yaw": 0,
+   "data": {
+    "station": 10
+   }
+  },
+  {
+   "id": "station-11",
+   "kind": "npc",
+   "position": [
+    -14,
+    0,
+    -54.4
+   ],
+   "yaw": 0,
+   "data": {
+    "station": 11
+   }
+  },
+  {
+   "id": "station-12",
+   "kind": "npc",
+   "position": [
+    -7.8,
+    0,
+    -54.2
+   ],
+   "yaw": 0,
+   "data": {
+    "station": 12
+   }
+  },
+  {
+   "id": "station-13",
+   "kind": "npc",
+   "position": [
+    4.8,
+    0,
+    -56.8
+   ],
+   "yaw": 0,
+   "data": {
+    "station": 13
+   }
+  },
+  {
+   "id": "station-14",
+   "kind": "npc",
+   "position": [
+    0.2,
+    0,
+    -58.1
+   ],
+   "yaw": 0,
+   "data": {
+    "station": 14
+   }
+  },
+  {
+   "id": "station-15",
+   "kind": "npc",
+   "position": [
+    -10.7,
+    0,
+    -60.2
+   ],
+   "yaw": 0,
+   "data": {
+    "station": 15
+   }
+  },
+  {
+   "id": "station-16",
+   "kind": "npc",
+   "position": [
+    -5.8,
+    0,
+    -61.7
+   ],
+   "yaw": 0,
+   "data": {
+    "station": 16
+   }
+  },
+  {
+   "id": "station-17",
+   "kind": "npc",
+   "position": [
+    -13.8,
+    0,
+    -65.2
+   ],
+   "yaw": 0,
+   "data": {
+    "station": 17
+   }
+  },
+  {
+   "id": "station-18",
+   "kind": "npc",
+   "position": [
+    3.7,
+    0,
+    -64.4
+   ],
+   "yaw": 0,
+   "data": {
+    "station": 18
+   }
+  },
+  {
+   "id": "station-19",
+   "kind": "npc",
+   "position": [
+    -1.4,
+    0,
+    -66.1
+   ],
+   "yaw": 0,
+   "data": {
+    "station": 19
+   }
+  }
+ ]
+}

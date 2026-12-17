@@ -10,7 +10,7 @@ Choose **1v1** (*1 gegen 1*) to play a friend. The host picks a map or lets the 
 
 ## Creating maps and props in Forma
 
-Build all new maps and props in **Forma**. Keep static placements, colliders, lighting and environment settings in the Forma world. Use the Game Bridge to sync exports and pin revisions. The game loads the exported worlds for [Frostwerk](FROSTWERK.md) and [Momiji](MOMIJI.md). Cala Sol still uses the legacy Hafen map.
+Build all new maps and props in **Forma**. Keep static placements, colliders, lighting and environment settings in the Forma world. Use the Game Bridge to sync exports and pin revisions. The game loads the exported worlds for [Frostwerk](FROSTWERK.md), [Momiji](MOMIJI.md) and [Cala Sol](HAFEN.md).
 
 Read the [project rules](AGENTS.md) and [Forma workflow](docs/FORMA-WORKFLOW.md) before editing a world. The [migration notes](docs/FORMA-MIGRATION.md) track the remaining work.
 

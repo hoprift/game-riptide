@@ -1,12 +1,12 @@
 # Migration der Maps nach Forma
 
-Stand 2026-12-16 · Forma 1.2.0 · Regeln: [AGENTS.md](../AGENTS.md) · Ablauf: [FORMA-WORKFLOW.md](FORMA-WORKFLOW.md)
+Stand 2026-12-17 · Forma 1.3.0 · Regeln: [AGENTS.md](../AGENTS.md) · Ablauf: [FORMA-WORKFLOW.md](FORMA-WORKFLOW.md)
 
 | Map | Status | Forma-Welt | Paket | Legacy-Befunde |
 | --- | --- | --- | --- | --- |
 | Momiji | migriert | `sh-momiji@4` | `public/worlds/momiji/` | 0 (64 entfernt) |
 | Frostwerk | migriert | `sh-frostwerk@5` | `public/worlds/frostwerk/` | 0 (53 entfernt) |
-| Hafen (Solo-Karte) | Legacy, Forma-Erweiterungen nötig | – | – | 99 (`map.js`, `range.js`, `props.js`) |
+| Hafen (Solo-Karte) | migriert | sh-hafen@2 | public/worlds/hafen/ | 0 (99 entfernt) |
 | sonstige | – | – | – | 0 (`batchScenery` entfernt) |
 
 Gesicherte Stände: Git-Tags `forma-pre-momiji-migration` und `forma-pre-frostwerk-migration` (beide 19b5580).
@@ -58,45 +58,9 @@ Migriert mit Forma 1.2 über die Game Bridge. Revisionen, Laufzeit-Ausnahmen, Ab
 
 Die vier offenen Punkte des Dry Runs sind gelöst: Lift als Prop mit Wegpunkt-Marker und Ausnahme `frostwerk-lift`; Shader von `object:4` als Ausnahme `frostwerk-aurora-sky` auf dem neuen Kuppel-Asset; die Abweichung waren die Sterne (`Points`), jetzt Ausnahme `frostwerk-stars` mit Daten im Marker; die Rohblöcke sind Blöcke, die verformten Berge ein geprüftes und freigegebenes Mesh. Dabei fielen drei Forma-Lücken auf und wurden in Forma behoben (verformte Primitive, Vertexfarben-Bündelung, `props.glb` ohne Revision).
 
-## Hafen (Dry Run)
+## Hafen · Cala Sol
 
-Aktuelle Analyse mit Migrationsplan: Formas [TASKS.md, Hafen-Analyse](../../agent-threejs-os/TASKS.md). Wichtigster Befund: Die 2 353 Entwurfs-Meshes sind 1 350 Laub-Ikosaeder und 1 001 Dodekaeder-Felsen, also zwei Grundformen; mit Polyeder-Blockformen in Forma werden daraus gebündelte Blöcke.
-
-### Benchmark mit Forma 1.3 (2026-12-16, keine Migration)
-
-Ein Dry-Run-Import des Hafens, exportiert mit und ohne automatisches Batching und gerendert mit `progress/hafen-benchmark.mjs` (9 Ansichten, Ergebnisse unter `progress/hafen-benchmark/`):
-
-| | Spielcode | Forma `batching: off` | Forma `auto` |
-| --- | --- | --- | --- |
-| Draw Calls Welt mit Zielscheiben | 26 | 2 373 | 25 |
-| Dreiecke | 173 520 | 169 376 | 169 376 |
-| `world.glb` | – | 16,4 MB | 10,7 MB |
-| Laden | 380 ms | 286 ms | 148 ms |
-| Collider | 156 | 156 exakt | 156 exakt |
-
-Punkte 1 bis 3 der Liste unten sind in Forma umgesetzt:
-- Felsen und Laub werden zu zwei instanzierten Batches.
-- Die Canvas-Pflastertextur wird ein Textur-Asset, das im Paket eingebettet ist.
-- Die 6 Zielscheiben aus `createRange` werden Marker `kind: "object"` (mit `radius`, `baseX`, `travel`) und dynamische Gruppen; das Spiel bewegt sie nach der Migration mit `world.group(marker.data.group)`. `createProps` ist in `forma.config.json` als `returns: "reference"` deklariert (nur für Sichtprüfungen, bleibt statisch).
-
-Drei Import-Fehler aus dem ersten Lauf sind ebenfalls behoben: der Himmelsverlauf, die Rinnen an den Hauswänden und der Schatten auf dem Wasser.
-
-Gegenüber dem Spielcode weichen noch 0–3,6 % der Pixel ab, vorher waren es 3–28 %; der Vergleich zeigt jetzt auch die Zielscheiben (Ansicht `8-range` 0,9 %). Details: Forma [docs/PERFORMANCE.md](../../agent-threejs-os/docs/PERFORMANCE.md#hafen-benchmark-130).
-
-```
-node progress/hafen-benchmark.mjs capture legacy legacy
-node progress/hafen-benchmark.mjs capture forma-auto <forma-export-ordner> auto
-node progress/hafen-benchmark.mjs compare legacy forma-auto
-```
-
-<a id="hafen-analyse"></a>Frühere Zahlen:
-
-7/7 Assets verifiziert, 24 Props, 6 027 Blöcke, 2 353 Entwurfs-Meshes (Felsen), 156 Collider. Der Import wäre geometrisch vollständig, aber nicht abnahmefähig. Folgende Erweiterungen kommen zuerst in Forma:
-
-1. **Bündelung im Export:** geschätzt 2 365 Draw Calls gegen heute 15 Meshes und 11 instanzierte Meshes. Entwurfs-Meshes und Blöcke müssen je Material zusammengefasst werden.
-2. **Prozedurale Texturen:** Canvas-Texturen werden gemeldet, aber nicht übernommen. Sie brauchen ein Asset-Texturformat.
-3. **Dynamische Rückgaben:** `createRange` und `createProps` geben Laufzeitobjekte wie Zielscheiben zurück. Diese gehören als Marker in die Welt.
-4. **Unvollständige Merges:** Zwei zusammengeführte Geometrien sind nur teilweise in Primitive zerlegbar (bis zu 26 % rohe Vertices). Sie bleiben als Entwurfs-Meshes erhalten.
+[Hafen](../HAFEN.md) lädt das reproduzierbare Paket über map.js. Die 20 Stationen, sechs dynamischen Gruppen, zwei Lichter und alle 156 Collider stammen aus Forma. Der Export mit automatischer Bündelung umfasst 25 Draw Calls einschließlich der Scheiben. Der Import bewahrt die Rohgeometrie als Entwurf. Die vorherige Implementierung liegt in 0c434d5.
 
 ## Grenzen
 

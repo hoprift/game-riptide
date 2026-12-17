@@ -5,10 +5,8 @@ import {createHitEffects} from './hit-effects.js'
 import * as T from 'three'
 import {createLobby} from './lobby.js'
 import {createMap} from './map.js'
-import {createRange,stations} from './range.js'
 import {createHolograms,updateTargets,updateDiscs} from './training.js'
 import {createSight} from './sight.js'
-import {createProps} from './props.js'
 import {createMovement} from './movement.js'
 import {createCameraFeel} from './camera-feel.js'
 import {createAvatar} from './avatar.js'
@@ -44,25 +42,11 @@ function resize(){
 }
 resize()
 addEventListener('resize',resize)
-const sun=new T.DirectionalLight(0xffefd7,2)
-sun.position.set(-18,27,17)
-sun.castShadow=true
-Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28,near:.1,far:80})
-sun.shadow.mapSize.set(2048,2048)
-sun.shadow.normalBias=.02
-scene.add(sun,sun.target,new T.HemisphereLight(0xcbefff,0xfac7a0,1.72))
 const fill=new T.DirectionalLight(0xfff4db,2.1)
 fill.position.set(-2,4,1)
 hands.add(fill,new T.HemisphereLight(0xeafaff,0xd7b5a3,1.8))
-const boxes=[]
-function solid(x,y,z,w,h,d){
-  boxes.push(new T.Box3().setFromCenterAndSize(new V(x,y,z),new V(w,h,d)))
-}
-await createMap(scene,solid)
-const discs=createRange(scene,solid)
-const walls=boxes.slice()
-const props=await createProps(scene,solid)
-const visibility=createSight(walls,props)
+const {sun,boxes,discs,stations,visibility}=await createMap(scene)
+const sunOffset=sun.position.z-sun.target.position.z
 let player=createMovement(boxes)
 const avatar=createAvatar(), sound=createAudio(),hud=createHUD()
 const duelCues=createDuelCues(sound.play)
@@ -537,7 +521,7 @@ function animate(dt){
   },aim)
   const {velocity:v,position:p,grounded,slide,crouch,sneak,silent,mantle,land}=player
   sun.target.position.z=Math.min(0,Math.round(p.z/4)*4+4)
-  sun.position.z=17+sun.target.position.z
+  sun.position.z=sunOffset+sun.target.position.z
   loadout.update(dt)
   const {index,reload,draw}=loadout
   const speed=Math.hypot(v.x,v.z)

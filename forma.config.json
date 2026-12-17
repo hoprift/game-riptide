@@ -115,11 +115,9 @@
     {
       "id": "hafen",
       "name": "Cala Sol (Hafen, Shooting Range)",
-      "status": "legacy",
+      "status": "migrated",
       "modules": [
-        "map.js",
-        "range.js",
-        "props.js"
+        "map.js"
       ],
       "capture": {
         "steps": [
@@ -154,8 +152,14 @@
           0,
           1,
           9
-        ]
-      }
+        ],
+        "legacyRef": "0c434d5e6343d747a26ec01df900995038f13dbb"
+      },
+      "world": {
+        "id": "sh-hafen",
+        "revision": 2
+      },
+      "pack": "public/worlds/hafen"
     }
   ],
   "qualityProfiles": {
@@ -239,9 +243,9 @@
         "momiji.js",
         "frostwerk.js",
         "map.js",
-        "props.js",
         "range.js",
-        "duel.js"
+        "duel.js",
+        "props.js"
       ],
       "runtime": {
         "avatar.js": "Animated player and opponent characters",
