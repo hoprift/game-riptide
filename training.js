@@ -1,3 +1,4 @@
+import {shooter_training} from './kern.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {createAvatar} from './avatar.js'
@@ -47,35 +48,98 @@ export function createHolograms(scene,stations){
   })
 }
 
-export function updateTargets(targets,dt,time,player,burst){
-  for(const t of targets){
-    const {bot,z,i,badge}=t
-    if(t.wait){
-      t.wait=Math.max(0,t.wait-dt)
-      if(t.wait)continue
-      t.hp=100
-      burst(bot.root.position,14,0xff7650)
-    }
-    bot.root.visible=true
-    const d2=bot.root.position.distanceToSquared(player)
-    if(d2<12*12)bot.root.geometry=t.near
-    else if(d2>14*14)bot.root.geometry=t.far
+// Reuse a single packed row buffer for each range, regardless of station count.
+const buffers=new WeakMap()
+function frame(items,stride,dt,time,player){
+  const length=4+items.length*stride
+  let data=buffers.get(items)
+  if(data?.length!==length){
+    data=new Float64Array(length)
+    buffers.set(items,data)
+  }
+  data[0]=dt
+  data[1]=time
+  data[2]=player.x
+  data[3]=player.z
+  return data
+}
 
-    bot.root.rotation.y=Math.atan2(bot.root.position.x-player.x,z-player.z)
-    badge.rotation.y=time*2
-    badge.position.y=2.07+.05*Math.sin(time*4+i)
+export function updateTargets(targets,dt,time,player,burst){
+  const data=frame(targets,6,dt,time,player)
+  let n=4
+  for(const t of targets){
+    data[n]=t.bot.root.position.x
+    data[n+1]=t.z
+    data[n+2]=t.hp
+    data[n+3]=t.wait
+    n+=6
+  }
+  if(!shooter_training(0,data))throw Error('Ungültiger Trainingszustand')
+  n=4
+  for(const t of targets){
+    const {bot,i,badge}=t
+    t.hp=data[n+2]
+    t.wait=data[n+3]
+    bot.root.visible=!t.wait
+    if(data[n+5])burst(bot.root.position,14,0xff7650)
+    if(!t.wait){
+      const d2=bot.root.position.distanceToSquared(player)
+      if(d2<12*12)bot.root.geometry=t.near
+      else if(d2>14*14)bot.root.geometry=t.far
+      bot.root.rotation.y=data[n+4]
+      badge.rotation.y=time*2
+      badge.position.y=2.07+.05*Math.sin(time*4+i)
+    }
+    n+=6
   }
 }
 
 export function updateDiscs(discs,dt,time,player){
-  discs.forEach((disc,i)=>{
+  const data=frame(discs,8,dt,time,player)
+  let n=4
+  for(const disc of discs){
     const {root}=disc
-    const {baseX,travel}=root.userData
     disc.baseY??=root.position.y
-    disc.wait=Math.max(0,(disc.wait||0)-dt)
+    data[n]=root.userData.baseX
+    data[n+1]=disc.baseY
+    data[n+2]=root.position.z
+    data[n+3]=root.userData.travel
+    data[n+4]=disc.wait??0
+    n+=8
+  }
+  if(!shooter_training(1,data))throw Error('Ungültiger Scheibenzustand')
+  n=4
+  for(const disc of discs){
+    const {root}=disc
+    disc.wait=data[n+4]
     root.visible=!disc.wait
-    root.position.x=baseX+travel*Math.sin(time*.83+i*1.7)
-    root.position.y=disc.baseY+.12*Math.sin(time*1.6+i)
-    root.rotation.y=Math.atan2(player.x-root.position.x,player.z-root.position.z)
-  })
+    root.position.x=data[n+5]
+    root.position.y=data[n+6]
+    root.rotation.y=data[n+7]
+    n+=8
+  }
+}
+
+const hit=new Float64Array(6)
+export function hitTarget(target,amount,score){
+  hit[0]=target.hp
+  hit[1]=target.wait
+  hit[2]=amount
+  hit[3]=score
+  if(!shooter_training(2,hit))return null
+  target.hp=hit[0]
+  target.wait=hit[1]
+  target.bot.root.visible=!target.wait
+  return {score:hit[3],damage:hit[4],killed:!!hit[5]}
+}
+
+export function hitDisc(disc,offset,score){
+  hit[0]=disc.radius
+  hit[1]=disc.wait??0
+  hit[2]=offset
+  hit[3]=score
+  if(!shooter_training(3,hit))return null
+  disc.wait=hit[1]
+  disc.root.visible=!disc.wait
+  return {score:hit[3],center:!!hit[5]}
 }

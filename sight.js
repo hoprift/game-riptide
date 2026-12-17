@@ -1,7 +1,15 @@
 import {Box3, Matrix4, Mesh, Ray, Raycaster, Vector3} from 'three'
 
-// Only nearby cover can veto a shoulder-camera shot. Distant gaps use the reticle ray.
-const PEEK_DISTANCE=1.5
+import {shooter_sight} from './kern.js'
+
+function resolve(op,data){
+  if(!shooter_sight(op,data))throw Error('Ungültige Sichtabfrage')
+}
+function header(data,ray,limit){
+  ray.origin.toArray(data)
+  ray.direction.toArray(data,3)
+  data[6]=limit
+}
 
 // Static scenery shares geometry with the rendered instances. Narrow the search
 // with world-space bounds, then test only the triangles on the ray.
@@ -62,11 +70,22 @@ export function createSight(walls,props,include){
       hits.length=0
     }
   }
+  let cover=new Float64Array(0), candidates=new Float64Array(137)
+  const veto=new Float64Array(2)
   function obstacle(ray,limit){
-    for(const wall of walls)limit=Math.min(distance(ray,wall),limit)
-    if(ray.direction.y<0)limit=Math.min(limit,-ray.origin.y/ray.direction.y)
+    // Repack live Forma bounds, including in-place changes after a map reload.
+    const size=7+6*walls.length
+    if(cover.length!==size)cover=new Float64Array(size)
+    header(cover,ray,limit)
+    let offset=7
+    for(const wall of walls){
+      wall.min.toArray(cover,offset)
+      wall.max.toArray(cover,offset+3)
+      offset+=6
+    }
+    resolve(0,cover)
     cast.ray.copy(ray)
-    cast.far=limit
+    cast.far=cover[6]
     if(tree)visit(tree)
     return cast.far
   }
@@ -74,47 +93,63 @@ export function createSight(walls,props,include){
   // Both HUD and impacts use the same camera point and avatar visibility check.
   const normal=new Vector3()
   function trace(ray,eye,targets,discs=[]){
-    let limit=obstacle(ray,125),victim=null,disc=null,head=false
-    for(const target of targets){
+    const limit=obstacle(ray,125)
+    header(candidates,ray,limit)
+    let offset=9
+    function reserve(){
+      if(offset===candidates.length){
+        const next=new Float64Array(2*candidates.length-9)
+        next.set(candidates)
+        candidates=next
+      }
+    }
+    // Three.js provides posed triangle intersections. Kern resolves visibility,
+    // target discs, ordering and the hit zone in one batch.
+    for(let i=0;i<targets.length;i++){
+      const target=targets[i]
       const {root,hitMeshes}=target.bot
       if(target.wait||!root.visible)continue
       root.updateWorldMatrix(true,true)
       for(const mesh of hitMeshes){
         if(!mesh.visible||mesh.parent?.visible===false)continue
         mesh.raycast(cast,hits)
+        const ranges=mesh.geometry.userData.headFaces
         for(const hit of hits){
-          if(hit.distance>=limit)continue
-          cast.far=limit=hit.distance
-          victim=target
-          // Holograms merge the same body parts into one mesh per detail level.
-          const ranges=mesh.geometry.userData.headFaces
-          head=ranges?ranges.some(([a,b])=>hit.faceIndex>=a&&hit.faceIndex<b):mesh.parent.name==='head'
+          reserve()
+          const isHead=ranges?ranges.some(([a,b])=>hit.faceIndex>=a&&hit.faceIndex<b):mesh.parent.name==='head'
+          candidates[offset]=i+1
+          candidates[offset+1]=hit.distance
+          candidates[offset+2]=Number(isHead)
+          offset+=8
         }
         hits.length=0
       }
     }
-    for(const plate of discs){
+    for(let i=0;i<discs.length;i++){
+      const plate=discs[i]
       if(plate.wait)continue
-      normal.set(0,0,1).applyQuaternion(plate.root.quaternion)
-      const dot=ray.direction.dot(normal)
-      if(Math.abs(dot)<1e-6)continue
-      const center=plate.root.position
-      const d=tmp.subVectors(center,ray.origin).dot(normal)/dot
-      if(d<0||d>=limit||ray.at(d,tmp).distanceToSquared(center)>plate.radius**2)continue
-      limit=d
-      victim=null
-      head=false
-      disc=plate
+      reserve()
+      candidates[offset]=-i-1
+      plate.root.position.toArray(candidates,offset+1)
+      normal.set(0,0,1).applyQuaternion(plate.root.quaternion).toArray(candidates,offset+4)
+      candidates[offset+7]=plate.radius
+      offset+=8
     }
-    const impact=ray.at(limit,new Vector3())
+    resolve(1,candidates.subarray(0,offset))
+    const id=candidates[7],head=candidates[8]===1
+    const victim=id>0?targets[id-1]:null,disc=id<0?discs[-id-1]:null
+    const impact=ray.at(candidates[6],new Vector3())
     if(eye){
       path.origin.copy(eye)
       path.direction.subVectors(impact,eye)
       const length=path.direction.length()
       path.direction.normalize()
-      const reach=Math.min(length,PEEK_DISTANCE)
+      const reach=Math.min(length,1.5)
       const block=obstacle(path,reach)
-      if(block<reach&&block+.002<length){
+      veto[0]=length
+      veto[1]=block
+      resolve(2,veto)
+      if(veto[1]){
         path.at(block,impact)
         return {impact,victim:null,blocked:true}
       }

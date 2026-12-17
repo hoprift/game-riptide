@@ -5,7 +5,7 @@ import {createHitEffects} from './hit-effects.js'
 import * as T from 'three'
 import {createLobby} from './lobby.js'
 import {createMap} from './map.js'
-import {createHolograms,updateTargets,updateDiscs} from './training.js'
+import {createHolograms,updateTargets,updateDiscs,hitDisc,hitTarget} from './training.js'
 import {createSight} from './sight.js'
 import {createMovement} from './movement.js'
 import {createCameraFeel} from './camera-feel.js'
@@ -463,10 +463,10 @@ function pulse(index,angle,paths){
   const distance=victim?player.position.distanceTo(victim.bot.root.position):eye.distanceTo(impact)
   if(!damageAt(index,distance,true))return
   if(disc){
-    disc.wait=1.3
-    disc.root.visible=false
-    discHits++
-    hud.discHit(eye.distanceTo(impact),impact.distanceTo(disc.root.position)<disc.radius*.19)
+    const result=hitDisc(disc,impact.distanceTo(disc.root.position),discHits)
+    if(!result)return
+    discHits=result.score
+    hud.discHit(eye.distanceTo(impact),result.center)
     sound.play('hit',index)
     burst(impact,28,0xffc951)
     return
@@ -486,14 +486,10 @@ function pulse(index,angle,paths){
     party.publish({type:'hit',index,head,sequence})
     return
   }
-  const damage=Math.min(victim.hp,amount)
-  victim.hp-=damage
-  const killed=victim.hp<=0
-  if(killed){
-    kills++
-    victim.wait=2.4
-    victim.bot.root.visible=false
-  }
+  const result=hitTarget(victim,amount,kills)
+  if(!result)return
+  const {damage,killed}=result
+  kills=result.score
   const streak=hud.hit(killed,head)
   sound.play(killed?'kill':'hit',{head,streak})
   hitEffects.impact(impact,killed,head,damage,victim.bot.root.position)

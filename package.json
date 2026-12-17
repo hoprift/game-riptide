@@ -19,7 +19,14 @@
   "author": "",
   "license": "ISC",
   "type": "module",
+  "imports": {
+    "#kern-source": {
+      "node": "./kern-node.js",
+      "default": "./kern-browser.js"
+    }
+  },
   "dependencies": {
+    "@kern/runtime": "file:vendor/kern-runtime-0.12.0.tgz",
     "playwright": "^1.66.0",
     "three": "^0.187.0",
     "vite": "^8.4.3"

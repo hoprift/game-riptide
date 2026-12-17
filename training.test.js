@@ -9,7 +9,7 @@ const {stations,discs}=createRange({markers,group:id=>{
   root.position.fromArray(markers.find(m=>m.data?.group===id).position)
   return root
 }})
-import {createHolograms,updateTargets,updateDiscs} from './training.js'
+import {createHolograms,updateTargets,updateDiscs,hitDisc,hitTarget} from './training.js'
 import {createSight} from './sight.js'
 
 test('Both hologram detail levels exclude the badge and gaps beside the head',()=>{
@@ -68,4 +68,33 @@ test('Gallery discs reject corners and stay inactive until respawn',()=>{
   updateDiscs(discs,.02,0,eye)
   assert.ok(d.root.visible)
   assert.equal(hit(),d)
+})
+
+test('Kern caps damage and scores each target only once per life',()=>{
+  const [actor]=createHolograms(new Scene(),[[0,0]])
+  assert.deepEqual(hitTarget(actor,60,4),{score:4,damage:60,killed:false})
+  assert.deepEqual(hitTarget(actor,60,4),{score:5,damage:40,killed:true})
+  assert.equal(hitTarget(actor,60,5),null)
+  assert.equal(actor.wait,2.4)
+  assert.equal(actor.bot.root.visible,false)
+})
+
+test('Kern moves gallery discs from their authored poses and scores the center separately',()=>{
+  const plates=discs.map(d=>({root:d.root.clone(),radius:d.radius}))
+  const player=new Vector3(3,0,4)
+  const base=plates.map(d=>d.root.position.y)
+  for(const time of [0,.5,1.5,8]){
+    updateDiscs(plates,1/60,time,player)
+    for(const [i,{root}] of plates.entries()){
+      const {baseX,travel}=root.userData
+      assert.ok(Math.abs(root.position.x-(baseX+travel*Math.sin(time*.83+i*1.7)))<1e-10)
+      assert.ok(Math.abs(root.position.y-(base[i]+.12*Math.sin(time*1.6+i)))<1e-10)
+    }
+  }
+  const [d]=plates
+  assert.equal(hitDisc(d,d.radius*1.1,0),null)
+  assert.deepEqual(hitDisc(d,0,0),{score:1,center:true})
+  assert.equal(hitDisc(d,0,1),null)
+  updateDiscs(plates,1.3,1.3,player)
+  assert.deepEqual(hitDisc(d,d.radius*.19,1),{score:2,center:false})
 })

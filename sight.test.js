@@ -90,3 +90,27 @@ test('Offset camera can see around cover but the avatar is blocked until clear',
   const face=new Ray(new V(-1,1.6,3),new V(0,0,-1))
   assert.equal(trace(face,new V(-1.5,1.6,1),[]).blocked,false)
 })
+
+test('Kern preserves nearest disc, cover precedence and live collider changes across batch sizes',()=>{
+  const walls=[]
+  const sight=createSight(walls,new Group())
+  const ray=new Ray(new V(0,1.65,5),new V(0,0,-1))
+  const bot=target(0,-4)
+  const plates=Array.from({length:48},(_,i)=>{
+    const root=new Group()
+    root.position.set(0,1.65,i/16)
+    return {root,radius:.4}
+  })
+  const hit=()=>sight.trace(ray,null,[bot],plates)
+  assert.equal(hit().disc,plates.at(-1))
+  assert.equal(hit().head,false)
+  const wall=new Box3(new V(-1,0,3),new V(1,2,4))
+  walls.push(wall)
+  assert.equal(hit().disc,null)
+  assert.equal(hit().impact.z,4)
+  wall.translate(new V(2,0,0))
+  assert.equal(hit().disc,plates.at(-1))
+  plates.length=0
+  assert.equal(hit().victim,bot)
+  assert.equal(hit().head,true)
+})

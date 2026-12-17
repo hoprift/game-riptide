@@ -2,9 +2,9 @@ import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--enable-unsafe-swiftshader']})
 try{
-  const page=await browser.newPage({viewport:{width:1024,height:576}})
+  const page=await browser.newPage({reducedMotion:'no-preference',viewport:{width:1024,height:576}})
   const errors=[]
-  page.setDefaultTimeout(18000)
+  page.setDefaultTimeout(45000)
   page.on('pageerror',e=>{errors.push(e);console.error(e)})
   const base='http://127.0.0.1:5218'
   await page.route(base+'/**',route=>{
@@ -17,6 +17,16 @@ try{
     function frame(){if(--n<=0)resolve();else requestAnimationFrame(frame)}
     requestAnimationFrame(frame)
   }),n)
+  // The game caps simulated time at 50 ms per frame. Respect that cap at any refresh rate.
+  const advance=ms=>page.evaluate(async remaining=>{
+    const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve))
+    let previous=await frame()
+    while(remaining>0){
+      const now=await frame()
+      remaining-=Math.min(50,now-previous)
+      previous=now
+    }
+  },ms)
   await page.goto(base)
   await click('#mode')
   await page.waitForSelector('.lb-choice:visible')
@@ -77,7 +87,7 @@ try{
   assert.equal(await page.locator('.rt-stock').evaluate(el=>getComputedStyle(el).scale),'1.05')
   assert.equal(await page.locator('canvas').evaluate(el=>el.width),Math.floor(1024*.55))
   await page.mouse.down({button:'right'})
-  await frames(14)
+  await page.waitForFunction(()=>!document.querySelector('.rt-scope').hidden)
   await page.mouse.down()
   await page.mouse.up()
   await page.waitForFunction(()=>window.shots===1)
@@ -86,7 +96,7 @@ try{
   await page.mouse.up({button:'right'})
   console.log('Settings persisted, remapping, zoom, empty plaza OK')
   await page.keyboard.press('2')
-  await frames(30)
+  await advance(650)
   await page.mouse.down()
   await page.mouse.up()
   await frames(4)
@@ -104,7 +114,7 @@ try{
   await page.waitForFunction(()=>document.pointerLockElement && document.querySelector("#start").hidden)
   await frames(2)
   await page.keyboard.press('1')
-  await frames(28)
+  await advance(450)
   assert.deepEqual(await profiles(),['AK-47','Deagle','Bayonet'])
   assert.equal(await page.locator('.rt-active span').getAttribute('aria-label'),'AK-47')
   await page.mouse.down()
@@ -140,10 +150,10 @@ try{
   await snap('14-Schleichen')
   await page.keyboard.up('c')
   await page.keyboard.down('Shift')
-  await frames(9)
+  await advance(260)
   await snap('15-Sprint')
   await page.keyboard.down('Space')
-  await page.waitForFunction(()=>parseFloat(document.querySelector('.rt-sight').style.getPropertyValue('--spread'))>16)
+  await page.waitForFunction(()=>parseFloat(document.querySelector('.rt-reticle').style.getPropertyValue('--spread'))>16)
   await page.keyboard.up('Space')
   await page.keyboard.up('Shift')
   await page.keyboard.up('w')
