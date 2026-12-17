@@ -1,5 +1,8 @@
 import {Box3, Matrix4, Mesh, Ray, Raycaster, Vector3} from 'three'
 
+// Only nearby cover can veto a shoulder-camera shot. Distant gaps use the reticle ray.
+const PEEK_DISTANCE=1.5
+
 // Static scenery shares geometry with the rendered instances. Narrow the search
 // with world-space bounds, then test only the triangles on the ray.
 function propTree(root){
@@ -104,8 +107,9 @@ export function createSight(walls,props){
       path.direction.subVectors(impact,eye)
       const length=path.direction.length()
       path.direction.normalize()
-      const block=obstacle(path,length)
-      if(block+.002<length){
+      const reach=Math.min(length,PEEK_DISTANCE)
+      const block=obstacle(path,reach)
+      if(block<reach&&block+.002<length){
         path.at(block,impact)
         return {impact,victim:null,blocked:true}
       }

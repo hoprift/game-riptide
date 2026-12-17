@@ -55,6 +55,24 @@ test('Cart openings pass rays in both orientations, but roof, posts and counter 
   }
 })
 
+test('A distant gap follows the crosshair even when the offset eye line clips its edge',()=>{
+  const left=new Box3(new V(-3,0,-5),new V(0,3,-4))
+  const right=new Box3(new V(.5,0,-5),new V(3,3,-4))
+  const {trace}=createSight([left,right],new Group())
+  const bot=target(.15,-16)
+  const eye=new V(-.5,1.6,0)
+  const ray=new Ray(new V(.15,1.75,1.49),new V(0,0,-1))
+  const hit=trace(ray,eye,[bot])
+  assert.equal(hit.blocked,false)
+  assert.equal(hit.victim,bot)
+  assert.equal(trace(ray,eye,[]).blocked,false)
+  ray.origin.x=-.01
+  const edge=trace(ray,eye,[bot])
+  assert.equal(edge.victim,null)
+  assert.equal(edge.impact.z,-4)
+  assert.equal(edge.blocked,false)
+})
+
 test('Offset camera can see around cover but the avatar is blocked until clear',()=>{
   const wall=new Box3(new V(-2,0,-1),new V(0,2,0))
   const {trace}=createSight([wall],new Group())
