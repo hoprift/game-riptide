@@ -1,3 +1,4 @@
+mod wire;
 use axum::{
     Router,
     extract::{
@@ -411,7 +412,7 @@ fn leave(rooms: &mut Rooms, code: &str, id: &str) {
 fn request(rooms: &mut Rooms, party: &mut Option<String>, id: &str, tx: &Tx, v: Value) -> Outcome {
     match v["type"].as_str() {
         Some("ping") => {
-            let _ = tx.try_send(json!({"type":"pong","at":v["at"]}).to_string());
+            let _ = tx.try_send(json!({"type":"pong","at":v["at"],"controls":1}).to_string());
         }
         Some("leave") => {
             if let Some(code) = party.take() {
@@ -571,6 +572,7 @@ async fn session(mut socket: WebSocket, rooms: Shared) {
         }
         Message::Text(s)=>{
         let Ok(v)=serde_json::from_str::<Value>(&s) else{continue};
+        let Some(v)=wire::expand(v) else{continue};
         let mut locked=rooms.lock().unwrap();
         if let Some(code)=&party && !locked.get(code).is_some_and(|room| room.players.iter().any(|p|p.id==id&&p.tx.same_channel(&tx))){break}
         if let Some(ms)=measured && v["type"]=="pose" && let Some(code)=&party &&

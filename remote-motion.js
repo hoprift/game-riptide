@@ -1,3 +1,4 @@
+import {playbackClock} from '@kern/runtime'
 import {catalog} from './gameplay.js'
 
 // WebSocket preserves order, but adjacent updates can arrive together. Sample
@@ -5,10 +6,12 @@ import {catalog} from './gameplay.js'
 const channels=['x','y','z','pitch','speed','aim','forward','strafe','vertical','land']
 const rounded=[...channels,'yaw','reload','mantle','fire']
 export function createMotionBuffer(){
+  const clock=playbackClock(55)
   const frames=[]
   const out={}
   let offset=Infinity
   function reset(){
+    clock.reset()
     frames.length=0
     offset=Infinity
   }
@@ -30,13 +33,14 @@ export function createMotionBuffer(){
     for(const key of rounded)frame[key]=Number.isFinite(data[key])?data[key]:0
     frame.draw=Number.isFinite(data.draw)?Math.max(0,Math.min(1,data.draw)):1
     frame.emoteTime=Number.isFinite(data.emoteTime)&&data.emoteTime>=0&&data.emoteTime<8?data.emoteTime:undefined
+    clock.observe(stamp,now)
     frames.push(frame)
     if(frames.length>10)frames.shift()
     return true
   }
   function sample(now){
     if(!frames.length)return null
-    const at=now-offset-55
+    const at=clock.sample(now-offset)
     while(frames.length>1&&frames[1].stamp<=at)frames.shift()
     const [a,b]=frames
     Object.assign(out,a)

@@ -1,10 +1,11 @@
+import {correctionWeight} from '@kern/runtime'
 // Input batches and their acknowledgments use the same sequence within a round.
 // Replaying movement must not replay sounds or other one-shot effects.
 export function createPrediction(){
   const outstanding=[]
   const drift=[0,0,0]
   function smooth(position,dt){
-    const decay=Math.exp(-22*dt)
+    const decay=correctionWeight(dt,Math.hypot(...drift),.18)
     position.x+=drift[0]*=decay
     position.y+=drift[1]*=decay
     position.z+=drift[2]*=decay
@@ -23,6 +24,7 @@ export function createPrediction(){
     elapsed=0
   }
   function suspend(){
+    snapshot=undefined
     drift.fill(0)
     outstanding.length=0
     discard()
