@@ -62,23 +62,24 @@ export function createHolograms(scene,stations){
       scene.add(batch)
       return batch
     })
-    const hidden=[]
+    const hidden=[],bound=new T.Sphere()
     targets.batch={
-      begin(){
+      begin(frustum){
         for(const b of batches)b.count=0
-        for(const {bot,badge} of targets){
+        for(const {bot,badge,renderNear} of targets){
           const root=bot.root
           if(!root.visible)continue
+          hidden.push(root)
+          root.visible=false
+          if(frustum&&!frustum.intersectsSphere(bound.set(root.position,3)))continue
           root.updateMatrix()
-          const b=batches[root.geometry===near?0:1]
+          const b=batches[(renderNear??(root.geometry===near))?0:1]
           b.setMatrixAt(b.count++,root.matrix)
           if(badge.visible){
             badge.updateMatrix()
             badge.matrixWorld.multiplyMatrices(root.matrix,badge.matrix)
             batches[2].setMatrixAt(batches[2].count++,badge.matrixWorld)
           }
-          hidden.push(root)
-          root.visible=false
         }
         for(const b of batches){
           b.visible=b.count>0
@@ -114,7 +115,7 @@ function frame(items,stride,dt,time,player){
   return data
 }
 
-export function updateTargets(targets,dt,time,player,burst,constrained=false){
+export function updateTargets(targets,dt,time,player,burst,constrained=false,detail=1){
   const animate=!constrained||!targets.badgeDue||targets.badgeDue(dt,30)
   const data=frame(targets,6,dt,time,player)
   let n=4
@@ -135,8 +136,12 @@ export function updateTargets(targets,dt,time,player,burst,constrained=false){
     if(data[n+5])burst(bot.root.position,14,0xff7650)
     if(!t.wait){
       const d2=bot.root.position.distanceToSquared(player)
-      if(d2<12*12)bot.root.geometry=t.near
-      else if(d2>14*14)bot.root.geometry=t.far
+      // Hit geometry stays independent of frame pressure.
+      if(d2<144)bot.root.geometry=t.near
+      else if(d2>196)bot.root.geometry=t.far
+      if(detail===1)t.renderNear=bot.root.geometry===t.near
+      else if(d2<(12*detail)**2)t.renderNear=true
+      else if(d2>(14*detail)**2)t.renderNear=false
       bot.root.rotation.y=data[n+4]
       if(animate||data[n+5]){
         badge.rotation.y=time*2

@@ -16,13 +16,16 @@ import {createAudio,createDuelCues} from './audio.js'
 import {createHUD} from './hud.js'
 import {createScoreboard} from './scoreboard.js'
 
-import {frameBudget} from '@kern/runtime'
+import {frameBudget,framePacer,detailScale} from '@kern/runtime'
 import {createGraphics} from './graphics.js'
 import {createSettings} from './settings.js'
 import {createEquipment} from './equipment.js'
 import {catalog,damageAt,createRecoil,createLoadout,scatter,spreadAngle,nearMiss} from './gameplay.js'
 
-const budget=frameBudget()
+const budget=frameBudget(),due=framePacer()
+const motion={},pose={}
+let renderTime=0
+const targetRate=cfg=>Math.min(Number(cfg.targetFps),Number(cfg.cap)||Infinity)
 let projectedFov
 let scale=1, ceiling=1, redraw=true
 const V=T.Vector3, damp=T.MathUtils.damp
@@ -116,7 +119,7 @@ function configure(config){
   sound.volumes(config)
   redraw=true
   ceiling=graphics.configure(config)*config.scale
-  const pixelScale=ceiling*budget.sample(performance.now(),Number(config.targetFps))
+  const pixelScale=ceiling*budget.sample(performance.now(),targetRate(config))
   if(scale!==pixelScale){scale=pixelScale;resize()}
   weapons=selectModels(config.variants)
   hud.configure(config,loadout)
@@ -519,7 +522,8 @@ function surfaceAt(p){
   if(world===solo||world.map==='momiji')return 'stone'
   return inLab(p)||p.y>.1?'metal':'snow'
 }
-function animate(dt){
+function animate(dt,drawFrame){
+  renderTime=Math.min(.1,renderTime+dt)
   const emoteTime=danceTime()
   time+=dt
   const live=world===solo||party.live
@@ -574,7 +578,7 @@ function animate(dt){
   if(projectedFov!==camera.fov){camera.updateProjectionMatrix();projectedFov=camera.fov}
   avatar.root.visible=outside
   if(world===solo){
-    updateTargets(targets,dt,time,p,burst,scale<ceiling*.85)
+    updateTargets(targets,dt,time,p,burst,scale<ceiling*.85,detailScale(scale/ceiling))
     updateDiscs(discs,dt,time,p)
   }
   const blocked=outside&&world.visibility.trace(aimRay(),eye,world.targets,world.discs).blocked
@@ -583,9 +587,15 @@ function animate(dt){
   let miss
   if(live&&active&&!mantle&&draw===1&&!reload&&(requested||automatic)&&(cooldown<=0||empty))miss=shoot(angle)
   requested=false
-  const motion={emoteTime,draw,speed,fire,aim,reload,slide,sneak,grounded,vertical:v.y,silent,mantle,land,pitch:pitch+recoil.y,
-    strafe:v.x*Math.cos(yaw)-v.z*Math.sin(yaw),forward:-v.z*Math.cos(yaw)-v.x*Math.sin(yaw)}
-  const pose={...motion,dt,time}
+  motion.emoteTime=emoteTime;motion.draw=draw;motion.speed=speed;motion.fire=fire
+  motion.aim=aim;motion.reload=reload;motion.slide=slide;motion.sneak=sneak
+  motion.grounded=grounded;motion.vertical=v.y;motion.silent=silent;motion.mantle=mantle
+  motion.land=land;motion.pitch=pitch+recoil.y
+  const sin=Math.sin(yaw),cos=Math.cos(yaw)
+  motion.strafe=v.x*cos-v.z*sin
+  motion.forward=-v.z*cos-v.x*sin
+  Object.assign(pose,motion)
+  pose.dt=dt;pose.time=time
   if(outside)avatar.update(pose)
   if(world!==solo)arena.update(dt,time,{...motion,miss,steps,surface:surfaceAt(p),index,yaw,x:p.x,y:p.y,z:p.z},party)
   weapons.forEach(({fp,tp},i)=>{
@@ -600,12 +610,15 @@ function animate(dt){
   camera.updateMatrixWorld()
   hitEffects.update(dt,camera)
   chips.update(dt,scale,camera.position)
+  if(!drawFrame)return
   const focal=innerHeight/(2*Math.tan(camera.fov*Math.PI/360))
   scoreboard.update(world===solo?null:party.state,kills)
   const radius=Math.tan(angle)*focal
   hud.update({loadout,kills,fps,scoped,blocked,discHits,zone:p.z<-28?(p.x>6&&p.z<-33?'GALERIE':'MARKTHALLE'):'ALTSTADT',dx:sight.x*focal,dy:-sight.y*focal,
     spread:Math.min(42,Math.max(0,radius-6)*.65)})
-  graphics.draw(world,camera,dt,indoor,reduceFX?.matches?0:catalog[index].melee?0:fire,aim)
+  const elapsed=renderTime
+  renderTime=0
+  graphics.draw(world,camera,elapsed,indoor,reduceFX?.matches?0:catalog[index].melee?0:fire,aim)
   if(!outside&&!elimination.down&&!scoped&&emoteTime==null){
     renderer.clearDepth()
     renderer.render(hands,catalog[index].melee?bayonetView:view)
@@ -613,8 +626,9 @@ function animate(dt){
 }
 let last=performance.now()
 renderer.setAnimationLoop(now=>{
-  if(active){
-    const value=ceiling*budget.sample(now,Number(settings.value.targetFps))
+  const drawFrame=due(now,active?Number(settings.value.cap):0,redraw)
+  if(active&&drawFrame){
+    const value=ceiling*budget.sample(now,targetRate(settings.value))
     if(Math.abs(scale-value)>.001){scale=value;resize()}
     frames++
     if(now-sampleStart>=500){
@@ -629,7 +643,7 @@ renderer.setAnimationLoop(now=>{
     redraw=false
   }else if(active||equipment.open||redraw||world!==solo){
     if(!active)budget.reset()
-    animate(active||equipment.open||world!==solo?dt:0)
+    animate(active||equipment.open||world!==solo?dt:0,drawFrame)
     redraw=false
   }
   last=now

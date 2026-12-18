@@ -36,7 +36,7 @@ const defaults={
   volSelf:.55,volOpponent:.8,volShots:.85,volMusic:.3,volWorld:.8,volFeedback:1,
   variants:[1,1,1,1,1],
   cameraMotion:matchMedia('(prefers-reduced-motion: reduce)').matches?0:1,
-  targetFps:'0',graphics:'medium',fps:false, ping:false, shadows:true, hudScale:1, scale:1, sensitivity:1, third:false, muted:false,
+  cap:'0',targetFps:'0',graphics:'medium',fps:false, ping:false, shadows:true, hudScale:1, scale:1, sensitivity:1, third:false, muted:false,
   crosshair:{color:'#ffffff', gap:6, length:7, thickness:2, dot:true, outline:true},
   bindings:Object.fromEntries(codes.map(key=>[key,key]))
 }
@@ -54,6 +54,7 @@ function load(){
   try {
     const saved=JSON.parse(localStorage.getItem(storage))
     if(!saved)return cfg
+    if(['0','60','120','144'].includes(saved.cap))cfg.cap=saved.cap
     if(['0','30','60','90','120','144','240'].includes(saved.targetFps))cfg.targetFps=saved.targetFps
     if(['low','medium','high','ultra'].includes(saved.graphics))cfg.graphics=saved.graphics
     if(Array.isArray(saved.variants))cfg.variants=cfg.variants.map((v,i)=>saved.variants[i]===0?0:v)
@@ -136,7 +137,12 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
             <option>120</option><option>144</option><option>240</option>
           </select>
         </label>
-        ${slider('scale')}
+          <label class="ui-label">FPS-Limit
+            <select name="cap" class="ui-button">
+              <option value="0">Aus</option><option>60</option><option>120</option><option>144</option>
+            </select>
+          </label>
+          ${slider('scale')}
         ${slider('cameraMotion')}
         ${toggle('shadows','Dynamische Schatten')}
         <h3 class="ui-label">Spielanzeige</h3>
@@ -252,7 +258,7 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
     if(d.slot!==undefined){cfg.variants[d.slot]=+d.variant;commit()}
     if(d.reset!==undefined){
       const base=structuredClone(defaults)
-      for(const k of [['targetFps','graphics','scale','cameraMotion','hudScale','fps','ping','shadows'],['bindings','sensitivity'],['crosshair'],['variants'],volumes][tab])cfg[k]=base[k]
+      for(const k of [['cap','targetFps','graphics','scale','cameraMotion','hudScale','fps','ping','shadows'],['bindings','sensitivity'],['crosshair'],['variants'],volumes][tab])cfg[k]=base[k]
       commit(tabs[tab]+' zurückgesetzt')
     }
   }

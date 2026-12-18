@@ -26,3 +26,26 @@ test('offscreen culling is render-only and restores visibility even after a rend
   renderer.render=()=>assert.equal(prop.visible,true)
   graphics.draw({scene,scenery},camera,1/60,false,0,0)
 })
+
+test('disc batch preserves transforms and restores original visibility',async()=>{
+  const {discBatch}=await import('./disc-batch.js')
+  const scene=new T.Scene(),material=new T.MeshBasicMaterial()
+  const discs=[1,2,3].map(x=>{
+    const root=new T.Group()
+    root.position.x=x
+    root.add(new T.Mesh(new T.BoxGeometry(),material))
+    scene.add(root)
+    return {root}
+  })
+  discs[1].root.visible=false
+  scene.updateMatrixWorld()
+  const batch=discBatch({scene,discs})
+  batch.begin()
+  const mesh=scene.children.at(-1),matrix=new T.Matrix4()
+  mesh.getMatrixAt(2,matrix)
+  assert.equal(matrix.elements[12],3)
+  assert.equal(mesh.getVisibleAt(1),false)
+  assert.equal(discs[0].root.children[0].visible,false)
+  batch.end()
+  assert.ok(!mesh.visible&&discs[0].root.children[0].visible&&!discs[1].root.visible)
+})

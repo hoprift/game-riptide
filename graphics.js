@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {graphicsProfile,shadowClock} from '@kern/runtime'
+import {discBatch} from './disc-batch.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 
 // Only the view model and reflective surfaces use this off-screen lighting probe.
@@ -38,7 +39,8 @@ export function createGraphics(renderer,hands){
   const lights=[]
   const fogDensity=new WeakMap()
   const frustum=new T.Frustum(),matrix=new T.Matrix4(),sphere=new T.Sphere()
-  const hidden=[],props=[]
+  const hidden=[],props=[],batches=new WeakMap()
+  let gallery
   let quality,probe,root,active,damage=0
   function configure(config){
     quality=graphicsProfile(config.graphics)
@@ -58,6 +60,8 @@ export function createGraphics(renderer,hands){
     const scene=world.scene
     active=scene
     root=world.scenery
+    if(!batches.has(world))batches.set(world,renderer.extensions?.has('WEBGL_multi_draw')?discBatch(world):null)
+    gallery=batches.get(world)
     props.length=0
     root?.traverse(o=>{
       if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh||!o.frustumCulled)return
@@ -121,11 +125,13 @@ export function createGraphics(renderer,hands){
       renderer.setRenderTarget(target)
     }
     try{
-      world.targets?.batch?.begin()
+      gallery?.begin()
+      world.targets?.batch?.begin(renderer.shadowMap.enabled?null:frustum)
       renderer.clear()
       renderer.render(scene,camera)
     }finally{
       world.targets?.batch?.end()
+      gallery?.end()
       for(const o of hidden)o.visible=true
       hidden.length=0
       if(quality.bloom)renderer.setRenderTarget(null)
@@ -140,6 +146,14 @@ export function createGraphics(renderer,hands){
   function prepare(world,camera,view){
     bind(world)
     const jobs=[renderer.compileAsync(world.scene,camera),renderer.compileAsync(hands,view)]
+    if(world.targets?.batch||gallery){
+      root?.updateWorldMatrix(true,true)
+      try{
+        gallery?.begin()
+        world.targets?.batch?.begin()
+        jobs.push(renderer.compileAsync(world.scene,camera))
+      }finally{world.targets?.batch?.end();gallery?.end()}
+    }
     if(quality.bloom)jobs.push(renderer.compileAsync(pass,lens))
     Promise.all(jobs).catch(error=>console.warn('Graphics warmup',error))
   }
