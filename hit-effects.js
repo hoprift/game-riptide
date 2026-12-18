@@ -1,3 +1,4 @@
+import {uploadInstances} from './feedback.js'
 import {BoxGeometry, Color, InstancedMesh, MeshBasicMaterial, Object3D, OctahedronGeometry, Vector3} from 'three'
 
 const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
@@ -65,10 +66,7 @@ function createDissolve(){
     }
     cubes.count=count
     cubes.visible=count>0
-    if(count){
-      cubes.instanceMatrix.needsUpdate=true
-      cubes.instanceColor.needsUpdate=true
-    }
+    uploadInstances(cubes,count)
   }
   return {cubes,start,update,reset}
 }
@@ -139,12 +137,12 @@ export function createHitEffects(){
     position:new Vector3(),velocity:new Vector3(),tint:new Color(),age:0,life:0
   }))
   const palette=[0xfffdf1,0x93dfff,0xffac20,0xff672d,0x46ffe0,0x00b8a7].map(c=>new Color(c))
-  let cursor=0
+  let cursor=0,end=0
   function reset(){
     dissolve.reset()
     numbers.reset()
     batch.visible=false
-    batch.count=cursor=0
+    batch.count=end=cursor=0
     for(const shard of pool)shard.life=0
   }
   reset()
@@ -159,6 +157,7 @@ export function createHitEffects(){
     const n=killed?44:head?12:7
     const phase=Math.random()*Math.PI*2
     for(let i=0;i<n;i++){
+      end=Math.max(end,cursor+1)
       const p=pool[cursor]
       cursor=(cursor+1)%capacity
       p.age=0
@@ -180,13 +179,17 @@ export function createHitEffects(){
     dissolve.update(dt)
     numbers.update(dt,camera)
     let count=0
-    for(const p of pool){
+    const stop=end
+    end=0
+    for(let i=0;i<stop;i++){
+      const p=pool[i]
       if(p.age>=p.life)continue
       p.age+=dt
       if(p.age>=p.life)continue
       p.velocity.y-=dt*(p.chip?14:7)
       p.position.addScaledVector(p.velocity,dt)
       if(p.position.y<0){p.life=0;continue}
+      end=i+1
       const t=p.age/p.life
       const size=1-t*t
       scratch.position.copy(p.position)
@@ -199,10 +202,7 @@ export function createHitEffects(){
     }
     batch.count=count
     batch.visible=count>0
-    if(count){
-      batch.instanceMatrix.needsUpdate=true
-      batch.instanceColor.needsUpdate=true
-    }
+    uploadInstances(batch,count)
   }
   const up=new Vector3(0,1,0),dir=new Vector3()
   return {attach,impact,update,reset}

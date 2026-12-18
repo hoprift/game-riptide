@@ -581,6 +581,10 @@ function animate(dt,drawFrame){
   avatar.root.position.copy(p)
   avatar.root.rotation.y=yaw
   if(projectedFov!==camera.fov){camera.updateProjectionMatrix();projectedFov=camera.fov}
+  // Three updates invisible subtrees as well. Keep the local rig out of
+  // first-person draws; the opponent and network poses remain independent.
+  if(outside&&!avatar.root.parent)world.scene.add(avatar.root)
+  else if(!outside&&avatar.root.parent)avatar.root.removeFromParent()
   avatar.root.visible=outside
   if(world===solo){
     updateTargets(targets,dt,time,p,burst,scale<ceiling*.85,detailScale(scale/ceiling))
@@ -603,15 +607,16 @@ function animate(dt,drawFrame){
   pose.dt=dt;pose.time=time
   if(outside)avatar.update(pose)
   if(world!==solo)arena.update(dt,time,{...motion,miss,steps,surface:surfaceAt(p),index,yaw,x:p.x,y:p.y,z:p.z},party)
-  weapons.forEach(({fp,tp},i)=>{
+  for(let i=0;i<weapons.length;i++){
+    const {fp,tp}=weapons[i]
     tp.root.visible=fp.root.visible=loadout.slot===i
-    if(i!==loadout.slot)return
+    if(i!==loadout.slot)continue
     if(outside)tp.update(pose)
     else{
       if(inspectStart!==null&&(mantle||reload||!live||elimination.down||(!catalog[index].melee&&performance.now()-inspectStart>=2800)))inspectStart=null
       fp.update(pose,inspectStart===null?0:(performance.now()-inspectStart)/1000)
     }
-  })
+  }
   camera.updateMatrixWorld()
   hitEffects.update(dt,camera)
   chips.update(dt,scale,camera.position)

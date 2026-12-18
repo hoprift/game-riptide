@@ -21,6 +21,7 @@ test('offscreen culling is render-only and restores visibility even after a rend
   assert.equal(graphics.configure({graphics:'low',shadows:true}),.75)
   assert.equal(renderer.shadowMap.enabled,false)
   assert.throws(()=>graphics.draw({scene,scenery},camera,1/60,false,0,0),/interrupted draw/)
+  assert.equal(scene.matrixWorldAutoUpdate,true)
   assert.equal(prop.visible,true)
   prop.position.z=-10
   renderer.render=()=>assert.equal(prop.visible,true)
@@ -48,4 +49,17 @@ test('disc batch preserves transforms and restores original visibility',async()=
   assert.equal(discs[0].root.children[0].visible,false)
   batch.end()
   assert.ok(!mesh.visible&&discs[0].root.children[0].visible&&!discs[1].root.visible)
+})
+
+test('particle uploads track the latest live prefix, including shrink and empty frames',async()=>{
+  const {uploadInstances}=await import('./feedback.js')
+  const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),80)
+  mesh.setColorAt(0,new T.Color())
+  uploadInstances(mesh,50)
+  uploadInstances(mesh,4)
+  assert.deepEqual(mesh.instanceMatrix.updateRanges,[{start:0,count:64}])
+  assert.deepEqual(mesh.instanceColor.updateRanges,[{start:0,count:12}])
+  const version=mesh.instanceMatrix.version
+  uploadInstances(mesh,0)
+  assert.equal(mesh.instanceMatrix.version,version)
 })

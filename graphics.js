@@ -112,7 +112,10 @@ export function createGraphics(renderer,hands){
     // Keep nearby off-camera shadow casters. Restore before gameplay queries.
     frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
     // Refresh animated prop bounds before testing the camera frustum.
-    root?.updateWorldMatrix(true,true)
+    // One world traversal covers culling, animated gallery discs and rendering.
+    const auto=scene.matrixWorldAutoUpdate
+    if(auto)scene.updateMatrixWorld()
+    else root?.updateWorldMatrix(true,true)
     for(const o of props){
       if(!o.visible)continue
       sphere.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld)
@@ -125,11 +128,13 @@ export function createGraphics(renderer,hands){
       renderer.setRenderTarget(target)
     }
     try{
+      scene.matrixWorldAutoUpdate=false
       gallery?.begin()
-      world.targets?.batch?.begin(renderer.shadowMap.enabled?null:frustum)
+      world.targets?.batch?.begin(renderer.shadowMap.enabled?null:frustum,auto)
       renderer.clear()
       renderer.render(scene,camera)
     }finally{
+      scene.matrixWorldAutoUpdate=auto
       world.targets?.batch?.end()
       gallery?.end()
       for(const o of hidden)o.visible=true

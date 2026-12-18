@@ -1,6 +1,20 @@
 import * as T from 'three'
 import {effectPool, surfaceEffect, soundPath} from '@kern/runtime'
 
+// Each frame repacks the visible prefix from zero. Never upload dormant slots.
+export function uploadInstances(mesh,count){
+  if(!count)return
+  const matrix=mesh.instanceMatrix,color=mesh.instanceColor
+  matrix.clearUpdateRanges()
+  matrix.addUpdateRange(0,count*matrix.itemSize)
+  matrix.needsUpdate=true
+  if(color){
+    color.clearUpdateRanges()
+    color.addUpdateRange(0,count*color.itemSize)
+    color.needsUpdate=true
+  }
+}
+
 // Use the existing collision query only on sound events, never on every frame.
 export function acousticPath(visibility){
   const ray=new T.Ray()
@@ -80,7 +94,8 @@ export function impactCloud(){
     pool.quality(scale)
     pool.advance(dt)
     let active=0
-    for(const p of pool.slots){
+    for(let i=0;i<pool.end;i++){
+      const p=pool.slots[i]
       if(!p.life)continue
       node.position.set(p.x,p.y,p.z)
       if(node.position.distanceToSquared(camera)>48*48){p.life=0;continue}
@@ -93,7 +108,7 @@ export function impactCloud(){
     }
     mesh.count=active
     mesh.visible=active>0
-    if(active){mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true}
+    uploadInstances(mesh,active)
   }
   return {mesh,emit,update,reset}
 }

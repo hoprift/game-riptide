@@ -1,3 +1,4 @@
+import {uploadInstances} from './feedback.js'
 import {presentationClock} from '@kern/runtime'
 import {shooter_training} from './kern.js'
 import * as T from 'three'
@@ -64,7 +65,7 @@ export function createHolograms(scene,stations){
     })
     const hidden=[],bound=new T.Sphere()
     targets.batch={
-      begin(frustum){
+      begin(frustum,prepared=false){
         for(const b of batches)b.count=0
         for(const {bot,badge,renderNear} of targets){
           const root=bot.root
@@ -72,19 +73,21 @@ export function createHolograms(scene,stations){
           hidden.push(root)
           root.visible=false
           if(frustum&&!frustum.intersectsSphere(bound.set(root.position,3)))continue
-          root.updateMatrix()
+          if(!prepared)root.updateMatrix()
           const b=batches[(renderNear??(root.geometry===near))?0:1]
           b.setMatrixAt(b.count++,root.matrix)
           if(badge.visible){
-            badge.updateMatrix()
-            badge.matrixWorld.multiplyMatrices(root.matrix,badge.matrix)
+            if(!prepared){
+              badge.updateMatrix()
+              badge.matrixWorld.multiplyMatrices(root.matrix,badge.matrix)
+            }
             batches[2].setMatrixAt(batches[2].count++,badge.matrixWorld)
           }
         }
         for(const b of batches){
           b.visible=b.count>0
           if(!b.visible)continue
-          b.instanceMatrix.needsUpdate=true
+          uploadInstances(b,b.count)
           // The field spans the range. Avoid rebuilding its sphere per frame.
           b.frustumCulled=false
         }
