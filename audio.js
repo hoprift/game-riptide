@@ -1,4 +1,5 @@
 import {renderCue,rate} from './weapon-sounds.js'
+const pumpUrl = new URL('./sounds/pump-v5.wav', import.meta.url)
 export function relativeSound(source,listener){
   const dx=source.x-listener.x,dz=source.z-listener.z
   const distance=Math.hypot(dx,source.y-listener.y,dz)
@@ -52,6 +53,15 @@ export function createAudio() {
   let ctx, master, mix, effects, noise, muted = false, foot = 1, distantFoot = 1
   const lastContact = [-1, -1]
   const cues=new Map()
+  let pumpShots, nextPump = 0
+  async function loadPump() {
+    try {
+      const response = await fetch(pumpUrl)
+      if (response.ok) pumpShots = await ctx.decodeAudioData(await response.arrayBuffer())
+    } catch {
+      // The synthesized shot remains available offline or if decoding fails.
+    }
+  }
   function playCue(index,event,ammo,bus,now){
     const right=index===12&&event==='shot'&&ammo===0
     const key=index+':'+event+':'+right
@@ -117,6 +127,7 @@ export function createAudio() {
       const Audio = window.AudioContext || window.webkitAudioContext
       if (!Audio) return
       ctx = new Audio({ latencyHint: 'interactive' })
+      if (ctx.decodeAudioData) loadPump()
       master = ctx.createGain()
       master.gain.value = muted ? 0 : 0.79
       master.connect(ctx.destination)
@@ -441,6 +452,15 @@ export function createAudio() {
       case 'shot': {
         const burst = now - lastShot < .18
         lastShot = now
+        if (index === 4 && pumpShots) {
+          // Three one-second takes, each including the slide action.
+          const source = ctx.createBufferSource()
+          source.buffer = pumpShots
+          source.connect(bus)
+          source.start(now, nextPump, 1)
+          nextPump = (nextPump + 1) % 3
+          break
+        }
         const [body,color,tail,power,bass,decay,snap] = firearms[index].shot
         const gain = power * (burst ? .79 : 1)
         // Ammo is sampled after the shot, so switching away preserves the firing hand.
