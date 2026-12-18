@@ -266,6 +266,8 @@ try{
   await a.click('.lb-choice')
   await a.click('#play')
   await a.waitForFunction(()=>!!document.pointerLockElement)
+  // Pointer lock can resolve before the HUD has rendered the solo state.
+  await a.waitForSelector('.rt-score:visible',{timeout:5000})
   assert.ok(await a.isVisible('.rt-score'))
   console.log('Phase60',JSON.stringify(wire))
   assert.ok(wire.count>0&&wire.compact<wire.expanded&&wire.rtt.length)
