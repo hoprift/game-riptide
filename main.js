@@ -17,13 +17,14 @@ import {createHUD} from './hud.js'
 import {createScoreboard} from './scoreboard.js'
 
 import {frameBudget,framePacer,detailScale} from '@kern/runtime'
+import {viewModels} from './view-models.js'
 import {createGraphics} from './graphics.js'
 import {createSettings} from './settings.js'
 import {createEquipment} from './equipment.js'
 import {catalog,damageAt,createRecoil,createLoadout,scatter,spreadAngle,nearMiss} from './gameplay.js'
 
 const budget=frameBudget(),due=framePacer()
-const motion={},pose={}
+const motion={},pose={},hudFrame={}
 let renderTime=0
 const targetRate=cfg=>Math.min(Number(cfg.targetFps),Number(cfg.cap)||Infinity)
 let projectedFov
@@ -70,19 +71,20 @@ const elimination=createElimination()
 const impacts=new Map()
 let sequence=0
 scene.add(avatar.root)
+const mounted=viewModels(hands,avatar.socket)
+function prepareGraphics(){
+  mounted.prepare(weapons,avatar.root,world.scene,()=>graphics.prepare(world,camera,view))
+}
 const models=catalog.map(()=>new Map())
 function selectModels(variants){
-  for(const entry of weapons||[])entry.fp.root.visible=entry.tp.root.visible=false
+  mounted.select(null)
   return [0,1,2].map(slot=>{
     const i=loadout.modelAt(slot),variant=variants[i]
     const cache=models[i]
     if(!cache.has(variant)){
       const fp=createWeapon(i,true,variant),tp=createWeapon(i,false,variant)
-      hands.add(fp.root)
-      avatar.socket.add(tp.root)
       cache.set(variant,{fp,tp})
     }
-    for(const {fp,tp} of cache.values())fp.root.visible=tp.root.visible=false
     return cache.get(variant)
   })
 }
@@ -124,8 +126,8 @@ function configure(config){
   if(scale!==pixelScale){scale=pixelScale;resize()}
   weapons=selectModels(config.variants)
   // Initial world setup warms once after the scene has been created.
-  const profile=config.graphics+':'+config.shadows+':'+config.variants.join(',')
-  if(previousProfile&&profile!==previousProfile)graphics.prepare(world,camera,view)
+  const profile=config.graphics+':'+config.shadows+':'+config.variants.join(',')+':'+[0,1,2].map(slot=>loadout.modelAt(slot)).join(',')
+  if(previousProfile&&profile!==previousProfile)prepareGraphics()
   previousProfile=profile
   hud.configure(config,loadout)
   document.body.style.setProperty('--duel-scale',config.hudScale)
@@ -169,7 +171,7 @@ const solo={scenery:rangeWorld.root,scene,boxes,visibility,targets,discs}
 let world=solo,arena,loading
 const thirdPerson=()=>world===solo?third:party.state?.third===true
 const arenas={}
-graphics.prepare(solo,camera,view)
+prepareGraphics()
 const party=createParty({
   stock:data=>loadout.syncStock(data),
   equipment,
@@ -226,10 +228,10 @@ const party=createParty({
 })
 function moveTo(next){
   world=next
-  graphics.prepare(world,camera,view)
   hitEffects.attach(world.scene)
   chips.reset()
   world.scene.add(avatar.root,chips.mesh)
+  prepareGraphics()
   document.body.classList.toggle('duel',world!==solo)
   document.querySelector('#pause-map').textContent=world===solo?'CALA SOL　 /　 SHOOTING RANGE':world.map.toUpperCase()+'　 /　 DUELL LÄUFT WEITER'
 }
@@ -607,10 +609,9 @@ function animate(dt,drawFrame){
   pose.dt=dt;pose.time=time
   if(outside)avatar.update(pose)
   if(world!==solo)arena.update(dt,time,{...motion,miss,steps,surface:surfaceAt(p),index,yaw,x:p.x,y:p.y,z:p.z},party)
-  for(let i=0;i<weapons.length;i++){
-    const {fp,tp}=weapons[i]
-    tp.root.visible=fp.root.visible=loadout.slot===i
-    if(i!==loadout.slot)continue
+  mounted.select(weapons[loadout.slot],outside)
+  {
+    const {fp,tp}=weapons[loadout.slot]
     if(outside)tp.update(pose)
     else{
       if(inspectStart!==null&&(mantle||reload||!live||elimination.down||(!catalog[index].melee&&performance.now()-inspectStart>=2800)))inspectStart=null
@@ -624,8 +625,12 @@ function animate(dt,drawFrame){
   const focal=innerHeight/(2*Math.tan(camera.fov*Math.PI/360))
   scoreboard.update(world===solo?null:party.state,kills)
   const radius=Math.tan(angle)*focal
-  hud.update({loadout,kills,fps,scoped,blocked,discHits,zone:p.z<-28?(p.x>6&&p.z<-33?'GALERIE':'MARKTHALLE'):'ALTSTADT',dx:sight.x*focal,dy:-sight.y*focal,
-    spread:Math.min(42,Math.max(0,radius-6)*.65)})
+  hudFrame.loadout=loadout;hudFrame.kills=kills;hudFrame.fps=fps
+  hudFrame.scoped=scoped;hudFrame.blocked=blocked;hudFrame.discHits=discHits
+  hudFrame.zone=p.z<-28?(p.x>6&&p.z<-33?'GALERIE':'MARKTHALLE'):'ALTSTADT'
+  hudFrame.dx=sight.x*focal;hudFrame.dy=-sight.y*focal
+  hudFrame.spread=Math.min(42,Math.max(0,radius-6)*.65)
+  hud.update(hudFrame)
   const elapsed=renderTime
   renderTime=0
   graphics.draw(world,camera,elapsed,indoor,reduceFX?.matches?0:catalog[index].melee?0:fire,aim)

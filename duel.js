@@ -73,12 +73,12 @@ export async function createArena(sound,map='frostwerk'){
     }
     if(!models.has(pose.index)){
       const model=createWeapon(pose.index,false,0)
-      bot.socket.add(model.root)
       models.set(pose.index,model)
     }
     if(weapon!==models.get(pose.index)){
-      if(weapon)weapon.root.visible=false
+      weapon?.root.removeFromParent()
       weapon=models.get(pose.index)
+      bot.socket.add(weapon.root)
       weapon.root.visible=true
     }
     bot.root.position.set(pose.x,pose.y,pose.z)
