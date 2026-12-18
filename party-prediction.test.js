@@ -95,3 +95,14 @@ test('camera alone eases small corrections and snaps after large errors',()=>{
   pred.smooth(camera,.016)
   assert.equal(camera.x,2.1)
 })
+
+test('disconnect clears a snapshot received before the player was ready',()=>{
+  const pred=createPrediction(),player=createMovement([],-21)
+  const motion=[...player.snapshot()]
+  const initial=player.position.x
+  motion[0]=initial+5
+  assert.ok(pred.reconcile({seq:0,motion}))
+  pred.suspend()
+  pred.predict(player,0,new Set(),0,()=>{},0)
+  assert.equal(player.position.x,initial)
+})

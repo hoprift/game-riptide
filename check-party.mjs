@@ -1,9 +1,35 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--enable-unsafe-swiftshader']})
+// Compare identical control values, excluding WebSocket headers and other traffic.
+const wire={count:0,compact:0,expanded:0,rtt:[]}
+function measure(socket){
+  if(!socket.url().includes('/party-ws'))return
+  const pings=new Map()
+  socket.on('framesent',({payload})=>{
+    const packet=JSON.parse(payload)
+    if(packet.type==='ping')pings.set(packet.at,performance.now())
+    if(packet[0]!=='p1')return
+    const expanded={type:'pose'}
+    'round seq index stamp x y z yaw pitch inputs steps fire aim surface draw land reload mantle strafe forward emoteTime miss refill'.split(' ').forEach((key,i)=>{
+      if(packet[i+1]!=null)expanded[key]=packet[i+1]
+    })
+    wire.count++
+    wire.compact+=Buffer.byteLength(payload)
+    wire.expanded+=Buffer.byteLength(JSON.stringify(expanded))
+  })
+  socket.on('framereceived',({payload})=>{
+    const packet=JSON.parse(payload)
+    if(packet.type==='pong'&&pings.has(packet.at)){
+      wire.rtt.push(Math.round((performance.now()-pings.get(packet.at))*100)/100)
+      pings.delete(packet.at)
+    }
+  })
+}
 const errors=[]
 async function client(url){
   const page=await browser.newPage({viewport:{width:1088,height:650},deviceScaleFactor:process.env.SHOOTER_SCREENSHOTS?1:.4})
+  page.on('websocket',measure)
   page.setDefaultTimeout(90000)
   page.on('pageerror',e=>{errors.push(e);console.error(e)})
   page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))})
@@ -241,6 +267,8 @@ try{
   await a.click('#play')
   await a.waitForFunction(()=>!!document.pointerLockElement)
   assert.ok(await a.isVisible('.rt-score'))
+  console.log('Phase60',JSON.stringify(wire))
+  assert.ok(wire.count>0&&wire.compact<wire.expanded&&wire.rtt.length)
   assert.deepEqual(errors,[])
   console.log('Respawn, results, return, host migration and solo OK')
 }finally{await browser.close()}
