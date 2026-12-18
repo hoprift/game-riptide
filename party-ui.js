@@ -140,7 +140,7 @@ export function createPartyUI({send,leave,equipment}){
   const dialog=$('party-entry'),name=$('party-name'),code=$('party-code')
   const ready=$('party-ready'),start=$('party-start'),join=$('party-join'),create=$('party-create')
   const room=$('party-room'),hud=$('duel-hud'),note=$('party-note'),status=$('party-status')
-  let state=null,pending=false,copyTimer
+  let state=null,pending=false,copyTimer,hopriftMatch
   function url(value){
     const u=new URL(location.href)
     if(value)u.searchParams.set('party',value)
@@ -384,11 +384,17 @@ export function createPartyUI({send,leave,equipment}){
     hud.hidden=inRoom
     room.hidden=!inRoom
     const me=state.players.find(p=>p.id===state.you)
+    if(inRoom&&hopriftMatch?.host&&state.host===me.id){
+      if(hopriftMatch.size>2&&state.mode==='1v1')send({type:'mode',mode:'ffa'})
+      else hopriftMatch.ready(state.code)
+    }
     if(inRoom)showRoom(me)
     else showMatch(me)
     if(entering)rematch.focus({preventScroll:true})
   }
   function clear(){
+    hopriftMatch?.end()
+    hopriftMatch=null
     equipment.closeParty()
     resetDamage()
     pending=false
@@ -407,6 +413,7 @@ export function createPartyUI({send,leave,equipment}){
     $('duel-ping').textContent=ms==null?'':Math.round(ms)+' ms'
   }
   function error(message){
+    if(!state){hopriftMatch?.end();hopriftMatch=null}
     pending=false
     if(!state){
       if(!dialog.open)open(code.value)
@@ -416,6 +423,25 @@ export function createPartyUI({send,leave,equipment}){
   }
   const invite=new URL(location.href).searchParams.get('party')
   if(invite)open(invite)
+  if(['http://127.0.0.1:5193','https://shooter.ahsmus.com'].includes(location.origin)){
+  const origin=location.hostname==='127.0.0.1'?'http://127.0.0.1:5189':'https://hoprift.ahsmus.com'
+  const script=document.createElement('script')
+  script.src=origin+'/hoprift-social.js'
+  script.onload=()=>window.HopriftSocial.mount('riptide',{
+      enter(match){
+        if(state||pending||hopriftMatch)leave()
+        hopriftMatch=match
+        open(match.room||'')
+        name.value=match.name
+        connect(match.host?'create':'join')
+      },
+      resize(size){
+        if(hopriftMatch?.host&&state?.phase==='lobby'&&size>2&&state.mode==='1v1')send({type:'mode',mode:'ffa'})
+      },
+      leave(){if(hopriftMatch)leave()}
+    })
+    document.head.append(script)
+  }
   function reconnecting(){
     note.textContent=$('duel-ping').textContent='Verbinde erneut …'
     start.disabled=true
