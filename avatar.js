@@ -209,7 +209,7 @@ export function createAvatar(team=0,lowDetail=false) {
   let groundedLast=true, descent=0, impact=0, landingAge=1, lead=1
   const smooth=T.MathUtils.smoothstep
   function update({dt=0,speed=0,grounded=true,slide=false,sneak=false,pitch=0,fire=0,
-    strafe=0,forward=speed,vertical=0,reload=0,draw=1,aim=0,land=0,silent=false,mantle=0,emoteTime}={}){
+    strafe=0,forward=speed,vertical=0,reload=0,draw=1,aim=0,land=0,silent=false,mantle=0,index,emoteTime}={}){
     clock+=dt
     if(!grounded && groundedLast) lead=Math.sin(phase)<0?-1:1
     if(grounded && !groundedLast){
@@ -319,8 +319,9 @@ export function createAvatar(team=0,lowDetail=false) {
       shoe.position.lerp(tucked.set(s*.19,leadFoot?-.35-.18*pull:-.76,leadFoot?-.18-.27*pull:.32),climb)
       shoe.rotation.set(toe*longitudinal-(leadFoot?.22:.78)*air+.36*skid*Number(s>0)-(leadFoot?.1:.71)*climb,-s*(.115-.09*drive),0,'XYZ')
       solve(thigh,shin,shoe.position,.43,s*(.17+skid*.52+low*.37),.14,-1)
-      if(s>0){
+      if(s>0||index===8){
         palm.position.copy(socket.position)
+        if(s<0)palm.position.add(tucked.set(-.25,0,0).applyEuler(socket.rotation))
         palm.rotation.copy(socket.rotation)
       } else {
         palm.position.set(-.055,.01,-.16).applyEuler(socket.rotation).add(socket.position)

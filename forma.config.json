@@ -249,6 +249,7 @@
       ],
       "runtime": {
         "avatar.js": "Animated player and opponent characters",
+        "weapon-models.js": "Animated firearm view models and moving parts",
         "arsenal.js": "Weapon view models and animations",
         "bayonet.js": "Animated melee view and avatar attachment",
         "bayonet-model.js": "Dynamic melee view model",
@@ -264,6 +265,7 @@
         "remote-motion.js": "Network pose interpolation",
         "training.js": "Training targets logic",
         "movement.js": "Player physics",
+        "weapon-sounds.js": "Procedural stereo firearm audio",
         "audio.js": "Audio",
         "hud.js": "HUD",
         "lobby.js": "Lobby UI",

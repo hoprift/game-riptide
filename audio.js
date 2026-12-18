@@ -1,3 +1,4 @@
+import {renderCue,rate} from './weapon-sounds.js'
 export function relativeSound(source,listener){
   const dx=source.x-listener.x,dz=source.z-listener.z
   const distance=Math.hypot(dx,source.y-listener.y,dz)
@@ -31,10 +32,40 @@ export function createDuelCues(play) {
   }
 }
 
+// Indexed by the shared weapon ID. Shot = body, color, tail, power, bass, decay, snap.
+// Remote = crack frequency and return length. Phases follow the model's reload.
+const firearms = [
+  {shot:[146,3050,.56,1,64,.175,1620], remote:[1450,.38], phases:[.22,.43,.60,.75], pitch:1},
+  {shot:[174,1720,.31,.82,86,.09,2350], remote:[2020,.23], phases:[.24,.49,.64,.78], pitch:.73},
+  {shot:[220,2550,.36,.86,77,.118,3080], remote:[2480,.25], phases:[.26,.50,.68,.82], pitch:1.18},
+  {shot:[118,3800,.76,.94,51,.27,1120], remote:[1830,.55], phases:[.22,.5,.72,.86], pitch:1.34},
+  {shot:[104,1380,.53,1,56,.21,830], remote:[1130,.42], phases:[.19,.4,.64,.79], pitch:.66},
+  null, // Bayonet
+  {shot:[248,2240,.118,.72,106,.048,3650], remote:[2740,.11], phases:[.19,.41,.58,.74], pitch:1.46},
+  {shot:[132,3310,.49,.95,59,.165,1870], remote:[1680,.39], phases:[.23,.48,.68,.81], pitch:.82},
+  {shot:[213,3690,.21,.79,97,.081,2780], remote:[3090,.17], phases:[.19,.42,.63,.79], pitch:1.08},
+  {shot:[186,2930,.175,.81,88,.067,3270], remote:[2320,.14], phases:[.18,.4,.57,.72], pitch:1.26}
+]
+
 // The dry signal carries positional cues. Only world sounds feed the room reflections.
 export function createAudio() {
   let ctx, master, mix, effects, noise, muted = false, foot = 1, distantFoot = 1
   const lastContact = [-1, -1]
+  const cues=new Map()
+  function playCue(index,event,ammo,bus,now){
+    const right=index===12&&event==='shot'&&ammo===0
+    const key=index+':'+event+':'+right
+    if(!cues.has(key)){
+      const channels=renderCue(index-10,event,right)
+      const buffer=ctx.createBuffer(2,channels[0].length,rate)
+      channels.forEach((samples,i)=>buffer.getChannelData(i).set(samples))
+      cues.set(key,buffer)
+    }
+    const source=ctx.createBufferSource()
+    source.buffer=cues.get(key)
+    source.connect(bus)
+    source.start(now)
+  }
   let lastShot = -10, reloadBus
   let room, bed, active, indoor
   let lastUI=-1,lastHit=-1,lastDamage=-1,hitRun=0
@@ -242,7 +273,7 @@ export function createAudio() {
     play('round',{phase})
   }
 
-  function play(name, index = 0, reloadSeconds=1) {
+  function play(name, index = 0, reloadSeconds=1, ammo=1) {
     if (!ctx || muted || (active === false && !['purchase','ui','round'].includes(name))) return
     const now = ctx.currentTime
     // A switch can cancel an in-progress animation. Fade its queued cues as well.
@@ -256,6 +287,10 @@ export function createAudio() {
     }
     let bus = name === 'reload' ? reloadBus : name === 'shot'||name==='remoteShot' ? channels.volShots :
       ['kill','hit','damage','purchase','ui','round','heartbeat','overtime'].includes(name) ? channels.volFeedback : channels.volSelf
+    if((name==='shot'||name==='switch'||name==='reload')&&index>=10){
+      playCue(index,name,ammo,bus,now)
+      return
+    }
     const human = 0.96 + Math.random() * 0.08
 
     function voice(source, end, delay, duration, level, pan, attack) {
@@ -395,7 +430,7 @@ export function createAudio() {
         if(!Number.isFinite(distance)||distance<0||!Number.isFinite(pan))return
         const side=Math.max(-.92,Math.min(.92,pan))
         const gain=.57*(index.gain??1)/Math.hypot(1,distance/14)
-        const [hz,length]=[[1450,.38],[2020,.23],[2480,.25],[1830,.55],[1130,.42]][weapon]
+        const [hz,length]=firearms[weapon]?.remote??[[2660,.17],[1520,.55],[970,.65]][weapon-10]
         const air=1/(1+.023*distance)
         rush(0,Math.min(index.cutoff??20000,hz*human*air),410,.09,gain*.94,side)
         tone(.004,hz*.18,94,length*.35,gain*.33,'triangle',side)
@@ -406,21 +441,17 @@ export function createAudio() {
       case 'shot': {
         const burst = now - lastShot < .18
         lastShot = now
-        const [body, color, tail, power] = [
-          [146, 3050, .56, 1], [174, 1720, .31, .82], [220, 2550, .36, .86],
-          [118, 3800, .76, .94], [104, 1380, .53, 1]
-        ][index]
+        const [body,color,tail,power,bass,decay,snap] = firearms[index].shot
         const gain = power * (burst ? .79 : 1)
-        const [bass,decay,snap] = [
-          [64,.175,1620],[86,.09,2350],[77,.118,3080],[51,.27,1120],[56,.21,830]
-        ][index]
+        // Ammo is sampled after the shot, so switching away preserves the firing hand.
+        const hand = index===8 ? (ammo%2 ? .38 : -.38) : 0
         tone(.004,bass*1.65,bass,decay,.29*gain,'sine',0,.006)
         tone(.012,bass*2.15,bass*1.92,decay*.78,.14*gain,'triangle',0,.009)
-        rush(.026,snap*human,snap*.52,.056,.38*gain,.12)
+        rush(.026,snap*human,snap*.52,.056,.38*gain,hand||.12)
         // A short pitch ramp gives the transient weight even on small speakers.
-        tone(0, body * 3 * human, body * .68, .067, .41 * gain, 'triangle')
+        tone(0, body * 3 * human, body * .68, .067, .41 * gain, 'triangle', hand)
         tone(.009, body * .64, body * .29, tail * .74, .53 * gain)
-        rush(0, color * human, 610, .081, gain * (burst ? .52 : .82))
+        rush(0, color * human, 610, .081, gain * (burst ? .52 : .82), hand)
         rush(.005, 830 * human, 115, tail * .81, gain * 1.3)
         if (index === 0) {
           // A broad low-mid punch followed by a short metallic clack.
@@ -446,6 +477,26 @@ export function createAudio() {
           tone(.311,510,127,.096,.23,'triangle',.22)
           rush(.381,2280,530,.126,.52,-.13)
           tone(.425,310,105,.085,.24,'triangle',-.13)
+        } else if (index === 6) {
+          // Short mechanical chatter leaves space for the next shot at 55 ms.
+          rush(.011,1560*human,360,.037,.54*gain,-.12)
+          tone(.028,740*human,285,.025,.18*gain,'triangle',.18)
+          if(!burst)rush(.078,1120,320,.13,.19,-.28)
+          break
+        } else if (index === 7) {
+          // Deep report, sharp receiver strike and a hollow outdoor tail.
+          rush(.016,920,175,.31,.71)
+          tone(.043,520*human,146,.115,.22,'triangle',.16)
+          rush(.074,2840,940,.069,.48,.18)
+          tone(.098,840,693,.21,.057,'sine',-.15)
+        } else if (index === 8) {
+          rush(.012,2100*human,620,.067,.5,hand)
+          tone(.045,(812+hand*145)*human,350,.062,.16,'triangle',hand)
+        } else if (index === 9) {
+          // Dry pop followed by two distinct slide clicks.
+          tone(.009,455*human,132,.081,.29,'triangle')
+          rush(.038,4660,1210,.036,.51,.17)
+          rush(.071,2510,640,.048,.42,.17)
         } else {
           tone(.006, 990 * human, 293, .134, .18, 'triangle')
           rush(.034, 3700, 990, .097, .29, .28)
@@ -620,7 +671,6 @@ export function createAudio() {
         break
       case 'reload':
       case 'switch': {
-        const phases = [[.22,.43,.60,.75],[.24,.49,.64,.78],[.26,.50,.68,.82],[.22,.5,.72,.86],[.19,.4,.64,.79]]
         if(index===5&&name==='switch'){
           rush(0,620,2850,.25,.21,.1,.047)
           rush(.13,3400,680,.19,.16,-.16,.025)
@@ -628,11 +678,16 @@ export function createAudio() {
           rush(.413,990,215,.12,.28,.18)
           break
         }
-        const beats = name === 'reload' ? phases[index].map(x => x * reloadSeconds) : [0, 0.088]
+        const {pitch,phases} = firearms[index]
+        const beats = name === 'reload' ? phases.map(x => x * reloadSeconds) : [0, 0.088]
         rush(0, 540, 2300, 0.26, 0.185, 0.28, 0.048)
         beats.forEach((t, i) => {
-          const hz = [885, 490, 720, 340][i] * human * [1,.73,1.18,1.34,.66,1.52][index]
-          const pan = [.23,-.32,-.15,.22][i]
+          const hz = [885, 490, 720, 340][i] * human * pitch
+          const pan = index===8 ? .42 : [.23,-.32,-.15,.22][i]
+          if(index===8){
+            tone(t+.042,hz*.92,hz*.32,.075,.15,'triangle',-pan)
+            rush(t+.042,hz*3.8,hz,.087,.38,-pan)
+          }
           tone(t, hz, hz / 3, .081, .19, 'triangle', pan)
           rush(t, hz * 4, hz, .095, .47, pan)
           if (i===2) rush(t, 630, 3500, .19, .23, .14, .072)

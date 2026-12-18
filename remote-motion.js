@@ -32,6 +32,7 @@ export function createMotionBuffer(){
     const frame=pool[cursor]
     cursor=(cursor+1)%pool.length
     frame.stamp=stamp;frame.received=now;frame.index=data.index;frame.steps=data.steps;frame.surface=data.surface
+    frame.rightShot=data.rightShot!==false
     frame.slide=!!data.slide;frame.sneak=!!data.sneak;frame.grounded=data.grounded!==false;frame.silent=!!data.silent
     for(const key of rounded)frame[key]=Number.isFinite(data[key])?data[key]:0
     frame.draw=Number.isFinite(data.draw)?Math.max(0,Math.min(1,data.draw)):1

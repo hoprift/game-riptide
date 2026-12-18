@@ -114,3 +114,18 @@ export function nearMiss(paths,eye,rotation){
   rays.set(paths,7)
   if(shooter_weapon(11,rays.subarray(0,paths.length+7))&&rays[1]>0)return {angle:rays[0],strength:rays[1]}
 }
+
+// One trigger starts a volley. Only a successful shot queues its successor.
+export function createBurst(){
+  let remaining=0
+  return {
+    get pending(){return remaining>0},
+    cancel(){remaining=0},
+    fired(item,ammo){
+      if(!item.burst)return item.interval
+      remaining=(remaining||item.burst)-1
+      if(!ammo)remaining=0
+      return remaining?item.interval:item.burstDelay
+    }
+  }
+}

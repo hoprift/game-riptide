@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Vector3 } from 'three'
-import { createLoadout, createRecoil, catalog, spreadAngle, scatter, damageAt, knife } from './gameplay.js'
+import { createBurst, createLoadout, createRecoil, catalog, choices, spreadAngle, scatter, damageAt, knife } from './gameplay.js'
 
 test('Burst climbs, drifts sideways, settles and restarts predictably',()=>{
   for(const fps of [30,60,144]){
@@ -28,8 +28,8 @@ test('Burst climbs, drifts sideways, settles and restarts predictably',()=>{
 test('An empty trigger starts a single reload and never fires a phantom shot', () => {
   const events = []
   const loadout = createLoadout((...args) => events.push(args))
-  for (let i=0; i<knife; i++) {
-    const secondary=i===0||i===4
+  for (const i of choices.flat()) {
+    const secondary=catalog[i].slot===2
     loadout.equip(secondary?[1,i]:[i,0])
     loadout.switchTo(secondary?1:0)
     loadout.update(catalog[i].draw)
@@ -74,7 +74,7 @@ test('Switch cancels reload and preserves separate ammo counts', () => {
 })
 
 test('Zoom narrows spread, jumping widens it even at full zoom', () => {
-  for (let index=0; index<knife; index++) {
+  for (const index of choices.flat()) {
     const hip = spreadAngle({index})
     assert.ok(spreadAngle({index,aim:1}) < hip)
     assert.ok(spreadAngle({index,aim:1,grounded:false}) > hip)
@@ -100,7 +100,7 @@ test('Only one primary and one secondary can be equipped, swapping preserves cou
   assert.equal(kit.switchTo(3),false)
   assert.equal(kit.index,1)
   kit.shoot()
-  for(const a of [1,2,3])for(const b of [0,4]){
+  for(const a of choices[0])for(const b of choices[1]){
     assert.ok(kit.equip([a,b]))
     assert.deepEqual([0,1].map(kit.modelAt),[a,b])
   }
@@ -149,4 +149,23 @@ test('server magazine corrections are bounded and apply only to the held weapon'
   assert.ok(kit.syncStock({index,ammo:kit.max,remaining:0}))
   assert.equal(kit.reload,0)
   assert.equal(kit.ammo,kit.max)
+})
+
+test('FAMAS queues two follow-ups and stops on empty or cancel',()=>{
+  const volley=createBurst(),item=catalog[10]
+  const kit=createLoadout()
+  assert.ok(kit.equip([10,11]))
+  kit.update(1)
+  for(let i=0;i<27;i++){
+    assert.equal(volley.pending,i%3!==0)
+    assert.ok(kit.shoot())
+    assert.equal(volley.fired(item,kit.ammo),i%3===2?.32:.064)
+  }
+  assert.equal(kit.ammo,0)
+  assert.equal(volley.pending,false)
+  volley.fired(item,2)
+  volley.cancel()
+  assert.equal(volley.pending,false)
+  volley.fired(item,0)
+  assert.equal(volley.pending,false)
 })

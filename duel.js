@@ -51,7 +51,7 @@ export async function createArena(sound,map='frostwerk'){
     if(!motion.push(data,performance.now()))return
     const {x,y,z,crouch=0}=data
     Object.assign(opponent,{x,y,z,crouch})
-    if(data.fire>previousFire+.2&&target.wait===0&&listener){
+    if((data.fire===1||data.fire>previousFire+.2)&&target.wait===0&&listener){
       if(catalog[data.index].melee)sound.play('slash',data.index)
       else sound.play('remoteShot',{weapon:data.index,...relativeSound(data,listener),...acoustics(data,listener)})
     }

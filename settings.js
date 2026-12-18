@@ -39,7 +39,7 @@ export function drawCrosshair(element, crosshair){
 const storage='riptide.settings.v1'
 const defaults={
   volSelf:.55,volOpponent:.8,volShots:.85,volMusic:.3,volWorld:.8,volFeedback:1,
-  variants:[1,1,1,1,1],
+  variants:[1,1,1,1,1,0,0,0,0,0,0,0,0],
   cameraMotion:matchMedia('(prefers-reduced-motion: reduce)').matches?0:1,
   cap:'0',targetFps:'0',graphics:'medium',fps:false, ping:false, shadows:true, hudScale:1, scale:1, sensitivity:1, third:false, muted:false,
   crosshair:{color:'#ffffff', gap:6, length:7, thickness:2, dot:true, outline:true},
@@ -62,7 +62,7 @@ function load(){
     if(['0','60','120','144'].includes(saved.cap))cfg.cap=saved.cap
     if(['0','30','60','90','120','144','240'].includes(saved.targetFps))cfg.targetFps=saved.targetFps
     if(['low','medium','high','ultra'].includes(saved.graphics))cfg.graphics=saved.graphics
-    if(Array.isArray(saved.variants))cfg.variants=cfg.variants.map((v,i)=>saved.variants[i]===0?0:v)
+    if(Array.isArray(saved.variants))cfg.variants=cfg.variants.map((v,i)=>[0,1].includes(saved.variants[i])?saved.variants[i]:v)
     for(const obj of [cfg,cfg.crosshair]){
       const source=obj===cfg?saved:saved.crosshair||{}
       for(const [name,value] of Object.entries(obj)){
@@ -118,7 +118,15 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
     ['AK-47','#8b6954','Neon','#647382'],
     ['SCAR','#b19d7f','Glacier','#b4bdc1'],
     ['Sniper','#687869','Eclipse','#656176'],
-    ['Pump','#945f4a','Jungle','#858a62']
+    ['Pump','#945f4a','Jungle','#858a62'],
+    null,
+    ['Vector','#647382','Jungle','#858a62'],
+    ['MK14','#b29a73','Forest','#687869'],
+    ['Dual Pistols','#b19d7f','Steel','#909aa2'],
+    ['Glock 19','#525a63','Eclipse','#656176'],
+    ['FAMAS','#687869','Desert','#b19d7f'],
+    ['Magnum','#945f4a','Graphite','#343941'],
+    ['Double Barrel','#945f4a','Slate','#647382']
   ]
   const colors=['#ffffff','#68ffdb','#c0ff49','#ffcf33','#ff516d','#cb94ff']
   panel.innerHTML=`
@@ -177,7 +185,10 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
         ${toggle('dot','Mittelpunkt')}${toggle('outline','Kontur')}
       </section>
       <section>
-        ${styles.map(([name,color,look,accent],slot)=>`
+        ${styles.map((style,slot)=>{
+          if(!style)return ''
+          const [name,color,look,accent]=style
+          return `
           <div class="st-looks">
             <span>${name}</span>
             ${['Original',look].map((label,variant)=>`
@@ -185,7 +196,7 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
                 <img src="/live/look-${slot}-${variant}.png" alt="">
                 <span>${label}</span>
               </button>`).join('')}
-          </div>`).join('')}
+          </div>`}).join('')}
       </section>
       <section><h3 class="ui-label">Lautstärke</h3>${volumes.map(slider).join('')}</section>
     </div>

@@ -94,6 +94,7 @@ pub struct Authority {
     view: [f64; 3],
     held: usize,
     next_fire: Instant,
+    burst_count: u64,
     drawn: Instant,
     reload: Option<Instant>,
     used: Vec<u64>,
@@ -132,6 +133,7 @@ impl Authority {
             view: [0., 0., if feet[2] < 0. { 1. } else { -1. }],
             held: 1,
             next_fire: now,
+            burst_count: 0,
             drawn: now,
             reload: None,
             used: vec![0; BALANCE.len()],
@@ -211,6 +213,7 @@ impl Authority {
         self.seq = seq;
         self.settle(now);
         if self.held != index {
+            self.burst_count = 0;
             self.reload = None;
             self.aim = 0.;
             if self.history.len() > 1 {
@@ -276,6 +279,12 @@ impl Authority {
             ("speed", p[3].hypot(p[5])),
         ] {
             data.insert(k.into(), json!(val));
+        }
+        if matches!(index, 8 | 12) {
+            // Cosmetic only. The pose arrives before the corresponding shot.
+            let next_right = self.used[index].is_multiple_of(2);
+            let trigger = v["fire"].as_f64() == Some(1.);
+            data.insert("rightShot".into(), json!(next_right == trigger));
         }
         data.insert("grounded".into(), json!(p[6] != 0.));
         Some(pose)
@@ -346,8 +355,19 @@ impl Authority {
             self.used[index] += 1;
         }
         // Carry early arrivals forward, so jitter tolerance cannot raise sustained fire rate.
-        self.next_fire =
-            self.next_fire.max(now) + Duration::from_secs_f64(item["interval"].as_f64().unwrap());
+        let mut interval = item["interval"].as_f64().unwrap();
+        if let Some(size) = item["burst"].as_u64() {
+            let pause = item["burstDelay"].as_f64().unwrap();
+            if now >= self.next_fire + Duration::from_secs_f64(pause) {
+                self.burst_count = 0;
+            }
+            self.burst_count += 1;
+            if self.burst_count == size {
+                self.burst_count = 0;
+                interval = pause;
+            }
+        }
+        self.next_fire = self.next_fire.max(now) + Duration::from_secs_f64(interval);
         true
     }
     pub fn fire(
@@ -542,6 +562,47 @@ mod tests {
         a.settle(now + Duration::from_secs(3));
         assert_eq!(a.used[4], 1);
     }
+    #[test]
+    fn new_weapons_track_stock_and_cadence() {
+        for (index, capacity) in [
+            (6, 32),
+            (7, 15),
+            (8, 24),
+            (9, 15),
+            (10, 27),
+            (11, 6),
+            (12, 2),
+        ] {
+            let now = Instant::now();
+            let mut a = Authority::spawn([0., 0., 17.], now);
+            let b = Authority::spawn([0., 0., 15.5], now);
+            let pose = json!({"seq":1,"inputs":[],"yaw":0.0,"pitch":0.0,"fire":1.0});
+            let packet = a.step(&pose, "momiji", now, index, &b).unwrap();
+            assert_eq!(packet.get("rightShot").is_some(), matches!(index, 8 | 12));
+            if index == 8 {
+                assert_eq!(packet["rightShot"], true);
+            }
+            assert!(a.expend(now, index));
+            assert!(!a.expend(now, index));
+            assert_eq!(a.stock(now)["ammo"], capacity - 1);
+            a.refill(index, now);
+            a.settle(now + Duration::from_secs(3));
+            assert_eq!(a.stock(now)["ammo"], capacity);
+        }
+    }
+
+    #[test]
+    fn famas_enforces_pause_after_three_shots() {
+        let now = Instant::now();
+        let mut a = Authority::spawn([0.; 3], now);
+        for ms in [0, 64, 128] {
+            assert!(a.expend(now + Duration::from_millis(ms), 10));
+        }
+        assert!(!a.expend(now + Duration::from_millis(192), 10));
+        assert!(a.expend(now + Duration::from_millis(448), 10));
+        assert_eq!(a.used[10], 4);
+    }
+
     #[test]
     fn sprint_stops_at_opponent() {
         let now = Instant::now();

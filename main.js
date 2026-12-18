@@ -21,7 +21,7 @@ import {viewModels} from './view-models.js'
 import {createGraphics} from './graphics.js'
 import {createSettings} from './settings.js'
 import {createEquipment} from './equipment.js'
-import {catalog,damageAt,createRecoil,createLoadout,scatter,spreadAngle,nearMiss} from './gameplay.js'
+import {createBurst,catalog,damageAt,createRecoil,createLoadout,scatter,spreadAngle,nearMiss} from './gameplay.js'
 
 const budget=frameBudget(),due=framePacer()
 const motion={},pose={},hudFrame={}
@@ -94,9 +94,11 @@ let discHits=0
 const start=document.querySelector('#start'),button=document.querySelector('#resume')
 const options=document.querySelector('#pause-settings')
 const keys=new Set(), actions=new Map()
+const volley=createBurst()
 const loadout=createLoadout((name,index)=>{
+  if(name!=='shot')volley.cancel()
   if(name==='reload'&&world!==solo)party.publish({type:'refill',index})
-  sound.play(name,index,catalog[index].reload)
+  sound.play(name,index,catalog[index].reload,loadout.ammo)
 })
 let active=false,started=false,third=false,muted=false,requested=false
 let danceStart=null
@@ -124,6 +126,7 @@ function configure(config){
   ceiling=graphics.configure(config)*config.scale
   const pixelScale=ceiling*budget.sample(performance.now(),targetRate(config))
   if(scale!==pixelScale){scale=pixelScale;resize()}
+  volley.cancel()
   weapons=selectModels(config.variants)
   // Initial world setup warms once after the scene has been created.
   const profile=config.graphics+':'+config.shadows+':'+config.variants.join(',')+':'+[0,1,2].map(slot=>loadout.modelAt(slot)).join(',')
@@ -161,6 +164,7 @@ document.addEventListener('click',event=>{
 },true)
 const equipment=createEquipment(loadout,settings,config=>{
   sound.play('purchase')
+  volley.cancel()
   fire=cooldown=aim=0
   recoil.reset()
   configure(config)
@@ -290,6 +294,7 @@ function resetPlayer(next){
   keys.clear()
   requested=false
   player=next
+  volley.cancel()
   loadout.restart()
   discHits=0
   for(const plate of discs)plate.wait=0
@@ -458,7 +463,7 @@ function shoot(angle){
   const {index}=loadout
   if(!loadout.shoot())return
   const item=catalog[index]
-  cooldown+=item.interval
+  cooldown+=volley.fired(item,loadout.ammo)
   fire=1
   if(!item.melee){
     recoil.push(index,aim)
@@ -560,20 +565,22 @@ function animate(dt,drawFrame){
   sight.set(Math.tan(recoil.x*.25),Math.tan(recoil.y*.25),-1)
   fire=Math.max(0,fire-dt/(catalog[index].animation??.15))
   const automatic=keys.has('Mouse0')&&catalog[index].automatic
-  cooldown=automatic&&!reload&&cooldown>0 ? cooldown-dt : Math.max(0,cooldown-dt)
-  const scoped=index===3&&aim>.64&&zooming&&active&&live
+  if(!live||!active||mantle||draw!==1||reload||!catalog[index].burst)volley.cancel()
+  cooldown=(automatic||volley.pending)&&!reload&&cooldown>0 ? cooldown-dt : Math.max(0,cooldown-dt)
+  const scope=index===3||index===7
+  const scoped=scope&&aim>.64&&zooming&&active&&live
   const feel=cameraFeel.update(dt,{player,yaw,aim,third:thirdPerson(),intensity:settings.value.cameraMotion,
     enabled:active&&live&&!scoped&&!elimination.down&&emoteTime==null})
   eye.set(p.x,foot+1.61-.62*crouch+feel.height,p.z)
   camera.rotation.set(pitch+recoil.y*.75,yaw-recoil.x*.75,feel.roll,'YXZ')
   camera.position.copy(eye)
   if(world!==solo)party.smooth(camera.position,dt)
-  const zoom=index===3?45:20
+  const zoom=index===3?45:index===7?40:index===8?10:20
   camera.fov=damp(camera.fov,74-zoom*aim+feel.fov,12,dt)
   let outside=(thirdPerson()||(world===solo&&emoteTime!=null))&&!elimination.down&&!scoped
   if(elimination.down)elimination.apply(camera,p.y)
   if(outside){
-    offset.set(.65,.35-.20*aim,2.55-(index===3?.65:1.06)*aim).applyQuaternion(camera.quaternion)
+    offset.set(.65,.35-.20*aim,2.55-(scope?.65:1.06)*aim).applyQuaternion(camera.quaternion)
     const length=offset.length()
     ray.set(eye,offset.normalize())
     const dist=Math.max(0,world.visibility.obstacle(ray,length+.16)-.16)
@@ -596,8 +603,9 @@ function animate(dt,drawFrame){
   const angle=spreadAngle({index,aim,speed,grounded,sneak})
   const empty=loadout.ammo===0&&!catalog[index].melee
   let miss
-  if(live&&active&&!mantle&&draw===1&&!reload&&(requested||automatic)&&(cooldown<=0||empty))miss=shoot(angle)
+  if(live&&active&&!mantle&&draw===1&&!reload&&(requested||automatic||volley.pending)&&(cooldown<=0||empty))miss=shoot(angle)
   requested=false
+  motion.index=index
   motion.emoteTime=emoteTime;motion.draw=draw;motion.speed=speed;motion.fire=fire
   motion.aim=aim;motion.reload=reload;motion.slide=slide;motion.sneak=sneak
   motion.grounded=grounded;motion.vertical=v.y;motion.silent=silent;motion.mantle=mantle
@@ -606,6 +614,7 @@ function animate(dt,drawFrame){
   motion.strafe=v.x*cos-v.z*sin
   motion.forward=-v.z*cos-v.x*sin
   Object.assign(pose,motion)
+  pose.rightShot=loadout.ammo%2===1
   pose.dt=dt;pose.time=time
   if(outside)avatar.update(pose)
   if(world!==solo)arena.update(dt,time,{...motion,miss,steps,surface:surfaceAt(p),index,yaw,x:p.x,y:p.y,z:p.z},party)

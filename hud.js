@@ -67,7 +67,7 @@ export function createHUD() {
       const i=loadout.modelAt(position)
       slot.querySelector("span").setAttribute("aria-label",catalog[i].name)
       if(catalog[i].melee)return
-      slot.classList.toggle("rt-short",i===0)
+      slot.classList.toggle("rt-short",i===0||i===9||i===11)
       slot.style.setProperty('--profile','url("/live/look-'+i+'-'+variants[i]+'.png")')
     })
   }

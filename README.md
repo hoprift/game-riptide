@@ -69,6 +69,7 @@ In the party room, the host opens **Loadout** (*Waffenlayout*) to choose a share
 ### Playing a match
 
 - **Movement** – Hold Space while moving forward against a low ledge to pull yourself up. Crouching softens your footsteps. Holding G silences them, though jumps and landings remain audible.
+- **New weapons** – The Vector, MK14 and FAMAS use the primary slot. The FAMAS fires up to three rounds per click. Dual Pistols, Glock 19, Magnum and Double Barrel use the secondary slot. The Dual Pistols alternate hands, and each click of the Double Barrel fires one barrel. [Preview the models and sounds](docs/waffenstudie/serie2-offline.html).
 - **Loadouts** – Press B in training or a free-selection duel to change your first two slots. Each model keeps its own ammunition count for the round. The third slot always holds the bayonet.
 - **Hit feedback** – White marks a hit and gold marks a headshot. A red arc shows where incoming damage came from. A faint warning appears around the screen at 30 health or less.
 - **Rematches** – Opening the menu leaves a duel running. After the match, both players can choose **Rematch** (*Revanche*) to restart at 0–0 with the same rules. Either player can withdraw before the other accepts.

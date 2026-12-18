@@ -1,3 +1,5 @@
+import {reloadOffsets} from './weapon-sounds.js'
+import {famas,magnum,double} from './weapon-models.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -12,9 +14,9 @@ function sculpt(id,fps,variant) {
   const batches={shell:[],charge:[],glove:[],sleeve:[],action:[]}
   let layer='shell'
   const color=palettes[id][variant?1:0]
-  const short=id===0
-  const side=[4.5,5,6.4,5,7][id]
-  const tip=[-34,-77,-63,-97,-54][id]
+  const short=id===0||id===8||id===9||id===11
+  const side=[4.5,5,6.4,5,7,null,5.5,5,4.5,4.5,5.5,6.6,7][id]
+  const tip=[-34,-77,-63,-97,-54,null,-46,-88,-30,-25,-52,-36,-54][id]
   function part(g,c,x,y,z,ax=0,ay=0,az=0) {
     if(g.index)g=g.toNonIndexed()
     g.rotateX(ax).rotateY(ay).rotateZ(az).translate(x,y,z)
@@ -35,77 +37,120 @@ function sculpt(id,fps,variant) {
     g.translate(0,0,r-width/2)
     part(g,c,0,0,0,0,-Math.PI/2)
   }
-  profile(ink,7,[[-6,6],[-2,-10],[7,-10],[4,2],[8,6]])
-  block(rubber,0,-3,1,7.6,11,8,1.15,-.23)
-  if(short){
-    profile(rubber,8,[[-31,8],[-29,4],[-14,4],[-10,1],[4,1],[9,7]])
-    if(fps)layer='action'
-    profile(color,9,[[-34,8],[-31,14],[5,14],[9,11],[9,8]])
-    block(ink,0,10,-32.8,7.3,5,3.8,.9)
-    block(steel,0,14,-9,5,2,23,.72)
-    block(ink,0,10,7.8,9.55,5.3,6,.68)
-    block(rubber,0,10,10.8,6,3,1,.42)
-    layer='charge'
-    block(ink,0,2,-19,7,6,10,1)
-    block(steel,0,-1,-19,7.8,2,10.7,.64)
-  }else{
-    profile(rubber,side*2,[[-26,4],[-19,1],[6,2],[14,6],[12,12],[-24,12]])
-    block(ink,0,11,-4,side*2+.6,6,37,1.4)
-    block(steel,0,9,13,side*1.76,8,4,1.35)
-    block(rubber,0,10,15,side*1.19,5,2,.75)
-    if(id===1){
-      block(ink,0,9,-59,5.2,5.2,36,1.25)
-      profile(color,11,[[-52,8],[-48,4],[-24,3],[-24,13],[-48,12]])
-      block(rubber,0,9,-51,11.8,9,5,1.25)
-      profile(color,8,[[10,9],[30,11],[31,-1],[24,-1],[17,4],[12,4]])
-      block(ink,0,5,31,9,14,4,1)
-      profile(steel,7,[[-26,12],[-18,15],[7,15],[12,12]])
+  // The three articulated models supply their own receivers and reload parts.
+  if(id<10){
+    profile(ink,7,[[-6,6],[-2,-10],[7,-10],[4,2],[8,6]])
+    block(rubber,0,-3,1,7.6,11,8,1.15,-.23)
+    if(id===6){
+      block(ink,0,8,-40,6,6,12,.65)
+      profile(rubber,10,[[-36,11],[-33,-7],[-18,-7],[-13,3],[7,3],[12,7],[12,11]])
+      profile(color,11,[[-36,12],[-33,-4],[-20,-4],[-15,5],[7,5],[11,9],[9,13],[-34,13]])
+      block(ink,0,14,-13,7,2.8,42,.65)
+      block(ink,0,9,10,11,10,5,1)
+      block(ink,0,16,-30,3,4,3)
+      for(const x of [-2.7,2.7])block(ink,x,16,3,2,4,5,.6)
+      profile(rubber,7,[[11,11],[32,11],[32,-2],[27,-2],[21,6],[11,6]])
+      block(ink,0,4,32,9,16,5,1.15)
       layer='charge'
-      profile(ink,8,[[-23,4],[-24,-5],[-29,-13],[-20,-16],[-15,-8],[-13,4]])
-      block(rubber,0,-14,-24.5,8.5,2.8,11,.6,.35)
-    }else if(id===2){
-      block(ink,0,9,-52,7,7,22,1.2)
-      profile(color,13.8,[[-50,6],[-43,3],[-25,3],[-19,6],[11,7],[11,12],[6,14],[-48,14]])
-      block(rubber,0,14.4,-12,7,2,49,.55)
-      block(ink,0,9,-48,14.4,11,6,1)
-      profile(color,10,[[11,5],[21,1],[26,1],[26,10],[13,10]])
-      block(rubber,0,6,27,11,12,5,1.15)
-      for(const s of [-1,1])block(ink,s*4.6,18,-7,1.9,8,5,.65,0,0,s*.14)
-      block(ink,0,22,-7,10,2,5,.72)
-      layer='charge'
-      block(rubber,0,-2,-17,9,13,12,1.4,.15)
-      block(ink,0,-8,-18,9.4,3.2,13,.75,.15)
-    }else if(id===3){
-      block(ink,0,9,-68,4.6,5.4,58,1)
-      block(rubber,0,9,-89,7,8,16,1.2)
-      profile(color,11,[[-57,10],[-47,5],[-19,3],[6,5],[10,10],[-18,12],[-56,12]])
-      profile(color,9,[[10,8],[22,10],[30,10],[30,-1],[27,-1],[20,5],[11,5]])
-      block(ink,0,5,31,9.7,14,4,.93)
-      block(steel,0,16,-11,6,6,14,.8)
-      for(const [z,r,d,c] of [[-12,3.8,32,rubber],[-26,6.4,11,ink],[3,5.6,8,ink],[7,4.3,1,steel],[7.5,3.6,.6,0x26343e]]){
-        part(new T.CylinderGeometry(r,r,d,12),c,0,21,z,Math.PI/2)
+      profile(ink,8,[[-31,2],[-29,-18],[-21,-18],[-22,2]])
+      block(rubber,0,-18,-25,8.5,2.6,9,.65)
+    }else if(id===7){
+      block(ink,0,9,-67,5,5,36,1.25)
+      block(rubber,0,9,-83,7,7,10,1)
+      block(ink,0,11,-48,7,10,4)
+      profile(color,10,[[-50,10],[-48,5],[-27,1],[5,1],[13,5],[23,-3],[32,-3],[32,9],[19,10],[10,8]])
+      block(ink,0,3,32,11,15,5,1.1)
+      block(rubber,0,11,-33,8,4,32)
+      block(ink,0,11,-6,11,6,34,1.35)
+      block(steel,0,15,-8,6,4,14)
+      for(const [z,r,d,c] of [[-9,3.8,27,ink],[-21,5,9,ink],[3,4.6,8,ink],[7,3.7,1,steel],[7.5,3,.6,0x26343e]]){
+        part(new T.CylinderGeometry(r,r,d,12),c,0,19,z,Math.PI/2)
       }
       layer='charge'
-      block(ink,0,0,-16,8,10,11,1.2,-.12)
-    }else{
-      profile(steel,12,[[-54,6],[-54,13],[-22,13],[-16,9],[-18,5]])
-      block(ink,0,9,-52,13,11,5,1.45)
+      profile(ink,9,[[-25,5],[-23,-10],[-12,-10],[-13,6]])
+      block(rubber,0,-10,-17.5,9.5,2.5,12)
+    }else if(id===8||id===9){
+      profile(rubber,8,[[tip,8],[tip+2,4],[-14,4],[-10,1],[4,1],[8,6],[8,8]])
       if(fps)layer='action'
-      profile(color,16,[[-45,6],[-43,1],[-28,1],[-24,4],[-24,9],[-45,9]])
-      block(ink,0,5,-44,16.7,9,5,.9)
+      profile(color,9,[[tip,7],[tip,12],[tip+2,13],[6,13],[8,11],[8,7]])
+      block(ink,0,10,tip,6,4,2)
+      block(ink,0,9,6,9.5,4,5)
       layer='shell'
-      profile(color,11,[[10,9],[19,8],[28,4],[26,-4],[20,-3],[11,4]])
-      block(ink,0,0,27,12,12,5,1.15,.28)
-      block(rubber,0,14,-21,6,2.3,42,.75)
+      block(ink,0,2,-16,7,6,8,1)
+      block(steel,0,-1,-16,7.8,2,9)
       layer='charge'
-      for(const [c,r,d] of [[ink,6.6,12],[rubber,5,13]]){
-        part(new T.CylinderGeometry(r,r,d,10),c,0,1,-16,0,0,Math.PI/2)
+      block(ink,0,-5,2,6,10,6,.5,-.23)
+      block(id===8?rubber:ink,0,-10,2,8,3,10)
+    }else if(short){
+      profile(rubber,8,[[-31,8],[-29,4],[-14,4],[-10,1],[4,1],[9,7]])
+      if(fps)layer='action'
+      profile(color,9,[[-34,8],[-31,14],[5,14],[9,11],[9,8]])
+      block(ink,0,10,-32.8,7.3,5,3.8,.9)
+      block(steel,0,14,-9,5,2,23,.72)
+      block(ink,0,10,7.8,9.55,5.3,6,.68)
+      block(rubber,0,10,10.8,6,3,1,.42)
+      layer='charge'
+      block(ink,0,2,-19,7,6,10,1)
+      block(steel,0,-1,-19,7.8,2,10.7,.64)
+    }else{
+      profile(rubber,side*2,[[-26,4],[-19,1],[6,2],[14,6],[12,12],[-24,12]])
+      block(ink,0,11,-4,side*2+.6,6,37,1.4)
+      block(steel,0,9,13,side*1.76,8,4,1.35)
+      block(rubber,0,10,15,side*1.19,5,2,.75)
+      if(id===1){
+        block(ink,0,9,-59,5.2,5.2,36,1.25)
+        profile(color,11,[[-52,8],[-48,4],[-24,3],[-24,13],[-48,12]])
+        block(rubber,0,9,-51,11.8,9,5,1.25)
+        profile(color,8,[[10,9],[30,11],[31,-1],[24,-1],[17,4],[12,4]])
+        block(ink,0,5,31,9,14,4,1)
+        profile(steel,7,[[-26,12],[-18,15],[7,15],[12,12]])
+        layer='charge'
+        profile(ink,8,[[-23,4],[-24,-5],[-29,-13],[-20,-16],[-15,-8],[-13,4]])
+        block(rubber,0,-14,-24.5,8.5,2.8,11,.6,.35)
+      }else if(id===2){
+        block(ink,0,9,-52,7,7,22,1.2)
+        profile(color,13.8,[[-50,6],[-43,3],[-25,3],[-19,6],[11,7],[11,12],[6,14],[-48,14]])
+        block(rubber,0,14.4,-12,7,2,49,.55)
+        block(ink,0,9,-48,14.4,11,6,1)
+        profile(color,10,[[11,5],[21,1],[26,1],[26,10],[13,10]])
+        block(rubber,0,6,27,11,12,5,1.15)
+        for(const s of [-1,1])block(ink,s*4.6,18,-7,1.9,8,5,.65,0,0,s*.14)
+        block(ink,0,22,-7,10,2,5,.72)
+        layer='charge'
+        block(rubber,0,-2,-17,9,13,12,1.4,.15)
+        block(ink,0,-8,-18,9.4,3.2,13,.75,.15)
+      }else if(id===3){
+        block(ink,0,9,-68,4.6,5.4,58,1)
+        block(rubber,0,9,-89,7,8,16,1.2)
+        profile(color,11,[[-57,10],[-47,5],[-19,3],[6,5],[10,10],[-18,12],[-56,12]])
+        profile(color,9,[[10,8],[22,10],[30,10],[30,-1],[27,-1],[20,5],[11,5]])
+        block(ink,0,5,31,9.7,14,4,.93)
+        block(steel,0,16,-11,6,6,14,.8)
+        for(const [z,r,d,c] of [[-12,3.8,32,rubber],[-26,6.4,11,ink],[3,5.6,8,ink],[7,4.3,1,steel],[7.5,3.6,.6,0x26343e]]){
+          part(new T.CylinderGeometry(r,r,d,12),c,0,21,z,Math.PI/2)
+        }
+        layer='charge'
+        block(ink,0,0,-16,8,10,11,1.2,-.12)
+      }else{
+        profile(steel,12,[[-54,6],[-54,13],[-22,13],[-16,9],[-18,5]])
+        block(ink,0,9,-52,13,11,5,1.45)
+        if(fps)layer='action'
+        profile(color,16,[[-45,6],[-43,1],[-28,1],[-24,4],[-24,9],[-45,9]])
+        block(ink,0,5,-44,16.7,9,5,.9)
+        layer='shell'
+        profile(color,11,[[10,9],[19,8],[28,4],[26,-4],[20,-3],[11,4]])
+        block(ink,0,0,27,12,12,5,1.15,.28)
+        block(rubber,0,14,-21,6,2.3,42,.75)
+        layer='charge'
+        for(const [c,r,d] of [[ink,6.6,12],[rubber,5,13]]){
+          part(new T.CylinderGeometry(r,r,d,10),c,0,1,-16,0,0,Math.PI/2)
+        }
       }
     }
-  }
-  layer=short&&fps?'action':'shell'
-  if(id!==3 && id!==2){
-    for(const s of [-1,1])block(ink,s*(side-1.6),14.7,short?4:8,2,4,5,.6)
+    layer=short&&fps?'action':'shell'
+    if(id!==3 && id!==2 && id!==6 && id!==7){
+      for(const s of [-1,1])block(ink,s*(side-1.6),14.7,short?4:8,2,4,5,.6)
+    }
   }
   if(fps) {
     function sleeve(a,b) {
@@ -128,7 +173,7 @@ function sculpt(id,fps,variant) {
     block(ink,1,-2,9,10,9,3,1.3)
     block(steel,1,-1,10,6,5,2,.9)
     layer='glove'
-    const z=short?-7:-35
+    const z=short?-7:id===10?-26:-35
     sleeve([-6,-5,z],[-45,-22,37])
     block(ink,-4,-1,z,11,10,15,2.7)
     for(let i=0;i<4;i++) block(i===3?ink:rubber,2,-1,z-5+i*3.1,11,7,3.5,1.5,0,0,.2)
@@ -219,10 +264,57 @@ function muzzleSmoke(){
 
 export function createWeapon(index, firstPerson, variant=0) {
   if(index===knife)return createBayonet(firstPerson)
+  if(index===8)return createDual(firstPerson,variant)
+  return createSingle(index,firstPerson,variant)
+}
+
+function createDual(firstPerson,variant){
+  const root=new T.Group()
+  const right=createSingle(8,firstPerson,variant)
+  const left=createSingle(8,firstPerson,variant)
+  root.add(right.root,left.root)
+  left.root.scale.x*=-1
+  if(!firstPerson)left.root.position.x=-.25
+  const hands=[right,left]
+  function update(state={},inspect=0){
+    const rightShot=state.rightShot??true
+    const pose={...state}
+    // Keep the barrels apart while focusing and cycle only the firing slide.
+    if(firstPerson)pose.aim=(state.aim||0)*.32
+    for(const hand of hands){
+      pose.fire=(hand===right)===rightShot?state.fire:0
+      hand.update(pose,inspect)
+      if(firstPerson){
+        hand.root.position.x+=.048
+        if(hand===left){
+          hand.root.position.x*=-1
+          hand.root.rotation.y*=-1
+          hand.root.rotation.z*=-1
+        }
+      }
+    }
+  }
+  update()
+  return {root,update}
+}
+
+function createSingle(index,firstPerson,variant){
+  const short=index===0||index===8||index===9||index===11
   const key = index + ':' + firstPerson + ':' + variant
   if(!cache.has(key)) cache.set(key,sculpt(index,firstPerson,variant))
   const {model,tip} = cache.get(key)
   const root = model.clone()
+  const build=[famas,magnum,double][index-10]
+  let animate
+  if(build){
+    const body=new T.Group()
+    body.rotation.y=-Math.PI/2
+    animate=build(body,palettes[index][variant?1:0])
+    body.traverse(child=>{
+      if(child.isMesh)child.castShadow=child.receiveShadow=!firstPerson
+    })
+    root.add(body)
+  }
   const action=root.getObjectByName('action')
   const pump=firstPerson&&index===4
   const scatter=pump?scatterFlash(root,tip,catalog[index].pulses):null
@@ -235,26 +327,31 @@ export function createWeapon(index, firstPerson, variant=0) {
   let phase=0, lean=0, sprint=0, low=0, float=0
   let drift=0, carry=0, quiet=0, compression=0, stride=0
   let ready=0, handSpeed=0, follow=0, swayLag=0, brakeLag=0
-  const handAnchor=new T.Vector3(-4,-1,index===0?-7:-35)
+  const handAnchor=new T.Vector3(-4,-1,short?-7:index===10?-26:-35)
   const contact=new T.Vector3(), pivot=new T.Vector3(), inverse=new T.Quaternion()
   const glove=root.getObjectByName('glove')
   const sleeve=root.getObjectByName('sleeve')
   const forearm=new T.Vector3(22,-16,41).normalize()
   const elbow=new T.Vector3(.39,-.76,.52).normalize()
   const charge=root.getObjectByName('charge')
-  const echo=charge.clone()
-  echo.material=charge.material.clone()
-  echo.material.transparent=true
-  echo.material.depthWrite=false
-  root.add(echo)
+  const echo=charge?.clone()
+  if(echo){
+    echo.material=charge.material.clone()
+    echo.material.transparent=true
+    echo.material.depthWrite=false
+    root.add(echo)
+  }
   const [start,catchAt,chargeAt,end,dx,dy,ax,az]=[
     [.22,.43,.60,.75,17,17,.46,0],[.24,.49,.64,.78,22,26,-.36,.4],
     [.26,.50,.68,.82,32,12,0,-.78],[.22,.5,.72,.86,23,19,.6,.35],
-    [.19,.4,.64,.79,30,16,-.25,-1.45]
+    [.19,.4,.64,.79,30,16,-.25,-1.45],null,
+    [.19,.41,.58,.74,19,28,-.16,.24],[.23,.48,.68,.81,26,22,-.31,.27],
+    [.19,.42,.63,.79,6,26,-.18,.1],[.18,.4,.57,.72,12,23,-.2,.23],
+    [.1,.35,.57,.87,10,19,0,0],[.1,.37,.64,.85,12,11,0,0],[.12,.4,.64,.83,9,15,0,0]
   ][index]
   const smooth=T.MathUtils.smoothstep
-  const [weight,twist]=[[1.04,.018],[.78,-.026],[.9,.022],[1.24,-.016],[1.16,.031]][index]
-  function update({dt=0,time=0,speed=0,fire=0,aim=0,reload=0,slide=false,sneak=false,grounded=true,vertical=0,
+  const [weight,twist]=[[1.04,.018],[.78,-.026],[.9,.022],[1.24,-.016],[1.16,.031],null,[.6,-.019],[1.12,.021],[.77,-.03],[.68,.016],[.78,-.017],[1.16,.031],[1.4,-.038]][index]
+  function update({dt=0,time=0,speed=0,fire=0,rightShot=true,aim=0,reload=0,slide=false,sneak=false,grounded=true,vertical=0,
     strafe=0,forward=0,silent=false,land=0,mantle=0,draw=1},inspect=0) {
     // A short impulse, delayed wrist rotation and a small return past rest.
     // Evaluate from animation progress so switching models cannot retain velocity.
@@ -264,29 +361,36 @@ export function createWeapon(index, firstPerson, variant=0) {
     const roll=smooth(elapsed,0,.2)*(1-smooth(elapsed,.2,.77))
     const dip=smooth(reload,0,.24)*(1-smooth(reload,.7,1))
     const pulse=smooth(reload,catchAt,chargeAt)*(1-smooth(reload,chargeAt,end))
-    const release=smooth(reload,start,catchAt+.09)
     const returnPath=1-smooth(reload,catchAt-.045,chargeAt)
-    // Two separate animated energy cells. The old one tumbles into a fading echo.
-    echo.visible=release>0&&release<1
-    echo.rotation.set(-release*.68,release*.55,release*1.6)
-    echo.position.set(-release*18,-release*39,release*8)
-    echo.material.opacity=1-release**3
-    const incoming=reload>start
-    charge.visible=!incoming||reload>=catchAt-.045
-    const arc=incoming?returnPath:0
-    charge.position.set(-arc*dx,-arc*dy,arc*7)
-    charge.rotation.set(arc*ax,0,arc*az)
+    if(animate){
+      const offset=reloadOffsets[index-10]
+      const angle=Math.PI/3*smooth(elapsed,0,.42)
+      animate(offset+reload*catalog[index].reload,angle)
+    }else{
+      const release=smooth(reload,start,catchAt+.09)
+      // Two separate animated energy cells. The old one tumbles into a fading echo.
+      echo.visible=release>0&&release<1
+      echo.rotation.set(-release*.68,release*.55,release*1.6)
+      echo.position.set(-release*18,-release*39,release*8)
+      echo.material.opacity=1-release**3
+      const incoming=reload>start
+      charge.visible=!incoming||reload>=catchAt-.045
+      const arc=incoming?returnPath:0
+      charge.position.set(-arc*dx,-arc*dy,arc*7)
+      charge.rotation.set(arc*ax,0,arc*az)
+    }
     // The short flash leaves room to see the next shot while aiming.
     flash.visible=fire>.62
+    if(index===12)flash.position.x=rightShot?-3.6:3.6
     const smoke=smooth(elapsed,.12,.43)*(1-smooth(elapsed,.43,1))
     wisp.visible=!reduceFX?.matches&&smoke>.01&&!reload&&draw>.9
     if(wisp.visible){
       wisp.material.opacity=smoke*(firstPerson?.21:.28)*(1-.75*aim)
-      wisp.position.set(2*Math.sin(time*8),10+elapsed*18,tip-elapsed*16)
+      wisp.position.set(flash.position.x+2*Math.sin(time*8),10+elapsed*18,tip-elapsed*16)
       wisp.scale.setScalar(12+elapsed*33)
     }
     if(flash.visible) {
-      const size=firstPerson?(pump?1.55:index===0?1.28:index===3?1.35:1):1
+      const size=firstPerson?(pump||index===12?1.55:short?1.28:index===3?1.35:1):1
       flash.scale.setScalar((fire-.62)*2.65*size*(1-.28*aim))
       flash.rotation.z=time*69
     }
@@ -303,7 +407,7 @@ export function createWeapon(index, firstPerson, variant=0) {
     if(pump){
       action.position.z=9*pull
       scatter(elapsed,kick)
-    }else if(index===0){
+    }else if(short&&action){
       action.position.z=5*(1-smooth(elapsed,.15,.68))
     }
     const damp=T.MathUtils.damp
@@ -327,10 +431,12 @@ export function createWeapon(index, firstPerson, variant=0) {
     const brake=brakeLag*(1-aim)*(1-dip)
     const reach=smooth(reload,.04,.32)*(1-smooth(reload,.67,.95))
     const sweep=smooth(reload,start,catchAt)*returnPath
-    glove.position.set(-8*reach-dx*sweep,-9*reach-dy*sweep+3*pulse,(index===0?-10:18)*reach+5*sweep)
+    glove.position.set(-8*reach-dx*sweep,-9*reach-dy*sweep+3*pulse,(short?-10:18)*reach+5*sweep)
     glove.position.z+=9*pull
+    if(index===10)glove.position.z+=26*reach
+    if(index===12)glove.position.y-=12*reach
     glove.rotation.set(0,0,.12*reach-.27*sweep)
-    glove.visible=true
+    glove.visible=index!==8
     sleeve.position.set(3,-6,5)
     sleeve.quaternion.identity()
     handSpeed=damp(handSpeed,Math.min(speed*.12,1),15,dt)
@@ -344,7 +450,7 @@ export function createWeapon(index, firstPerson, variant=0) {
     // Let the wrists absorb the step slightly after the shoulders move.
     const beat=walk*Math.cos(phase*2-.45)
     follow=damp(follow,beat*.048-compression*.15-float*.085,17,dt)
-    const height=index===3?.19:index===4?.13:index===2?.114:.111
+    const height=index===10?.152:index===3?.19:index===7?.16:index===6?.119:index===4?.13:index===2?.114:.111
     root.position.set(
       .178*relax+.016*step*walk-.058*dip+.022*lean+.028*step*drive+.026*sway+.045*climb+.003*Math.sin(time*1.14)*rest,
       -height-(.219-height)*relax+.011*Math.cos(2*phase)*walk+.003*breath+.044*dip+.014*kick
@@ -352,14 +458,14 @@ export function createWeapon(index, firstPerson, variant=0) {
       -.374+.049*kick*(1-.28*aim)-.020*aim-.018*walk-.03*dip+.02*drive*step-.037*brake+.034*climb
     )
     root.rotation.set(
-      .065*relax+.014*walk*step+kick*(index===0?.194:.088)+.16*dip+.1*pulse-.11*drive-.07*float-.09*compression*relax-.28*climb+.04*brake,
+      .065*relax+.014*walk*step+kick*(short?.194:.088)+.16*dip+.1*pulse-.11*drive-.07*float-.09*compression*relax-.28*climb+.04*brake,
       .128*relax+.025*step*walk+.41*dip+.58*drive+.032*sway-.17*climb,
       -.055*relax-.036*walk*step-.54*dip-.33*lean+.035*kick-.32*drive-.09*low*relax+.075*sway-.19*climb
     )
     // Smooth draw arc with a small catch before the hand returns to rest.
-    if(pump||index===0||index===3){
-      const tail=smooth(age,0,.058)*(1-smooth(age,.058,index===0?.22:.29))
-      const lift=(pump?.106:index===0?.075:.068)*(kick+tail)*(1-.48*aim)
+    if(pump||short||index===3||index===7){
+      const tail=smooth(age,0,.058)*(1-smooth(age,.058,short?.22:.29))
+      const lift=(pump?.106:short?.075:.068)*(kick+tail)*(1-.48*aim)
       root.rotation.x+=lift-.065*pull+.026*lock
       root.rotation.z+=(pump?-.13*pull:.035*tail)*relax
       root.position.z+=.028*(kick+tail)+.022*pull-.012*lock
@@ -387,15 +493,15 @@ export function createWeapon(index, firstPerson, variant=0) {
       const turn=smooth(inspect,.73,1.56)*(1-smooth(inspect,1.84,2.45))
       const arc=Math.sin(inspect*Math.PI/2.8)
       const mix=T.MathUtils.lerp
-      root.position.x=mix(root.position.x,(index===0?.047:.079)-.038*turn,lift)
+      root.position.x=mix(root.position.x,(short?.047:.079)-.038*turn,lift)
       root.position.y=mix(root.position.y,-.093+.024*arc-.027*turn,lift)
-      root.position.z=mix(root.position.z,(index===0?-.36:-.52)+.052*turn,lift)
+      root.position.z=mix(root.position.z,(short?-.36:-.52)+.052*turn,lift)
       root.rotation.x=mix(root.rotation.x,.18+.12*turn,lift)
       root.rotation.y=mix(root.rotation.y,1.18-.53*turn+.055*arc,lift)
       root.rotation.z=mix(root.rotation.z,-.26+.89*turn,lift)
       // Lower the support hand in camera space before rotating the held model.
       inverse.copy(root.quaternion).invert()
-      glove.visible=release<1
+      glove.visible=index!==8&&release<1
       glove.position.add(contact.set(-36,-110,18).applyQuaternion(inverse).multiplyScalar(release))
       // Pivot at the wrist so the right forearm continues off the lower edge.
       contact.copy(elbow).applyQuaternion(inverse)

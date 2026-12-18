@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riptide · Waffenstudien</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#20232a;color:white;font:700 12px Arial;display:grid;grid-template-columns:1fr 1fr;gap:1px}
+section{position:relative;background:radial-gradient(ellipse at 53% 55%,#464d56,#303741 82%);height:calc(50dvh - .5px);min-height:290px;overflow:hidden}
+header{position:absolute;top:6%;left:5%;color:#bdc8d6;letter-spacing:3px;font-size:clamp(10px,1vw,14px)}
+h2{font:italic 1000 clamp(22px,2.7vw,50px) Arial;margin:5px 0;color:#fff;letter-spacing:-1px}
+small{position:absolute;bottom:5%;right:5%;color:#97bfc9;letter-spacing:2px}
+audio{position:absolute;left:5%;bottom:3%;z-index:2;width:46%;height:34px;color-scheme:dark}
+canvas{position:absolute;top:14%;width:100%;height:77%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+@media(max-width:720px){body{grid-template-columns:1fr}section{height:80vw}}
+</style>
+<body>
+<script type="module" src="./waffenstudie.js"></script>
+</body></html>
