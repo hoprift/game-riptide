@@ -145,15 +145,8 @@ export function createGraphics(renderer,hands){
   }
   function prepare(world,camera,view){
     bind(world)
+    // Three traverses invisible children too, including the gallery and effect batches.
     const jobs=[renderer.compileAsync(world.scene,camera),renderer.compileAsync(hands,view)]
-    if(world.targets?.batch||gallery){
-      root?.updateWorldMatrix(true,true)
-      try{
-        gallery?.begin()
-        world.targets?.batch?.begin()
-        jobs.push(renderer.compileAsync(world.scene,camera))
-      }finally{world.targets?.batch?.end();gallery?.end()}
-    }
     if(quality.bloom)jobs.push(renderer.compileAsync(pass,lens))
     Promise.all(jobs).catch(error=>console.warn('Graphics warmup',error))
   }

@@ -115,6 +115,7 @@ let foot=0,steps=0
 const recoil=createRecoil()
 const sight=new V(0,0,-1)
 let fps=0,frames=0,sampleStart=performance.now()
+let previousProfile
 function configure(config){
   sound.volumes(config)
   redraw=true
@@ -122,6 +123,10 @@ function configure(config){
   const pixelScale=ceiling*budget.sample(performance.now(),targetRate(config))
   if(scale!==pixelScale){scale=pixelScale;resize()}
   weapons=selectModels(config.variants)
+  // Initial world setup warms once after the scene has been created.
+  const profile=config.graphics+':'+config.shadows+':'+config.variants.join(',')
+  if(previousProfile&&profile!==previousProfile)graphics.prepare(world,camera,view)
+  previousProfile=profile
   hud.configure(config,loadout)
   document.body.style.setProperty('--duel-scale',config.hudScale)
   actions.clear()
