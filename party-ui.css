@@ -1,4 +1,4 @@
-#party-entry,#party-room{
+#party-entry{
   --inset:clamp(10px,1.3vw,16px);
   padding:0;
   background:var(--ui-ink);
@@ -39,19 +39,24 @@
 .pt-maps button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--mint);color:var(--mint)}
 .pt-maps button:enabled{cursor:pointer}
 .pt-maps button:enabled:hover{filter:brightness(1.2)}
-#party-room:not([hidden]){
-  position:absolute;
-  pointer-events:auto;
-  left:4vw;
-  top:50%;
-  translate:0 -50%;
-  width:min(340px,37vw);
-  max-height:68dvh;
-  display:grid;
-  gap:clamp(8px,1.6vh,14px);
-  padding:var(--inset);
-  background:#061726ee;
+#party-room{
+  position:absolute;inset:max(12vh,78px) 4vw 4vh;
+  display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;
 }
+.pt-panels{
+  display:flex;justify-content:space-between;align-items:safe center;
+  overflow:auto;scrollbar-width:thin;
+}
+.pt-social,#party-settings{width:clamp(282px,28vw,340px);box-sizing:border-box;flex:none}
+.pt-social,.pt-panels .ui-panel{display:grid;gap:clamp(8px,1.5vh,14px)}
+#party-room .ui-panel{
+  pointer-events:auto;min-width:0;grid-template-columns:minmax(0,1fr);
+  padding:clamp(10px,1.6vh,16px);background:#061726ee;
+}
+#party-toggle{display:none}
+.pt-heading{display:flex;align-items:center;justify-content:space-between;font-size:12px}
+.pt-tools{border-top:1px solid var(--ui-line);padding-top:5px}
+#party-link{box-sizing:border-box}
 #party-room .pt-map{min-height:clamp(60px,12vh,114px);padding:10px 12px}
 .pt-share,.pt-tools,.pt-goal,#party-players>div{
   display:flex;
@@ -88,12 +93,16 @@
 #party-players strong,.duel-score span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #party-players small{color:var(--ui-muted);white-space:nowrap}
 #party-players .pt-check,#party-ping{color:var(--ui-mint)}
-#party-actions:not([hidden]){
-  position:absolute;bottom:4vh;left:50%;translate:-50% 0;
-  display:flex;gap:12px;width:min(92vw,460px)
+#party-actions{
+  display:flex;flex-wrap:wrap;gap:10px;width:min(92vw,460px);justify-self:center
 }
-#party-actions button{flex:1;min-height:clamp(46px,8vh,64px);font-size:clamp(17px,2vw,24px);padding-inline:6px}
-#party-actions button:disabled{opacity:1;background:#33475b;color:var(--ui-muted);box-shadow:0 4px #0e2238}
+#party-team{
+  flex:0 0 100%;box-sizing:border-box;padding:8px;
+  background:#061726ee;border-radius:var(--ui-radius);pointer-events:auto;
+}
+#party-team span{padding-inline:6px}
+#party-actions>.ui-button{flex:1;min-height:clamp(46px,8vh,64px);font-size:clamp(17px,2vw,24px);padding-inline:6px}
+#party-start:disabled{opacity:1;background:#33475b;color:var(--ui-muted);box-shadow:0 4px #0e2238}
 #duel-hud{
   position:fixed;inset:0;pointer-events:none;z-index:4;
   --pad:clamp(16px,2.4vw,48px);
@@ -211,32 +220,21 @@ body:has(#duel-hud:not([hidden]) .pt-countdown:not([hidden])) #scoreboard{
 @media(max-width:360px){
   .duel-actions{grid-template-columns:1fr}
 }
-@media(max-height:650px){
-  #party-room:not([hidden]){gap:7px}
-  #party-players>div{padding-block:6px}
-  #party-room .pt-map{min-height:56px;padding-block:6px}
-}
 @media(max-width:799px){
-  #party-room:not([hidden]){width:min(92vw,340px);left:50%;translate:-50% -50%;max-height:calc(100dvh - 180px)}
   .duel-score{gap:5px;font-size:12px}
   .duel-health{gap:5px}
   .duel-health div div{width:14vw}
   .duel-health b{font-size:15px}
-}
-@media(max-height:480px){
-  #party-room:not([hidden]){max-height:calc(100dvh - 140px)}
 }
 @media(max-width:600px){
   .duel-score{max-width:90vw}
   body.duel .rt-metrics{top:calc(var(--pad,16px) + 32px)}
 }
 
-#party-rules{font-size:13px;color:var(--ui-muted);margin-top:-4px}
 #party-players>div[data-team=A]{border-color:var(--mint)}
 #party-players [data-team]::before{content:attr(data-team);color:var(--mint);font-weight:900}
 #party-players [data-team=B]::before{color:var(--ui-orange)}
 #party-players strong{margin-right:auto}
-#party-room{gap:8px}
 #party-players>div{padding:6px 9px}
 #party-players>div[data-team="?"]{border-color:var(--ui-muted)}
 #party-players [data-team="?"]::before{color:var(--ui-muted)}
@@ -246,10 +244,38 @@ body:has(#duel-hud:not([hidden]) .pt-countdown:not([hidden])) #scoreboard{
 #party-team-maps [data-arena=sirocco]{background-image:linear-gradient(0deg,#061727dc,transparent),url('/sirocco.jpg')}
 #party-team-maps [data-arena=nordkai]{background-image:linear-gradient(0deg,#061727dc,transparent),url('/nordkai.jpg')}
 
-@media(min-width:800px) and (max-height:940px){
-  #party-room:not([hidden]){gap:5px;max-height:calc(100dvh - 154px);padding:10px}
-  #party-room #party-team-maps button{min-height:54px;padding:5px 10px}
+@media(max-height:700px){
+  #party-room{top:74px;bottom:14px;gap:8px}
+  #party-room .pt-map{min-height:54px}
+  .pt-social,#party-room .ui-panel{gap:6px}
   #party-players{gap:3px}
   #party-players>div{padding-block:3px}
-  #party-rules{margin-top:0}
+  #party-room .ui-panel{padding:9px}
+}
+@media(max-width:639px),(max-width:799px) and (min-height:541px){
+  .pt-panels{flex-direction:column;justify-content:safe center;gap:10px;pointer-events:auto}
+  .pt-social,#party-settings,#party-toggle{width:min(100%,340px)}
+  #party-toggle{display:flex;min-height:36px;font-size:15px}
+  #party-toggle[aria-expanded=true]~.pt-social,
+  #party-toggle[aria-expanded=false]~#party-settings{display:none}
+}
+@media(max-width:450px){
+  #party-team span{display:none}
+}
+@media(max-height:540px) and (min-width:640px){
+  #party-room{top:calc(4.5vh + 47px);bottom:8px;gap:6px}
+  #party-room .ui-panel{gap:4px;padding-block:6px}
+  #party-players>div{padding-block:1px}
+  #party-room .pt-map{min-height:40px}
+  #party-invite{font-size:18px}
+  #party-room .pt-invite{grid-template-columns:1fr auto;align-items:center;padding-block:6px}
+  .pt-tools{border:0;padding:0}
+  #party-leave{margin:0;padding:5px}
+  #party-leave span,#party-ping{display:none}
+  #party-link{grid-column:1/-1;grid-row:2}
+  #party-settings>.ui-label{display:none}
+  #party-actions{width:100%;flex-wrap:nowrap}
+  #party-team{flex:2.2;padding:5px;gap:3px}
+  #party-team button{padding-inline:1px}
+  #party-team span{display:none}
 }

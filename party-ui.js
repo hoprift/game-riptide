@@ -82,48 +82,61 @@ export function createPartyUI({send,leave,equipment}){
       </div>
     </div>`)
   lobby.insertAdjacentHTML('beforeend',`
-    <section id="party-room" class="ui-panel" aria-label="Party" hidden>
-      <div class="pt-share">
-        <div><small class="ui-label">Party-Code</small><b id="party-invite"></b></div>
-        <button id="party-copy" class="ui-button ui-secondary">${icon('M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2')}Link kopieren</button>
+    <section id="party-room" aria-label="Party" hidden>
+      <div class="pt-panels">
+        <button id="party-toggle" class="ui-button ui-secondary" aria-controls="party-settings" aria-expanded="false" hidden>Match-Einstellungen</button>
+        <div class="pt-social">
+          <section class="ui-panel" aria-label="Spieler">
+            <div class="pt-heading"><span class="ui-label" id="party-count"></span><span id="party-mode"></span></div>
+            <div id="party-players"></div>
+            <div id="party-note" role="status"></div>
+          </section>
+          <div class="ui-panel pt-invite">
+            <div class="pt-share">
+              <div><small class="ui-label">Party-Code</small><b id="party-invite"></b></div>
+              <button id="party-copy" class="ui-button ui-secondary">${icon('M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2')}Link kopieren</button>
+            </div>
+            <input id="party-link" aria-label="Einladungslink" readonly hidden>
+            <div class="pt-tools"><button id="party-leave" class="ui-button ui-ghost" aria-label="Party verlassen" title="Party verlassen">${icon('M10 3H4v18h6M10 12h11m-5-5 5 5-5 5')}<span>Party verlassen</span></button><small id="party-ping"></small></div>
+          </div>
+        </div>
+        <section class="ui-panel" id="party-settings" aria-label="Match-Einstellungen" hidden>
+          <span class="ui-label">Match-Einstellungen</span>
+          <div class="pt-goal pt-camera" role="group" aria-label="Spielmodus">
+            <button data-match="1v1">1v1</button>
+            <button data-match="2v2">2v2</button>
+            <button data-match="ffa">FFA</button>
+          </div>
+          <div id="party-team-maps" class="pt-maps" role="group" aria-label="2v2-Karte" hidden>
+            <button class="pt-map" data-arena="sirocco">Sirocco</button>
+            <button class="pt-map" data-arena="nordkai">Nordkai</button>
+          </div>
+          <div id="party-small-maps" class="pt-maps" role="group" aria-label="Karte">
+            <button class="pt-map" data-arena="frostwerk">Frostwerk</button>
+            <button class="pt-map" data-arena="momiji">Momiji</button>
+            <button class="pt-map" data-arena="random">${icon('M3 6h3c4 0 7 12 11 12h4m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-4m4-6c1-1 2-2 3-2h4m-3-3 3 3-3 3')}Zufall</button>
+          </div>
+          <button id="party-layout" class="ui-button ui-secondary">Waffenlayout <span></span>${icon('m9 6 6 6-6 6')}</button>
+          <div class="pt-goal pt-camera" role="group" aria-label="Perspektive für alle Spieler">
+            <button data-camera="first">First Person</button>
+            <button data-camera="third">Third Person</button>
+          </div>
+          <div class="pt-goal">Siege zum Gewinn
+            ${[2,3,5].map(goal=>'<button data-goal="'+goal+'">'+goal+'</button>').join('')}
+          </div>
+        </section>
       </div>
-      <input id="party-link" aria-label="Einladungslink" readonly hidden>
-      <div class="pt-goal pt-camera" role="group" aria-label="Spielmodus">
-        <button data-match="1v1">1v1</button>
-        <button data-match="2v2">2v2</button>
-        <button data-match="ffa">FFA</button>
+      <div id="party-actions">
+        <div id="party-team" class="pt-goal pt-camera" role="group" aria-label="Dein Team" hidden>
+          <span class="ui-label">Dein Team</span>
+          <button data-side="random">Zufällig</button>
+          <button data-side="0">Team A</button>
+          <button data-side="1">Team B</button>
+        </div>
+        <button id="party-ready" class="ui-button ui-primary">Bereit melden</button>
+        <button id="party-start" class="ui-button ui-primary">Starten</button>
       </div>
-      <div id="party-rules"></div>
-      <div id="party-team" class="pt-goal pt-camera" role="group" aria-label="Dein Team" hidden>
-        <button data-side="random">Zufällig</button>
-        <button data-side="0">Team A</button>
-        <button data-side="1">Team B</button>
-      </div>
-      <div id="party-team-maps" class="pt-maps" role="group" aria-label="2v2-Karte" hidden>
-        <button class="pt-map" data-arena="sirocco">Sirocco</button>
-        <button class="pt-map" data-arena="nordkai">Nordkai</button>
-      </div>
-      <div id="party-small-maps" class="pt-maps" role="group" aria-label="Karte">
-        <button class="pt-map" data-arena="frostwerk">Frostwerk</button>
-        <button class="pt-map" data-arena="momiji">Momiji</button>
-        <button class="pt-map" data-arena="random">${icon('M3 6h3c4 0 7 12 11 12h4m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-4m4-6c1-1 2-2 3-2h4m-3-3 3 3-3 3')}Zufall</button>
-      </div>
-      <button id="party-layout" class="ui-button ui-secondary">Waffenlayout <span></span>${icon('m9 6 6 6-6 6')}</button>
-      <div class="pt-goal pt-camera" role="group" aria-label="Perspektive für alle Spieler">
-        <button data-camera="first">First Person</button>
-        <button data-camera="third">Third Person</button>
-      </div>
-      <div class="pt-goal">Siege zum Gewinn
-        ${[2,3,5].map(goal=>'<button data-goal="'+goal+'">'+goal+'</button>').join('')}
-      </div>
-      <div id="party-players"></div>
-      <div id="party-note" role="status"></div>
-      <div class="pt-tools"><button id="party-leave" class="ui-button ui-ghost">${icon('M10 3H4v18h6M10 12h11m-5-5 5 5-5 5')}Party verlassen</button><small id="party-ping"></small></div>
-    </section>
-    <div id="party-actions" hidden>
-      <button id="party-ready" class="ui-button ui-primary">Bereit melden</button>
-      <button id="party-start" class="ui-button ui-primary">Starten</button>
-    </div>`)
+    </section>`)
   const dialog=$('party-entry'),name=$('party-name'),code=$('party-code')
   const ready=$('party-ready'),start=$('party-start'),join=$('party-join'),create=$('party-create')
   const room=$('party-room'),hud=$('duel-hud'),note=$('party-note'),status=$('party-status')
@@ -181,6 +194,12 @@ export function createPartyUI({send,leave,equipment}){
   for(const button of room.querySelectorAll('[data-match]')){
     button.onclick=()=>send({type:'mode',mode:button.dataset.match})
   }
+  const toggle=$('party-toggle')
+  function showSettings(open){
+    toggle.setAttribute('aria-expanded',String(open))
+    toggle.textContent=open?'Zur Spielerliste':'Match-Einstellungen'
+  }
+  toggle.onclick=()=>showSettings(toggle.getAttribute('aria-expanded')!=='true')
   const teamButtons=room.querySelectorAll('[data-side]')
   for(const button of teamButtons){
     button.onclick=()=>send({type:'team',team:button.dataset.side==='random'?null:Number(button.dataset.side)})
@@ -245,14 +264,19 @@ export function createPartyUI({send,leave,equipment}){
         button.setAttribute('aria-pressed',String(selected))
         if(side==='random')continue
         const size=state.players.filter(p=>p.preference===Number(side)).length
-        button.textContent=(side==='0'?'A':'B')+' · '+size+'/2'
+        button.textContent=(side==='0'?'Team A':'Team B')+' · '+size+'/2'
         button.disabled=!selected&&size>=2
       }
     }
-    $('party-rules').textContent=teams?'Dein Team · Kein Teamschaden':ffa?'Jeder gegen jeden · 2–4 Spieler':'Duell · 2 Spieler'
+    $('party-count').textContent='Spieler · '+count+' / '+capacity
+    $('party-mode').textContent=teams?'2v2 · Kein Teamschaden':ffa?'FFA':'1v1'
+    toggle.hidden=$('party-settings').hidden=!host
+    if(!host)showSettings(false)
     lobby.dataset.partySize=String(state.players.length)
+    lobby.toggleAttribute('data-party-host',host)
     $('party-layout').querySelector('span').textContent=state.free?'Freier Kauf':state.loadout.map(i=>catalog[i].name).join(' + ')
-    equipment.syncParty(state)
+    if(host)equipment.syncParty(state)
+    else equipment.closeParty()
     for(const button of room.querySelectorAll('[data-camera]')){
       button.setAttribute('aria-pressed',String((button.dataset.camera==='third')===!!state.third))
       button.disabled=!host
@@ -272,7 +296,7 @@ export function createPartyUI({send,leave,equipment}){
       const label=document.createElement('strong'),badge=document.createElement('small')
       if(teams&&p)row.dataset.team=p.preference==null?'?':p.preference?'B':'A'
       label.textContent=p?(p.id===state.host?'★ ':'')+p.name+(p===me?' (Du)':''):'Freier Platz'
-      badge.textContent=p?(p.connected===false?'Verbindung verloren':p.ready?'Bereit':'Nicht bereit'):count+' / '+capacity
+      badge.textContent=p?(p.connected===false?'Verbindung verloren':p.ready?'Bereit':'Nicht bereit'):''
       if(p?.connected!==false&&p?.ready)badge.className='pt-check'
       row.append(label,badge)
       return row
@@ -358,7 +382,7 @@ export function createPartyUI({send,leave,equipment}){
     dialog.close()
     const inRoom=state.phase==='lobby'
     hud.hidden=inRoom
-    room.hidden=$('party-actions').hidden=!inRoom
+    room.hidden=!inRoom
     const me=state.players.find(p=>p.id===state.you)
     if(inRoom)showRoom(me)
     else showMatch(me)
@@ -369,10 +393,12 @@ export function createPartyUI({send,leave,equipment}){
     resetDamage()
     pending=false
     state=null
+    showSettings(false)
     delete lobby.dataset.partySize
+    delete lobby.dataset.partyHost
     clearTimeout(copyTimer)
     copy.lastChild.textContent='Link kopieren'
-    room.hidden=$('party-actions').hidden=hud.hidden=link.hidden=true
+    room.hidden=hud.hidden=link.hidden=true
     url(null)
     ping(null)
     if(dialog.open)entry()

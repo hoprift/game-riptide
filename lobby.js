@@ -221,7 +221,7 @@ export function createLobby(renderer,onPlay,onSettings,onEmote){
       guest.root.rotation.y=Math.PI+.47
       scene.add(guest.root)
     }
-    camera.position.x=party&&innerWidth>=800 ? -Math.min(.86,camera.aspect*.53) : 0
+    camera.position.x=party&&innerWidth>=800&&!el.hasAttribute('data-party-host') ? -Math.min(.86,camera.aspect*.53) : 0
     shadow.position.x=hero.root.position.x=party==='2' ? -.53 : 0
     otherShadow.visible=party==='2'
     if(guest){
