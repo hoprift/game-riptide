@@ -1,3 +1,4 @@
+import './hoprift-session.js'
 import {createParty} from './party.js'
 import {createElimination} from './elimination.js'
 import {showDamage} from './party-ui.js'
