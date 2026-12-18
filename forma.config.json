@@ -54,17 +54,27 @@
       "id": "nordkai",
       "name": "Nordkai",
       "status": "migrated",
-      "world": { "id": "sh-nordkai", "revision": 8 },
+      "world": {
+        "id": "sh-nordkai",
+        "revision": 10
+      },
       "pack": "public/worlds/nordkai",
-      "modules": ["nordkai.js"]
+      "modules": [
+        "nordkai.js"
+      ]
     },
     {
       "id": "sirocco",
       "name": "Sirocco",
       "status": "migrated",
-      "world": { "id": "sh-sirocco", "revision": 7 },
+      "world": {
+        "id": "sh-sirocco",
+        "revision": 8
+      },
       "pack": "public/worlds/sirocco",
-      "modules": ["sirocco.js"]
+      "modules": [
+        "sirocco.js"
+      ]
     },
     {
       "id": "momiji",
@@ -72,7 +82,7 @@
       "status": "migrated",
       "world": {
         "id": "sh-momiji",
-        "revision": 4
+        "revision": 7
       },
       "pack": "public/worlds/momiji",
       "modules": [
@@ -124,7 +134,7 @@
       },
       "world": {
         "id": "sh-frostwerk",
-        "revision": 5
+        "revision": 6
       },
       "pack": "public/worlds/frostwerk"
     },
@@ -173,7 +183,7 @@
       },
       "world": {
         "id": "sh-hafen",
-        "revision": 2
+        "revision": 3
       },
       "pack": "public/worlds/hafen"
     }

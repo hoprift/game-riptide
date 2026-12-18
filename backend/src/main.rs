@@ -712,12 +712,11 @@ async fn session(mut socket: WebSocket, rooms: Shared, account: Option<String>) 
     let mut heartbeat = tokio::time::interval(Duration::from_secs(2));
     let mut probe = None;
     let mut measured = None;
-    let mut last = Instant::now();
-    let mut budget = 180_f64;
+    let mut budget = kern_multiplayer::Budget::new(180, 120);
     loop {
         let outgoing = tokio::select! {
         _=heartbeat.tick()=>{
-        if last.elapsed()>Duration::from_secs(35){break}
+        if budget.idle()>Duration::from_secs(35){break}
         let nonce=rand::random::<[u8;8]>();
         probe=Some((nonce,Instant::now()));
         Message::Ping(nonce.to_vec().into())
@@ -725,9 +724,7 @@ async fn session(mut socket: WebSocket, rooms: Shared, account: Option<String>) 
         Some(value)=rx.recv()=>Message::Text(value.into()),
         msg=socket.recv()=>{
         let Some(Ok(frame))=msg else{break};
-        budget=(budget+last.elapsed().as_secs_f64()*120.).min(180.)-1.;
-        if budget<0.{break}
-        last=Instant::now();
+        if !budget.admit(){break}
         match frame{
         Message::Close(_)=>break,
         Message::Pong(bytes)=>{
@@ -779,10 +776,7 @@ async fn session(mut socket: WebSocket, rooms: Shared, account: Option<String>) 
         continue
         }
         };
-        if !matches!(
-            tokio::time::timeout(Duration::from_secs(4), socket.send(outgoing)).await,
-            Ok(Ok(()))
-        ) {
+        if !kern_multiplayer::send(&mut socket, outgoing).await {
             break;
         }
     }
@@ -821,20 +815,17 @@ async fn upgrade(
     let Ok(permit) = rooms.sessions.clone().try_acquire_owned() else {
         return axum::http::StatusCode::SERVICE_UNAVAILABLE.into_response();
     };
-    ws.max_frame_size(4096)
-        .max_message_size(4096)
-        .on_upgrade(move |s| async move {
-            let _slot = permit;
-            session(s, rooms, account).await
-        })
+    kern_multiplayer::upgrade(ws).on_upgrade(move |s| async move {
+        let _slot = permit;
+        session(s, rooms, account).await
+    })
 }
 #[tokio::main]
 async fn main() {
     let rooms = Shared::default();
     let clock = rooms.clone();
     tokio::spawn(async move {
-        let mut interval = tokio::time::interval(Duration::from_millis(50));
-        interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        let mut interval = kern_multiplayer::interval(Duration::from_millis(50));
         loop {
             interval.tick().await;
             let now = Instant::now();
