@@ -16,6 +16,7 @@ import {createAudio,createDuelCues} from './audio.js'
 import {createHUD} from './hud.js'
 import {createScoreboard} from './scoreboard.js'
 
+import {createGraphics} from './graphics.js'
 import {createSettings} from './settings.js'
 import {createEquipment} from './equipment.js'
 import {catalog,damageAt,createRecoil,createLoadout,scatter,spreadAngle,nearMiss} from './gameplay.js'
@@ -46,7 +47,8 @@ addEventListener('resize',resize)
 const fill=new T.DirectionalLight(0xfff4db,2.1)
 fill.position.set(-2,4,1)
 hands.add(fill,new T.HemisphereLight(0xeafaff,0xd7b5a3,1.8))
-const {sun,boxes,discs,stations,visibility}=await createMap(scene)
+const graphics=createGraphics(renderer,hands)
+const {sun,boxes,discs,stations,visibility,world:rangeWorld}=await createMap(scene)
 const sunOffset=sun.position.z-sun.target.position.z
 let player=createMovement(boxes)
 const avatar=createAvatar(), sound=createAudio(),hud=createHUD()
@@ -110,8 +112,8 @@ let fps=0,frames=0,sampleStart=performance.now()
 function configure(config){
   sound.volumes(config)
   redraw=true
-  if(scale!==config.scale){scale=config.scale;resize()}
-  renderer.shadowMap.enabled=config.shadows
+  const pixelScale=graphics.configure(config)*config.scale
+  if(scale!==pixelScale){scale=pixelScale;resize()}
   weapons=selectModels(config.variants)
   hud.configure(config,loadout)
   document.body.style.setProperty('--duel-scale',config.hudScale)
@@ -151,7 +153,7 @@ const equipment=createEquipment(loadout,settings,config=>{
 },resumeGame)
 configure(settings.value)
 options.onclick=()=>settings.open()
-const solo={scene,boxes,visibility,targets,discs}
+const solo={scenery:rangeWorld.root,scene,boxes,visibility,targets,discs}
 let world=solo,arena,loading
 const thirdPerson=()=>world===solo?third:party.state?.third===true
 const arenas={}
@@ -191,6 +193,7 @@ const party=createParty({
       const enemy=arena.targets[0].bot.root.position
       const dx=enemy.x-player.position.x,dz=enemy.z-player.position.z
       sound.play('damage',{shielded:data.shieldDamage>0,broken:data.shieldBroken})
+      graphics.hit()
       showDamage(Math.atan2(dx*Math.cos(yaw)-dz*Math.sin(yaw),-dx*Math.sin(yaw)-dz*Math.cos(yaw)),data)
     }
   },
@@ -595,8 +598,7 @@ function animate(dt){
   const radius=Math.tan(angle)*focal
   hud.update({loadout,kills,fps,scoped,blocked,discHits,zone:p.z<-28?(p.x>6&&p.z<-33?'GALERIE':'MARKTHALLE'):'ALTSTADT',dx:sight.x*focal,dy:-sight.y*focal,
     spread:Math.min(42,Math.max(0,radius-6)*.65)})
-  renderer.clear()
-  renderer.render(world.scene,camera)
+  graphics.draw(world,camera,dt,indoor,reduceFX?.matches?0:catalog[index].melee?0:fire,aim)
   if(!outside&&!elimination.down&&!scoped&&emoteTime==null){
     renderer.clearDepth()
     renderer.render(hands,catalog[index].melee?bayonetView:view)

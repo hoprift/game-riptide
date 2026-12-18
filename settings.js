@@ -36,7 +36,7 @@ const defaults={
   volSelf:.55,volOpponent:.8,volShots:.85,volMusic:.3,volWorld:.8,volFeedback:1,
   variants:[1,1,1,1,1],
   cameraMotion:matchMedia('(prefers-reduced-motion: reduce)').matches?0:1,
-  fps:false, ping:false, shadows:true, hudScale:1, scale:1, sensitivity:1, third:false, muted:false,
+  graphics:'medium',fps:false, ping:false, shadows:true, hudScale:1, scale:1, sensitivity:1, third:false, muted:false,
   crosshair:{color:'#ffffff', gap:6, length:7, thickness:2, dot:true, outline:true},
   bindings:Object.fromEntries(codes.map(key=>[key,key]))
 }
@@ -54,6 +54,7 @@ function load(){
   try {
     const saved=JSON.parse(localStorage.getItem(storage))
     if(!saved)return cfg
+    if(['low','medium','high','ultra'].includes(saved.graphics))cfg.graphics=saved.graphics
     if(Array.isArray(saved.variants))cfg.variants=cfg.variants.map((v,i)=>saved.variants[i]===0?0:v)
     for(const obj of [cfg,cfg.crosshair]){
       const source=obj===cfg?saved:saved.crosshair||{}
@@ -122,6 +123,12 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
     <div class="st-body">
       <section>
         <h3 class="ui-label">Bild</h3>
+        <label class="ui-label">Grafikprofil
+          <select name="graphics" class="ui-button">
+            <option value="low">Low</option><option value="medium">Medium</option>
+            <option value="high">High</option><option value="ultra">Ultra</option>
+          </select>
+        </label>
         ${slider('scale')}
         ${slider('cameraMotion')}
         ${toggle('shadows','Dynamische Schatten')}
@@ -183,7 +190,7 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
     find('[data-reset]').title=tabs[tab]+' zurücksetzen'
   }
   function render(){
-    for(const el of all('input')){
+    for(const el of all('input,select')){
       const k=el.name,v=group(k)[k]
       if(el.type==='checkbox') el.checked=v
       else el.value=v
@@ -237,7 +244,7 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
     if(d.slot!==undefined){cfg.variants[d.slot]=+d.variant;commit()}
     if(d.reset!==undefined){
       const base=structuredClone(defaults)
-      for(const k of [['scale','cameraMotion','hudScale','fps','ping','shadows'],['bindings','sensitivity'],['crosshair'],['variants'],volumes][tab])cfg[k]=base[k]
+      for(const k of [['graphics','scale','cameraMotion','hudScale','fps','ping','shadows'],['bindings','sensitivity'],['crosshair'],['variants'],volumes][tab])cfg[k]=base[k]
       commit(tabs[tab]+' zurückgesetzt')
     }
   }

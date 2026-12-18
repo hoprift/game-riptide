@@ -128,7 +128,7 @@ function build(team,lowDetail) {
     pad(shoe,main,0,.003,-.094,.144,.024,.061,.009,.36)
   }
   for(const [bone,parts] of pieces) if(parts.length) bone.add(new T.Mesh(mergeGeometries(parts),fabric))
-  root.traverse(node=>{if(node.isMesh) node.castShadow=true})
+  root.traverse(node=>{if(node.isMesh) node.receiveShadow=node.castShadow=true})
   return root
 }
 

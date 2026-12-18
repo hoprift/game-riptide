@@ -143,6 +143,7 @@ function sculpt(id,fps,variant) {
     const mesh = new T.Mesh(mergeGeometries(batch),mat)
     mesh.name=name
     mesh.castShadow=!fps
+    mesh.receiveShadow=!fps
     model.add(mesh)
   }
   return {model,tip}

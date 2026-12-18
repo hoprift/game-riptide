@@ -253,6 +253,7 @@
         "bayonet.js": "Animated melee view and avatar attachment",
         "bayonet-model.js": "Dynamic melee view model",
         "bayonet-animation.js": "First-person gloves and inspection",
+        "graphics.js": "Runtime shadow budgets, transient muzzle lighting and fullscreen postprocessing",
         "feedback.js": "Pooled dynamic impact particles at confirmed hits",
         "hit-effects.js": "Impact and tracer effects",
         "sight.js": "Line-of-sight queries and debug rays",
