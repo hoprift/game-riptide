@@ -424,6 +424,12 @@ export function createPartyUI({send,leave,equipment}){
   const invite=new URL(location.href).searchParams.get('party')
   if(invite)open(invite)
   globalThis.hopriftGame?.mount({
+      socialReady(openSocial){
+        const button=$('party')
+        button.hidden=true
+        // Multiplayer mode also uses this action when pressing Play.
+        button.onclick=openSocial
+      },
       enter(match){
         if(state||pending||hopriftMatch)leave()
         hopriftMatch=match
