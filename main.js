@@ -16,12 +16,14 @@ import {createAudio,createDuelCues} from './audio.js'
 import {createHUD} from './hud.js'
 import {createScoreboard} from './scoreboard.js'
 
+import {frameBudget} from '@kern/runtime'
 import {createGraphics} from './graphics.js'
 import {createSettings} from './settings.js'
 import {createEquipment} from './equipment.js'
 import {catalog,damageAt,createRecoil,createLoadout,scatter,spreadAngle,nearMiss} from './gameplay.js'
 
-let scale=1, redraw=true
+const budget=frameBudget()
+let scale=1, ceiling=1, redraw=true
 const V=T.Vector3, damp=T.MathUtils.damp
 const renderer=new T.WebGLRenderer({antialias:true})
 const canvas=renderer.domElement
@@ -112,7 +114,8 @@ let fps=0,frames=0,sampleStart=performance.now()
 function configure(config){
   sound.volumes(config)
   redraw=true
-  const pixelScale=graphics.configure(config)*config.scale
+  ceiling=graphics.configure(config)*config.scale
+  const pixelScale=ceiling*budget.sample(performance.now(),Number(config.targetFps))
   if(scale!==pixelScale){scale=pixelScale;resize()}
   weapons=selectModels(config.variants)
   hud.configure(config,loadout)
@@ -157,6 +160,7 @@ const solo={scenery:rangeWorld.root,scene,boxes,visibility,targets,discs}
 let world=solo,arena,loading
 const thirdPerson=()=>world===solo?third:party.state?.third===true
 const arenas={}
+graphics.prepare(solo,camera,view)
 const party=createParty({
   stock:data=>loadout.syncStock(data),
   equipment,
@@ -213,6 +217,7 @@ const party=createParty({
 })
 function moveTo(next){
   world=next
+  graphics.prepare(world,camera,view)
   hitEffects.attach(world.scene)
   chips.reset()
   world.scene.add(avatar.root,chips.mesh)
@@ -607,6 +612,8 @@ function animate(dt){
 let last=performance.now()
 renderer.setAnimationLoop(now=>{
   if(active){
+    const value=ceiling*budget.sample(now,Number(settings.value.targetFps))
+    if(Math.abs(scale-value)>.001){scale=value;resize()}
     frames++
     if(now-sampleStart>=500){
       fps=Math.round(frames*1000/(now-sampleStart))
@@ -619,6 +626,7 @@ renderer.setAnimationLoop(now=>{
     if(!settings.isOpen||redraw)lobby.render(dt,danceTime())
     redraw=false
   }else if(active||equipment.open||redraw||world!==solo){
+    if(!active)budget.reset()
     animate(active||equipment.open||world!==solo?dt:0)
     redraw=false
   }

@@ -98,3 +98,14 @@ test('Kern moves gallery discs from their authored poses and scores the center s
   updateDiscs(plates,1.3,1.3,player)
   assert.deepEqual(hitDisc(d,d.radius*.19,1),{score:2,center:false})
 })
+
+test('instancing leaves hidden targets and hit meshes intact between draws',()=>{
+  const scene=new Scene()
+  const targets=createHolograms(scene,[[0,0],[1,1],[2,2]])
+  targets[1].bot.root.visible=false
+  targets.batch.begin()
+  assert.deepEqual(scene.children.filter(o=>o.isInstancedMesh&&o.visible).map(o=>o.count),[2,2])
+  targets.batch.end()
+  assert.deepEqual(targets.map(t=>t.bot.root.visible),[true,false,true])
+  assert.ok(targets.every(t=>t.bot.hitMeshes[0]===t.bot.root))
+})

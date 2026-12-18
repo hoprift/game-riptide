@@ -1,12 +1,12 @@
 import * as T from 'three'
-import {graphicsProfile} from '@kern/runtime'
+import {graphicsProfile,shadowClock} from '@kern/runtime'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 
 // Only the view model and reflective surfaces use this off-screen lighting probe.
 function studio(renderer){
   const pmrem=new T.PMREMGenerator(renderer)
   const room=new RoomEnvironment()
-  const probe=pmrem.fromScene(room,.05)
+  const probe=pmrem.fromScene(room,.05,.1,100,{size:128})
   room.dispose()
   pmrem.dispose()
   return probe
@@ -14,7 +14,7 @@ function studio(renderer){
 
 export function createGraphics(renderer,hands){
   const flash=new T.PointLight(0xffbb64,0,5)
-  const target=new T.WebGLRenderTarget(1,1,{samples:2})
+  const target=new T.WebGLRenderTarget(1,1,{samples:2,resolveDepthBuffer:false})
   const size=new T.Vector2()
   const lens=new T.OrthographicCamera(-1,1,1,-1,0,1)
   const uniforms={frame:{value:target.texture},strength:{value:0},damage:{value:0}}
@@ -34,6 +34,8 @@ export function createGraphics(renderer,hands){
         #include <colorspace_fragment>
       }`
   }))
+  const refresh=shadowClock()
+  const lights=[]
   const fogDensity=new WeakMap()
   const frustum=new T.Frustum(),matrix=new T.Matrix4(),sphere=new T.Sphere()
   const hidden=[],props=[]
@@ -65,6 +67,7 @@ export function createGraphics(renderer,hands){
     flash.removeFromParent()
     if(fullLighting)scene.add(flash)
     else if(quality.flash)hands.add(flash)
+    lights.length=0
     scene.traverse(light=>{
       if(!light.isDirectionalLight||!light.castShadow)return
       const shadow=light.shadow
@@ -75,12 +78,20 @@ export function createGraphics(renderer,hands){
         shadow.mapSize.setScalar(resolution)
       }
       shadow.normalBias=.018
+      shadow.autoUpdate=false
+      shadow.needsUpdate=true
+      lights.push({shadow,light,last:light.position.clone()})
     })
     if(scene.fog?.isFogExp2&&!fogDensity.has(scene.fog))fogDensity.set(scene.fog,scene.fog.density)
   }
   function draw(world,camera,dt,inside,fire,aim){
     const scene=world.scene
     if(active!==scene||root!==world.scenery)bind(world)
+    const update=refresh(dt,true)
+    for(const {shadow,light,last} of lights){
+      if(update||!last.equals(light.position))shadow.needsUpdate=true
+      last.copy(light.position)
+    }
     const fog=scene.fog
     if(fog?.isFogExp2){
       const density=fogDensity.get(fog)*quality.haze*(inside?.74:1)
@@ -105,10 +116,12 @@ export function createGraphics(renderer,hands){
       target.setSize(size.x,size.y)
       renderer.setRenderTarget(target)
     }
+    world.targets?.batch?.begin()
     try{
       renderer.clear()
       renderer.render(scene,camera)
     }finally{
+      world.targets?.batch?.end()
       for(const o of hidden)o.visible=true
       hidden.length=0
       if(quality.bloom)renderer.setRenderTarget(null)
@@ -120,5 +133,11 @@ export function createGraphics(renderer,hands){
       renderer.render(pass,lens)
     }
   }
-  return {configure,draw,hit(){damage=1}}
+  function prepare(world,camera,view){
+    bind(world)
+    const jobs=[renderer.compileAsync(world.scene,camera),renderer.compileAsync(hands,view)]
+    if(quality.bloom)jobs.push(renderer.compileAsync(pass,lens))
+    Promise.all(jobs).catch(error=>console.warn('Graphics warmup',error))
+  }
+  return {configure,draw,prepare,hit(){damage=1}}
 }

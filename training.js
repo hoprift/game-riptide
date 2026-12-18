@@ -37,7 +37,7 @@ export function createHolograms(scene,stations){
   const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.72})
   const badgeGeometry=new T.OctahedronGeometry(.096)
   const badgeMaterial=new T.MeshBasicMaterial({color:0xff4838})
-  return stations.map(([x,z],i)=>{
+  const targets=stations.map(([x,z],i)=>{
     const root=new T.Mesh(far,material)
     root.castShadow=true
     root.position.set(x,0,z)
@@ -46,6 +46,45 @@ export function createHolograms(scene,stations){
     scene.add(root)
     return {bot:{root,hitMeshes:[root]},near,far,badge,x,z,i,hp:100,wait:0}
   })
+  // Preserve the original meshes for authoritative aim and per-triangle head tests.
+  if(targets.length){
+    const batches=[near,far,badgeGeometry].map((geometry,i)=>{
+      const batch=new T.InstancedMesh(geometry,i===2?badgeMaterial:material,targets.length)
+      batch.castShadow=i!==2
+      batch.instanceMatrix.setUsage(T.DynamicDrawUsage)
+      batch.visible=false
+      scene.add(batch)
+      return batch
+    })
+    const hidden=[]
+    targets.batch={
+      begin(){
+        for(const b of batches)b.count=0
+        for(const {bot,badge} of targets){
+          const root=bot.root
+          if(!root.visible)continue
+          root.updateMatrixWorld(true)
+          const b=batches[root.geometry===near?0:1]
+          b.setMatrixAt(b.count++,root.matrixWorld)
+          if(badge.visible)batches[2].setMatrixAt(batches[2].count++,badge.matrixWorld)
+          hidden.push(root)
+          root.visible=false
+        }
+        for(const b of batches){
+          b.visible=b.count>0
+          if(!b.visible)continue
+          b.instanceMatrix.needsUpdate=true
+          b.computeBoundingSphere()
+        }
+      },
+      end(){
+        for(const root of hidden)root.visible=true
+        hidden.length=0
+        for(const b of batches)b.visible=false
+      }
+    }
+  }
+  return targets
 }
 
 // Reuse a single packed row buffer for each range, regardless of station count.

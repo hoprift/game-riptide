@@ -150,20 +150,20 @@ function sculpt(id,fps,variant) {
 }
 
 function sparkBurst() {
-  const group = new T.Group()
-  const geo = new T.OctahedronGeometry()
-  const bright = new T.MeshBasicMaterial({color:0xfffbc3})
-  const warm = new T.MeshBasicMaterial({color:0xff9d19})
+  const batch=new T.InstancedMesh(new T.OctahedronGeometry(),new T.MeshBasicMaterial(),9)
+  const spark=new T.Object3D(),color=new T.Color()
   for(let i=0;i<9;i++){
-    const spark = new T.Mesh(geo,i%2?warm:bright)
-    const length = i===0 ? 21 : i%2 ? 15 : 10
-    const width = i===0 ? 7 : i%2 ? 2 : 3
+    const length=i===0?21:i%2?15:10
+    const width=i===0?7:i%2?2:3
+    spark.position.set(0,0,0)
     spark.scale.set(width,width,length)
     spark.rotation.set(i===0?0:1.04,0,i*Math.PI/4,'ZXY')
     spark.translateZ(-length*.7)
-    group.add(spark)
+    spark.updateMatrix()
+    batch.setMatrixAt(i,spark.matrix)
+    batch.setColorAt(i,color.setHex(i%2?0xff9d19:0xfffbc3))
   }
-  return group
+  return batch
 }
 
 // A single instanced fan of short-lived embers. This is purely a view effect.
