@@ -29,7 +29,7 @@ if(version!=='0.12.0'||update){
   assert.equal(read(vendor+file),body)
  }
 }
-if(update)writeFileSync('backend/balance.json',read('balance.json'))
+if(update&&!process.argv.includes('--sdk-only'))writeFileSync('backend/balance.json',read('balance.json'))
 const hashes={sdk:digest(bytes),wasm:digest(wasm)}
 for(const name of sources)hashes[name]=digest(read(vendor+name))
 if(update)writeFileSync(stamp,JSON.stringify(hashes,null,2)+'\n')
