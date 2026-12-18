@@ -1,3 +1,4 @@
+import {presentationClock} from '@kern/runtime'
 import {shooter_training} from './kern.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -37,6 +38,10 @@ export function createHolograms(scene,stations){
   const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.72})
   const badgeGeometry=new T.OctahedronGeometry(.096)
   const badgeMaterial=new T.MeshBasicMaterial({color:0xff4838})
+  // Rotating around Y cannot move any vertex beyond this cylinder.
+  const box=near.boundingBox.clone().union(far.boundingBox)
+  const radius=Math.hypot(Math.max(-box.min.x,box.max.x),Math.max(-box.min.z,box.max.z))+.00001
+  const extent={radius,min:box.min.y-.00001,max:box.max.y+.00001}
   const targets=stations.map(([x,z],i)=>{
     const root=new T.Mesh(far,material)
     root.castShadow=true
@@ -44,10 +49,11 @@ export function createHolograms(scene,stations){
     const badge=new T.Mesh(badgeGeometry,badgeMaterial)
     root.add(badge)
     scene.add(root)
-    return {bot:{root,hitMeshes:[root]},near,far,badge,x,z,i,hp:100,wait:0}
+    return {extent,bot:{root,hitMeshes:[root]},near,far,badge,x,z,i,hp:100,wait:0}
   })
   // Preserve the original meshes for authoritative aim and per-triangle head tests.
   if(targets.length){
+    targets.badgeDue=presentationClock()
     const batches=[near,far,badgeGeometry].map((geometry,i)=>{
       const batch=new T.InstancedMesh(geometry,i===2?badgeMaterial:material,targets.length)
       batch.castShadow=i!==2
@@ -63,10 +69,14 @@ export function createHolograms(scene,stations){
         for(const {bot,badge} of targets){
           const root=bot.root
           if(!root.visible)continue
-          root.updateMatrixWorld(true)
+          root.updateMatrix()
           const b=batches[root.geometry===near?0:1]
-          b.setMatrixAt(b.count++,root.matrixWorld)
-          if(badge.visible)batches[2].setMatrixAt(batches[2].count++,badge.matrixWorld)
+          b.setMatrixAt(b.count++,root.matrix)
+          if(badge.visible){
+            badge.updateMatrix()
+            badge.matrixWorld.multiplyMatrices(root.matrix,badge.matrix)
+            batches[2].setMatrixAt(batches[2].count++,badge.matrixWorld)
+          }
           hidden.push(root)
           root.visible=false
         }
@@ -74,7 +84,8 @@ export function createHolograms(scene,stations){
           b.visible=b.count>0
           if(!b.visible)continue
           b.instanceMatrix.needsUpdate=true
-          b.computeBoundingSphere()
+          // The field spans the range. Avoid rebuilding its sphere per frame.
+          b.frustumCulled=false
         }
       },
       end(){
@@ -103,7 +114,8 @@ function frame(items,stride,dt,time,player){
   return data
 }
 
-export function updateTargets(targets,dt,time,player,burst){
+export function updateTargets(targets,dt,time,player,burst,constrained=false){
+  const animate=!constrained||!targets.badgeDue||targets.badgeDue(dt,30)
   const data=frame(targets,6,dt,time,player)
   let n=4
   for(const t of targets){
@@ -126,8 +138,10 @@ export function updateTargets(targets,dt,time,player,burst){
       if(d2<12*12)bot.root.geometry=t.near
       else if(d2>14*14)bot.root.geometry=t.far
       bot.root.rotation.y=data[n+4]
-      badge.rotation.y=time*2
-      badge.position.y=2.07+.05*Math.sin(time*4+i)
+      if(animate||data[n+5]){
+        badge.rotation.y=time*2
+        badge.position.y=2.07+.05*Math.sin(time*4+i)
+      }
     }
     n+=6
   }

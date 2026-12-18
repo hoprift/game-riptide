@@ -23,6 +23,7 @@ import {createEquipment} from './equipment.js'
 import {catalog,damageAt,createRecoil,createLoadout,scatter,spreadAngle,nearMiss} from './gameplay.js'
 
 const budget=frameBudget()
+let projectedFov
 let scale=1, ceiling=1, redraw=true
 const V=T.Vector3, damp=T.MathUtils.damp
 const renderer=new T.WebGLRenderer({antialias:true})
@@ -288,6 +289,7 @@ function resetPlayer(next){
   for(const t of targets){t.hp=100;t.wait=0;t.bot.root.visible=true}
   chips.reset()
   for(const a of document.querySelector('#rt-hud').getAnimations({subtree:true}))a.cancel()
+  projectedFov=undefined
   camera.fov=74
 }
 const mouseHint=document.querySelector('#mouse-hint')
@@ -569,10 +571,10 @@ function animate(dt){
   }
   avatar.root.position.copy(p)
   avatar.root.rotation.y=yaw
-  camera.updateProjectionMatrix()
+  if(projectedFov!==camera.fov){camera.updateProjectionMatrix();projectedFov=camera.fov}
   avatar.root.visible=outside
   if(world===solo){
-    updateTargets(targets,dt,time,p,burst)
+    updateTargets(targets,dt,time,p,burst,scale<ceiling*.85)
     updateDiscs(discs,dt,time,p)
   }
   const blocked=outside&&world.visibility.trace(aimRay(),eye,world.targets,world.discs).blocked

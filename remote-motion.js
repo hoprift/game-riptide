@@ -7,8 +7,9 @@ const channels=['x','y','z','pitch','speed','aim','forward','strafe','vertical',
 const rounded=[...channels,'yaw','reload','mantle','fire']
 export function createMotionBuffer(){
   const clock=playbackClock(55)
-  const frames=[]
-  const out={}
+  const frames=[],pool=Array.from({length:10},()=>({}))
+  let cursor=0
+  const out={},yawSteps=new WeakMap()
   let offset=Infinity
   function reset(){
     clock.reset()
@@ -28,11 +29,17 @@ export function createMotionBuffer(){
     // Let the clock estimate converge slowly upward as network delay rises.
     offset=Math.min(offset+.35,now-stamp)
     // Whitelist animation fields. Never expose arbitrary socket keys to the rig.
-    const frame={stamp,received:now,index:data.index,steps:data.steps,surface:data.surface,
-      slide:!!data.slide,sneak:!!data.sneak,grounded:data.grounded!==false,silent:!!data.silent}
+    const frame=pool[cursor]
+    cursor=(cursor+1)%pool.length
+    frame.stamp=stamp;frame.received=now;frame.index=data.index;frame.steps=data.steps;frame.surface=data.surface
+    frame.slide=!!data.slide;frame.sneak=!!data.sneak;frame.grounded=data.grounded!==false;frame.silent=!!data.silent
     for(const key of rounded)frame[key]=Number.isFinite(data[key])?data[key]:0
     frame.draw=Number.isFinite(data.draw)?Math.max(0,Math.min(1,data.draw)):1
     frame.emoteTime=Number.isFinite(data.emoteTime)&&data.emoteTime>=0&&data.emoteTime<8?data.emoteTime:undefined
+    if(frames.length){
+      const delta=frame.yaw-last.yaw
+      yawSteps.set(last,Math.atan2(Math.sin(delta),Math.cos(delta)))
+    }
     clock.observe(stamp,now)
     frames.push(frame)
     if(frames.length>10)frames.shift()
@@ -55,8 +62,7 @@ export function createMotionBuffer(){
         const x=a[key]??0
         out[key]=x+((b[key]??0)-x)*t
       }
-      const delta=b.yaw-a.yaw
-      out.yaw=a.yaw+Math.atan2(Math.sin(delta),Math.cos(delta))*t
+      out.yaw=a.yaw+yawSteps.get(a)*t
       // Completion returns progress to zero. Do not rewind the animation.
       for(const key of ['reload','mantle']){
         const x=a[key]||0,y=b[key]||0

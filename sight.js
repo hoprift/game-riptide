@@ -73,6 +73,23 @@ export function createSight(walls,props,include){
   }
   const bounds=boundsBuffer(walls,7)
   let candidates=new Float64Array(137)
+  let field=new Float64Array(0)
+  function filterField(ray,limit,targets){
+    if(!targets.length||!targets[0].extent)return false
+    const length=7+targets.length*7
+    if(field.length!==length)field=new Float64Array(length)
+    header(field,ray,limit)
+    for(let i=0;i<targets.length;i++){
+      const {extent,bot}=targets[i]
+      const {position:p,scale:s,rotation:r}=bot.root
+      if(!extent||s.x!==1||s.y!==1||s.z!==1||r.x||r.z||!bot.root.parent?.isScene)return false
+      const n=7+i*7
+      field[n]=p.x-extent.radius;field[n+1]=p.y+extent.min;field[n+2]=p.z-extent.radius
+      field[n+3]=p.x+extent.radius;field[n+4]=p.y+extent.max;field[n+5]=p.z+extent.radius
+    }
+    resolve(3,field)
+    return true
+  }
   const veto=new Float64Array(2)
   function obstacle(ray,limit){
     const cover=bounds()
@@ -88,6 +105,7 @@ export function createSight(walls,props,include){
   const normal=new Vector3()
   function trace(ray,eye,targets,discs=[]){
     const limit=obstacle(ray,125)
+    const filtered=filterField(ray,limit,targets)
     header(candidates,ray,limit)
     let offset=9
     function reserve(){
@@ -102,7 +120,7 @@ export function createSight(walls,props,include){
     for(let i=0;i<targets.length;i++){
       const target=targets[i]
       const {root,hitMeshes}=target.bot
-      if(target.wait||!root.visible)continue
+      if(target.wait||!root.visible||(filtered&&!field[13+i*7]))continue
       root.updateWorldMatrix(true,true)
       for(const mesh of hitMeshes){
         if(!mesh.visible||mesh.parent?.visible===false)continue

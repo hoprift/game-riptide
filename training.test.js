@@ -109,3 +109,14 @@ test('instancing leaves hidden targets and hit meshes intact between draws',()=>
   assert.deepEqual(targets.map(t=>t.bot.root.visible),[true,false,true])
   assert.ok(targets.every(t=>t.bot.hitMeshes[0]===t.bot.root))
 })
+
+test('Kern excludes missed stations before mesh raycasts at any yaw',()=>{
+  const targets=createHolograms(new Scene(),[[0,0],[4,0],[-4,0]])
+  const sight=createSight([],new Scene())
+  for(const t of targets.slice(1))t.bot.root.raycast=()=>assert.fail('miss reached triangles')
+  for(const yaw of [0,.5,1.8,Math.PI]){
+    targets[0].bot.root.rotation.y=yaw
+    const hit=sight.trace(new Ray(new Vector3(0,1.2,5),new Vector3(0,0,-1)),null,targets)
+    assert.equal(hit.victim,targets[0])
+  }
+})
