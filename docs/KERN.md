@@ -1,6 +1,6 @@
 # Riptide · Kern im Duell
 
-Der Browser lädt das im Shooter-Repo mitgelieferte SDK 0.12.0. Der eigenständige Rust-Server übersetzt dieselben Bewegungs- und Waffenmodule nativ. Versionierte Quellen unter backend/vendor und die abgeleiteten Kartendaten machen den Build unabhängig von benachbarten Projekten.
+Der Browser lädt das im Shooter-Repo mitgelieferte in package.json festgelegte SDK. Der eigenständige Rust-Server übersetzt dieselben Bewegungs- und Waffenmodule nativ. Versionierte Quellen unter backend/vendor und die abgeleiteten Kartendaten machen den Build unabhängig von benachbarten Projekten.
 
 ## Protokoll ab Phase 57
 
@@ -16,7 +16,7 @@ Client und Server gemeinsam aktualisieren. Vorherige Clients unterstützen diese
 
 Im Shooter-Ordner `npm ci`, `node tools/sync-kern.mjs`, `node tools/export-colliders.mjs --check`, `npm test`, `npm run build` und `cargo test --locked --manifest-path backend/Cargo.toml` ausführen. Für die Browserprüfung `npm run dev` und `npm run party` starten. `node check-game.mjs` testet den Build, `node check-range.mjs` den Schießstand und `node check-party.mjs` zwei Browserprofile. CHROME_PATH kann auf Edge zeigen.
 
-Nach geänderter Kartenrevision `node tools/export-colliders.mjs` ausführen. Der Export lädt die gepinnten Forma-Welten mit dem Spielcode. Änderungen an Balance oder Rust-Quellen mit `node tools/sync-kern.mjs --sync` nach SDK-Build und Installation synchronisieren. Das benötigt den benachbarten Kern-Checkout. Die Prüfläufe benötigen ihn nicht.
+Nach geänderter Kartenrevision `node tools/export-colliders.mjs` ausführen. Der Export lädt die gepinnten Forma-Welten mit dem Spielcode. Änderungen an Balance oder Rust-Quellen mit `node tools/sync-kern.mjs --sync` nach SDK-Build und Installation synchronisieren. Ab SDK 0.12.1 kommen die Rust-Module direkt aus dem installierten Paket. Für gemeinsame Updates im Kern-Repo npm run kern:update verwenden.
 
 ## Docker und Render
 
