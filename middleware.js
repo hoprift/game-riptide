@@ -1,4 +1,5 @@
 import { next } from '@vercel/functions'
+import { progress } from './vendor/hoprift-sdk/server.js'
 
 const lobby = 'https://hoprift.ahsmus.com'
 const game = 'riptide'
@@ -73,6 +74,7 @@ export default async function middleware(request) {
         }
         const session = request.headers.get('cookie')?.match(/(?:^|;\s*)__Host-hoprift-game=([a-f0-9]{32})(?:;|$)/)?.[1]
         if (!session) return denied()
+        if (url.pathname === '/hoprift/progress') return await progress(request, api, key, session)
         if (!pending.has(session)) {
             pending.set(session, validate(key, session).finally(() => pending.delete(session)))
         }

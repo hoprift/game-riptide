@@ -3,7 +3,7 @@ import {createPartyUI} from './party-ui.js'
 import {createPrediction} from './party-prediction.js'
 
 function endpoint(){
-  if(globalThis.hopriftStorage)return (location.protocol==='https:'?'wss://':'ws://')+location.host+'/party-ws'
+  if(globalThis.hopriftStorage && location.hostname==='127.0.0.1')return (location.protocol==='https:'?'wss://':'ws://')+location.host+'/party-ws'
   if(import.meta.env.VITE_PARTY_URL)return import.meta.env.VITE_PARTY_URL
   if(location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname))
     return 'ws://127.0.0.1:8790/party-ws'

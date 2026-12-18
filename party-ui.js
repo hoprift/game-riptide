@@ -423,11 +423,7 @@ export function createPartyUI({send,leave,equipment}){
   }
   const invite=new URL(location.href).searchParams.get('party')
   if(invite)open(invite)
-  if(['http://127.0.0.1:5193','https://shooter.ahsmus.com'].includes(location.origin)){
-  const origin=location.hostname==='127.0.0.1'?'http://127.0.0.1:5189':'https://hoprift.ahsmus.com'
-  const script=document.createElement('script')
-  script.src=origin+'/hoprift-social.js'
-  script.onload=()=>window.HopriftSocial.mount('riptide',{
+  globalThis.hopriftGame?.mount({
       enter(match){
         if(state||pending||hopriftMatch)leave()
         hopriftMatch=match
@@ -440,8 +436,7 @@ export function createPartyUI({send,leave,equipment}){
       },
       leave(){if(hopriftMatch)leave()}
     })
-    document.head.append(script)
-  }
+
   function reconnecting(){
     note.textContent=$('duel-ping').textContent='Verbinde erneut …'
     start.disabled=true
