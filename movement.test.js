@@ -3,6 +3,26 @@ import assert from 'node:assert/strict'
 import { Box3, Vector3 } from 'three'
 import { createMovement } from './movement.js'
 
+test('Duel movement blocks a sprint and follows the opponent even with cached map bounds',()=>{
+  const opponent={active:true,x:0,y:0,z:16,crouch:0}
+  const player=createMovement([],-21,true,opponent)
+  const sprint=new Set(['KeyW','ShiftLeft'])
+  const run=()=>{for(let i=0;i<8;i++)player.update(.1,sprint,0)}
+  run()
+  assert.ok(Math.abs(player.position.z-16.62)<.0001)
+  opponent.crouch=1
+  run()
+  assert.ok(Math.abs(player.position.z-16.62)<.0001)
+  opponent.x=2
+  run()
+  assert.ok(player.position.z<16)
+  opponent.x=0
+  opponent.z=player.position.z-1
+  opponent.active=false
+  run()
+  assert.ok(player.position.z<opponent.z)
+})
+
 function simulate(boxes=[], fps=60) {
   const player = createMovement(boxes)
   const events = []

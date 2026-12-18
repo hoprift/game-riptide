@@ -29,6 +29,8 @@ export async function createArena(sound,map='frostwerk'){
   const bot=createAvatar(1)
   scene.add(bot.root)
   const target={bot,height:1.81,wait:0}
+  // Prediction uses the latest server pose, ahead of the smoothed avatar.
+  const opponent={active:false}
   const motion=createMotionBuffer(),sender=createPoseSender()
   const models=new Map()
   let pose,weapon,lastStep,previousFire,listener
@@ -40,12 +42,15 @@ export async function createArena(sound,map='frostwerk'){
     target.height=1.81
     bot.root.visible=true
     bot.root.position.set(0,0,-17*side)
+    Object.assign(opponent,{active:true,x:0,y:0,z:-17*side,crouch:0})
     bot.root.rotation.y=side===1?Math.PI:0
     pose={index,x:0,y:0,z:-17*side,yaw:bot.root.rotation.y,fire:0,speed:0}
   }
   function receive(data){
     if(!catalog[data.index]||!['x','y','z','yaw','pitch'].every(k=>Number.isFinite(data[k])))return
     if(!motion.push(data,performance.now()))return
+    const {x,y,z,crouch=0}=data
+    Object.assign(opponent,{x,y,z,crouch})
     if(data.fire>previousFire+.2&&target.wait===0&&listener){
       if(catalog[data.index].melee)sound.play('slash',data.index)
       else sound.play('remoteShot',{weapon:data.index,...relativeSound(data,listener),...acoustics(data,listener)})
@@ -85,10 +90,11 @@ export async function createArena(sound,map='frostwerk'){
     weapon.update(pose)
   }
   function removeOpponent(){
+    opponent.active=false
     target.wait=1
     bot.root.visible=false
   }
   // dispose: frees the map (Forma world, runtime effects, its collision boxes); the game keeps both arenas loaded.
   const dispose=()=>animateYard.dispose?.()
-  return {get scenery(){return animateYard.world.root},map,scene,boxes,visibility,materialAt,targets:[target],discs:[],spawn,receive,update,removeOpponent,dispose}
+  return {get scenery(){return animateYard.world.root},map,scene,boxes,opponent,visibility,materialAt,targets:[target],discs:[],spawn,receive,update,removeOpponent,dispose}
 }

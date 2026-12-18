@@ -84,6 +84,7 @@ impl Body {
 }
 
 pub struct Authority {
+    movement_boxes: Vec<f64>,
     motion: [f64; 64],
     seq: u64,
     shot: u64,
@@ -114,6 +115,7 @@ impl Authority {
         motion[..3].copy_from_slice(&feet);
         motion[6] = 1.;
         Self {
+            movement_boxes: Vec::new(),
             motion,
             seq: 0,
             shot: 0,
@@ -140,7 +142,14 @@ impl Authority {
     pub fn ack(&self, round: u8) -> Value {
         json!({"type":"ack","round":round,"seq":self.seq,"motion":&self.motion[..34]})
     }
-    pub fn step(&mut self, v: &Value, map: &str, now: Instant, index: usize) -> Option<Value> {
+    pub fn step(
+        &mut self,
+        v: &Value,
+        map: &str,
+        now: Instant,
+        index: usize,
+        opponent: &Self,
+    ) -> Option<Value> {
         let seq = v["seq"]
             .as_u64()
             .filter(|n| *n > self.seq && *n <= 9_007_199_254_740_991)?;
@@ -150,6 +159,13 @@ impl Authority {
         let pitch = v["pitch"].as_f64()?;
         let mut aim = self.aim;
         let mut p = self.motion;
+        // Same dynamic bounds as movement.js, only for motion, never for shot rays.
+        let [x, y, z, ..] = opponent.motion;
+        let top = y + 1.8 - 0.62 * opponent.motion[11];
+        self.movement_boxes.clear();
+        self.movement_boxes
+            .extend([x - 0.28, y, z - 0.28, x + 0.28, top, z + 0.28]);
+        self.movement_boxes.extend_from_slice(&arena.boxes);
         let mut credit =
             (self.credit + now.saturating_duration_since(self.last_move).as_secs_f64()).min(0.35);
         for values in inputs {
@@ -185,7 +201,7 @@ impl Authority {
                 self.seq = seq;
                 return None;
             }
-            if !shooter_motion(&mut p, &arena.boxes) {
+            if !shooter_motion(&mut p, &self.movement_boxes) {
                 return None;
             }
         }
@@ -504,7 +520,7 @@ mod tests {
         let b = Authority::spawn([0., 0., 15.5], now);
         let mut pose = json!({"seq":1,"inputs":[],"yaw":0.0,"pitch":-0.30,"damage":999});
         assert!(
-            a.step(&pose, "momiji", now, 4)
+            a.step(&pose, "momiji", now, 4, &b)
                 .unwrap()
                 .get("damage")
                 .is_none()
@@ -516,10 +532,21 @@ mod tests {
         a.refill(4, now);
         assert!(a.reload.is_some());
         pose["seq"] = json!(2);
-        a.step(&pose, "momiji", now, 1).unwrap();
+        a.step(&pose, "momiji", now, 1, &b).unwrap();
         assert!(a.reload.is_none());
         a.settle(now + Duration::from_secs(3));
         assert_eq!(a.used[4], 1);
+    }
+    #[test]
+    fn sprint_stops_at_opponent() {
+        let now = Instant::now();
+        let mut a = Authority::spawn([0., 0., 17.], now);
+        let b = Authority::spawn([0., 0., 15.5], now);
+        let frame = [0.1, 0., 0., 0., -1., 0., 0., 0., 1.];
+        let pose = json!({"seq":1,"inputs":[frame,frame,frame],"yaw":0.,"pitch":0.});
+        a.step(&pose, "momiji", now + Duration::from_millis(300), 1, &b)
+            .unwrap();
+        assert!((a.motion[2] - 16.12).abs() < 0.0001);
     }
     #[test]
     fn reject_invalid_batches_atomically() {
@@ -530,7 +557,10 @@ mod tests {
             let mut bad = frame;
             bad[i] = n;
             let pose = json!({"seq":1,"inputs":[frame,bad],"yaw":0.,"pitch":0.});
-            assert!(a.step(&pose, "momiji", now, 1).is_none());
+            assert!(
+                a.step(&pose, "momiji", now, 1, &Authority::spawn([0.; 3], now))
+                    .is_none()
+            );
             assert_eq!(a.seq, 0);
             assert_eq!(a.motion[2], 17.);
         }

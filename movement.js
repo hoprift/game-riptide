@@ -5,14 +5,23 @@ import { shooter_motion } from './kern.js'
 const events = [null, 'jump', 'land', 'mantle', 'slide', 'step']
 
 // The first 34 slots are also the server snapshot. Input and events are ephemeral.
-export function createMovement(boxes, minZ = -68, fixed) {
+export function createMovement(boxes, minZ = -68, fixed, opponent) {
   const position = new Vector3(0, 0, 18)
   const velocity = new Vector3()
   const player = {position, velocity, grounded:true, sprinting:false, slide:false, sneak:false,
     silent:false, crouch:0, mantle:0, land:0, update, step, restore, snapshot}
   const packet = new Float64Array(64)
   packet[43] = minZ
-  const colliders = boundsBuffer(boxes, 0, fixed)
+  const bounds = boundsBuffer(boxes, opponent ? 6 : 0, fixed)
+  function colliders() {
+    const data = bounds()
+    if (!opponent) return data
+    if (!opponent.active) return data.subarray(6)
+    // Match Authority::step. Narrower than Kern's 0.6 m mantle threshold.
+    const {x,y,z,crouch} = opponent
+    data.set([x-.28,y,z-.28,x+.28,y+1.8-.62*crouch,z+.28])
+    return data
+  }
 
   function store() {
     position.toArray(packet)

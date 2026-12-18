@@ -1,13 +1,18 @@
 import './settings.css'
 
-const actions = {
-  Tab:'Spielerliste',
-  KeyW:'Vorwärts', KeyS:'Rückwärts', KeyA:'Nach links', KeyD:'Nach rechts',
-  ShiftLeft:'Sprinten', KeyC:'Ducken / Rutschen', KeyG:'Lautlos gehen', Space:'Springen', KeyV:'Perspektive',
-  Mouse0:'Schießen', Mouse2:'Zielen', KeyR:'Nachladen', KeyM:'Ton umschalten', KeyT:'Emote',
-  KeyB:'Kaufmenü', KeyI:'Waffe ansehen', Digit1:'Slot 1', Digit2:'Slot 2', Digit3:'Slot 3 · Bayonet', WheelUp:'Vorherige Waffe', WheelDown:'Nächste Waffe'
+const groups = {
+  Bewegung:{
+    KeyW:'Vorwärts', KeyS:'Rückwärts', KeyA:'Nach links', KeyD:'Nach rechts',
+    ShiftLeft:'Sprinten', Space:'Springen', KeyC:'Ducken / Rutschen', KeyG:'Lautlos gehen'
+  },
+  Waffen:{
+    Mouse0:'Schießen', Mouse2:'Zielen', KeyR:'Nachladen', KeyI:'Waffe ansehen',
+    WheelUp:'Vorherige Waffe', WheelDown:'Nächste Waffe',
+    Digit1:'Slot 1', Digit2:'Slot 2', Digit3:'Slot 3 · Bayonet', KeyB:'Kaufmenü'
+  },
+  Allgemein:{Tab:'Spielerliste', KeyV:'Perspektive', KeyT:'Emote', KeyM:'Ton umschalten'}
 }
-const codes = Object.keys(actions)
+const codes = Object.values(groups).flatMap(Object.keys)
 const held = new Set(['Tab','KeyW','KeyS','KeyA','KeyD','ShiftLeft','KeyC','KeyG','Mouse2','Space'])
 const labels = {
   ShiftLeft:'Shift',ShiftRight:'Shift R',ControlLeft:'Strg',ControlRight:'Strg R',Space:'Leertaste',
@@ -155,7 +160,12 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
         ${slider('sensitivity')}
         <h3 class="ui-label">Tastenbelegung</h3>
         <p>Taste auswählen, dann neue Eingabe drücken. Bereits belegte Tasten tauschen die Plätze. Esc bricht ab.</p>
-        <div class="st-keys">${codes.map(k=>`<div><span>${actions[k]}</span><button aria-label="${actions[k]}" data-bind="${k}"></button></div>`).join('')}</div>
+        ${Object.entries(groups).map(([name,actions])=>`
+          <h4 class="ui-label">${name}</h4>
+          <div class="st-keys">${Object.entries(actions).map(([key,label])=>`
+            <div><span>${label}</span><button aria-label="${label}" data-bind="${key}"></button></div>
+          `).join('')}</div>
+        `).join('')}
       </section>
       <section>
         <div class="st-preview"><small class="st-tag">Vorschau</small><div class="st-mark"></div></div>

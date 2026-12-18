@@ -64,6 +64,7 @@
 }
 #rt-settings h3 {margin:20px 0 5px}
 #rt-settings h3:first-child {margin-top:0}
+#rt-settings h4 {margin:18px 0 6px;color:var(--ui-mint)}
 #rt-settings p {font-size:13px;font-weight:500;line-height:1.55;color:var(--ui-muted);margin:7px 0 16px}
 #rt-settings .st-row {
   display:flex;

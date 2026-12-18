@@ -5,7 +5,10 @@ fn face(r: &mut Room, now: Instant, weapons: [usize; 2]) {
     for (i, p) in r.players.iter_mut().enumerate() {
         p.authority = Authority::spawn([0., 0., 17. - i as f64 * 1.5], now);
         let pose = json!({"yaw":i as f64*std::f64::consts::PI,"pitch":0,"inputs":[],"seq":1});
-        p.authority.step(&pose, r.map, now, weapons[i]).unwrap();
+        let other = Authority::spawn([0., 0., 15.5 + i as f64 * 1.5], now);
+        p.authority
+            .step(&pose, r.map, now, weapons[i], &other)
+            .unwrap();
     }
 }
 fn shot(index: usize, round: u8, sequence: u64, from_b: bool) -> Value {

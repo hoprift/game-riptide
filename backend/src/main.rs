@@ -204,15 +204,16 @@ impl Room {
                 if !valid_pose(v) {
                     return Ok(());
                 }
-                let sender = &mut self.players[i];
-                let pose = sender.authority.step(v, self.map, now, index);
+                let [sender, other] = self.players.get_disjoint_mut([i, 1 - i]).unwrap();
+                let pose = sender
+                    .authority
+                    .step(v, self.map, now, index, &other.authority);
                 if pose.is_some() && v["refill"] == true {
                     sender.authority.refill(index, now);
                 }
                 let mut ack = sender.authority.ack(self.round);
                 ack["stock"] = sender.authority.stock(now);
                 sender.send(&ack);
-                let other = &self.players[1 - i];
                 if let Some(pose) = pose
                     && other.tx.capacity() > 8
                 {

@@ -251,7 +251,7 @@ function spawnRound(state){
   }
   const side=(state.players[0].id===state.you?1:-1)*(state.round%2?1:-1)
   arena.spawn(side,state.free?1:state.loadout[0])
-  resetPlayer(createMovement(arena.boxes,-21))
+  resetPlayer(createMovement(arena.boxes,-21,undefined,arena.opponent))
   player.position.z=17*side
   yaw=side===1?0:Math.PI
   redraw=true
