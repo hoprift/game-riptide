@@ -1,11 +1,12 @@
+import {gear} from './gear.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 export function createInspection(model){
   const root=new T.Group()
   const cloth=color=>new T.MeshStandardMaterial({color,roughness:.78})
-  const navy=cloth(0x1d304b),ink=cloth(0x101a2d),slate=cloth(0x394e69)
-  const teal=cloth(0x138c98),mint=cloth(0x70ffe4)
+  const fabric=cloth(gear.fabric),ink=cloth(gear.rubber),slate=cloth(gear.padding)
+  const sand=cloth(gear.shell),signal=cloth(gear.signal)
   function group(parent){
     const node=new T.Group()
     parent.add(node)
@@ -46,22 +47,29 @@ export function createInspection(model){
   }
   function sleeve(){
     const arm=group(root)
-    for(const [m,y,r,b,h] of [[navy,2.1,.39,.66,4.2],[ink,.16,.427,.45,.37],[slate,.06,.434,.437,.035],[teal,.245,.455,.46,.106],[mint,.276,.462,.464,.018],[ink,.39,.45,.46,.074]]){
+    for(const [m,y,r,b,h] of [[fabric,2.1,.39,.66,4.2],[ink,.16,.427,.45,.37],[slate,.06,.434,.437,.035],[sand,.245,.455,.46,.106],[signal,.276,.462,.464,.018],[ink,.39,.45,.46,.074]]){
       mesh(arm,new T.CylinderGeometry(r,b,h,32),m,0,-y)
+    }
+    for(let i=0;i<3;i++){
+      const radius=.464+.026*i
+      mesh(arm,new T.CylinderGeometry(radius,radius+.019,.14,16),i===1?fabric:slate,0,-.8-.22*i)
     }
     return arm
   }
   function insignia(parent){
     const patch=group(parent)
-    pad(patch,ink,0,0,0,.68,.38,.085,.04)
-    pad(patch,slate,0,0,.04,.62,.32,.04,.019)
-    for(let i=-1;i<=1;i++)pad(patch,i===0?mint:teal,.101*i,0,.065,.058,.19-.054*Math.abs(i),.018,.009,-.46)
+    pad(patch,ink,0,0,0,.72,.36,.09,.044)
+    for(const side of [-1,1]){
+      pad(patch,slate,side*.17,0,.047,.318,.293,.074,.036,-side*.1)
+      for(let i=0;i<2;i++)pad(patch,ink,side*(.13+i*.08),0,.085,.035,.16,.017,.008,-.36)
+    }
+    pad(patch,signal,.015,-.112,.086,.16,.035,.019,.009)
     return patch
   }
   const right=group(root),left=group(root),arm=sleeve(),other=sleeve()
   right.add(model)
   model.rotation.y=Math.PI
-  loft(right,navy,[
+  loft(right,fabric,[
     [.61,-1.06,.08,.04,.04],[.58,-.97,.09,.36,.28],[.49,-.8,.11,.44,.33],
     [.28,-.54,.15,.586,.369],[.115,-.32,.19,.696,.343],[.03,-.08,.244,.768,.272],
     [-.02,.16,.275,.759,.204],[-.045,.32,.25,.685,.156],[-.06,.398,.24,.46,.085],[-.06,.42,.24,.01,.01]
@@ -69,32 +77,32 @@ export function createInspection(model){
   const patch=insignia(right)
   patch.position.set(.13,-.25,.515)
   patch.rotation.set(.03,-.12,.39)
-  for(const s of [-1,1])tube(right,teal,[[.41+s*.31,-.76,.324],[.24+s*.445,-.48,.414],[.08+s*.534,-.19,.448]],.018)
+  for(const s of [-1,1])tube(right,sand,[[.41+s*.31,-.76,.324],[.24+s*.445,-.48,.414],[.08+s*.534,-.19,.448]],.018)
   for(let i=0;i<4;i++){
     const x=[-.585,-.215,.15,.48][i], r=[.177,.183,.171,.151][i]
     const y=[.008,.046,.023,-.026][i],bend=[-.08,-.234,-.201,-.123][i]
     tube(right,ink,[[x+.04,-.085,.211],[x,y+.22,.274],[x-.025,y+.35,.105],[x-.015,y+.34,-.16],[x+.026,.161,-.313],[x+.052,bend,-.316]],r)
-    pad(right,navy,x,y+.31,.14,r*1.94,.178,.38,.084).rotation.x=.23
-    pad(right,slate,x,y+.192,.285+r,r*1.67,.242,.085,.042,-.055*i).rotation.x=-.24
-    pad(right,navy,x+.027,.117,-.291-r,r*1.71,.205,.117,.058,-.12)
+    pad(right,fabric,x,y+.31,.14,r*1.94,.178,.38,.084).rotation.x=.23
+    pad(right,sand,x,y+.192,.285+r,r*1.67,.242,.085,.042,-.055*i).rotation.x=-.24
+    pad(right,fabric,x+.027,.117,-.291-r,r*1.71,.205,.117,.058,-.12)
     tube(right,slate,[[x-.054,bend+.047,-.285-r],[x+.046,bend+.055,-.312-r],[x+.142,bend+.061,-.283-r]],.014)
   }
-  tube(right,navy,[[.47,-.74,.01],[.199,-.599,-.145],[-.2,-.53,-.213],[-.49,-.48,-.256]],.241)
+  tube(right,fabric,[[.47,-.74,.01],[.199,-.599,-.145],[-.2,-.53,-.213],[-.49,-.48,-.256]],.241)
   tube(right,ink,[[-.39,-.516,-.211],[-.59,-.426,-.299],[-.716,-.241,-.315],[-.761,-.042,-.277]],.157)
   pad(right,slate,-.687,-.29,-.45,.245,.311,.068,.033,.46)
-  pad(right,teal,-.562,-.448,-.475,.24,.045,.047,.021,.64)
+  pad(right,signal,-.562,-.448,-.475,.24,.045,.047,.021,.64)
   // Relaxed off-hand, with independent arcs and staggered fingertips.
-  loft(left,navy,[[0,-.8,0,.02,.02],[0,-.69,0,.36,.234],[0,-.45,0,.425,.24],
+  loft(left,fabric,[[0,-.8,0,.02,.02],[0,-.69,0,.36,.234],[0,-.45,0,.425,.24],
     [0,-.08,0,.55,.25],[0,.24,0,.578,.232],[0,.394,0,.505,.175],[0,.43,0,.03,.02]])
   const badge=insignia(left)
   badge.position.set(0,-.082,.226)
   for(let i=0;i<4;i++){
     const x=(i-1.5)*.274,l=[.81,1,1.08,1.025][i],r=[.123,.14,.145,.139][i]
     tube(left,ink,[[x,.24,0],[x*1.04,.47,.03],[x*1.14,l*.83,-.06],[x*1.2,l,-.312]],r)
-    pad(left,slate,x,.38,.134,r*1.67,.294,.105,.05,-x*.15)
-    pad(left,navy,x*1.09,l*.715,.126,r*1.74,.188,.089,.043).rotation.x=-.25
+    pad(left,sand,x,.38,.134,r*1.67,.294,.105,.05,-x*.15)
+    pad(left,fabric,x*1.09,l*.715,.126,r*1.74,.188,.089,.043).rotation.x=-.25
   }
-  tube(left,navy,[[.29,-.255,-.018],[.52,-.093,-.061],[.711,.087,-.137]],.181)
+  tube(left,fabric,[[.29,-.255,-.018],[.52,-.093,-.061],[.711,.087,-.137]],.181)
   tube(left,ink,[[.675,.058,-.118],[.821,.305,-.15],[.849,.479,-.225]],.14)
   const down=new T.Vector3(0,-1,0),dir=new T.Vector3()
   function follow(arm,hand,x,y,z,elbow){

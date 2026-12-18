@@ -1,3 +1,5 @@
+import {createAvatar} from '../avatar.js'
+import {createBayonet as equipped} from '../bayonet.js'
 import * as T from 'three'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {createBayonet} from '../bayonet-model.js'
@@ -44,15 +46,30 @@ pivot.add(model)
 pivot.scale.setScalar(1.74)
 const inspection=createInspection(createBayonet())
 scene.add(pivot,inspection.root)
+const squad=new T.Group()
+scene.add(squad)
+const angles=[2.65,-2.61,.64]
+for(const [i,yaw] of angles.entries()){
+  const player=createAvatar(i===1?1:0)
+  player.socket.add(equipped(false).root)
+  player.update({index:5})
+  player.root.rotation.y=yaw
+  player.root.position.set((i-1)*3.05,-2.49,0)
+  player.root.scale.setScalar(2.73)
+  squad.add(player.root)
+}
+let players=false
 let inspect=false,playing=false,time=0,last=0,drag=null
 function reset(){
+  squad.children.forEach((node,i)=>node.rotation.y=angles[i])
   pivot.rotation.set(-.18,-.21,.28,'ZYX')
   time=0
   draw()
 }
 function draw(){
   inspection.root.visible=inspect
-  pivot.visible=!inspect
+  squad.visible=players
+  pivot.visible=!inspect&&!players
   if(inspect)inspection.update(time)
   slider.value=time
   renderer.render(scene,camera)
@@ -62,9 +79,11 @@ function play(on){
   last=performance.now()
   $('#play').textContent=on?'Pause':'Abspielen'
 }
-function mode(on){
+function mode(on,team=false){
+  players=team
+  $('#players').setAttribute('aria-pressed',String(team))
   inspect=on
-  $('#still').setAttribute('aria-pressed',String(!on))
+  $('#still').setAttribute('aria-pressed',String(!on&&!team))
   $('#inspect').setAttribute('aria-pressed',String(on))
   $('#hint').hidden=on
   $('#play').hidden=slider.hidden=!on
@@ -72,6 +91,7 @@ function mode(on){
   play(on)
   reset()
 }
+$('#players').onclick=()=>mode(false,true)
 $('#still').onclick=()=>mode(false)
 $('#inspect').onclick=()=>mode(true)
 $('#reset').onclick=reset
@@ -85,6 +105,12 @@ canvas.onpointerdown=e=>{
 canvas.onlostpointercapture=()=>{drag=null}
 canvas.onpointermove=e=>{
   if(!drag||inspect)return
+  if(players){
+    for(const node of squad.children)node.rotation.y+=(e.clientX-drag[0])*.009
+    drag=[e.clientX,e.clientY]
+    draw()
+    return
+  }
   pivot.rotateOnWorldAxis(new T.Vector3(0,1,0),(e.clientX-drag[0])*.009)
   pivot.rotateOnWorldAxis(new T.Vector3(1,0,0),(e.clientY-drag[1])*.009)
   drag=[e.clientX,e.clientY]

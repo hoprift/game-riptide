@@ -12,16 +12,13 @@ export function createBayonet(){
     groups.set(material,[])
     return material
   }
-  const ink=finish('Ink',0x101928,.14,.65)
-  const grip=finish('Graphite',0x28364a,.17,.59)
-  const navy=finish('Deep sea',0x1d3046,.48,.32)
-  const rim=finish('Titanium',0x738da5,.54,.31)
-  const steel=finish('Satin',0xadc8da,.48,.31)
-  const glint=finish('Ice',0xedfaff,.4,.21)
-  const shade=finish('Blue steel',0x6889a6,.5,.29)
-  const sea=finish('Lagoon',0x02b8bd,.31,.26,0x003637)
-  const foam=finish('Seafoam',0x66ffec,.22,.21,0x116c5c)
-  const orange=finish('Signal',0xff722d,.16,.32,0x551100)
+  const ink=finish('Rubber',0x181b20,.08,.72)
+  const grip=finish('Graphite',0x343941,.14,.56)
+  const sand=finish('Ceramic',0xb19d7f,.22,.46)
+  const rim=finish('Gunmetal',0x525a63,.42,.36)
+  const steel=finish('Brushed steel',0x909aa2,.49,.35)
+  const glint=finish('Edge',0xe3e7e8,.47,.23)
+  const orange=finish('Signal',0xff7025,.16,.36,0x461000)
   function add(mat,geometry,x=0,y=0,z=0,angle=0){
     const g=geometry.index?geometry.toNonIndexed():geometry
     g.deleteAttribute('uv')
@@ -36,64 +33,50 @@ export function createBayonet(){
     g.computeVertexNormals()
     add(mat,g)
   }
-  // Long polished planes, narrowing to a single point.
-  const rows=[
-    [1,.216,.162,-.093,-.222,-.248,.064],
-    [2.41,.216,.162,-.093,-.222,-.248,.064],
-    [2.76,.154,.095,-.076,-.182,-.207,.051],
-    [3.04,.109,.063,-.027,-.116,-.138,.033]
-  ]
-  const point=[3.45,.035,0]
+  function plate(mat,outline,depth,z=0,holes=[]){
+    const points=path=>path.map(([x,y])=>new T.Vector2(x,y))
+    const shape=new T.Shape(points(outline))
+    shape.holes=holes.map(path=>new T.Path(points(path)))
+    add(mat,new T.ExtrudeGeometry(shape,{depth,bevelEnabled:false}),0,0,z-depth/2)
+  }
+  // Pierced spine and separate bevels meeting at a clipped point.
+  plate(rim,[[1,-.078],[2.67,-.078],[3.07,.091],[2.63,.213],[1.57,.213],
+    [1.49,.175],[1.25,.175],[1.19,.224],[1,.224]],.112,0,
+    [[[1.61,.045],[1.71,.132],[2.66,.132],[2.54,.045]]])
+  const tip=[3.48,.013,0]
   for(const s of [-1,1]){
-    let last
-    for(const [x,a,b,c,d,e,t] of rows){
-      const current=[[x,a,0],[x,b,t*s],[x,c,t*s],[x,d,t*.23*s],[x,e,0]]
-      if(last)for(const [i,m] of [glint,steel,shade,glint].entries())
-        face(m,[last[i],last[i+1],current[i+1],current[i]])
-      last=current
-    }
-    for(const [i,m] of [glint,steel,shade,glint].entries())face(m,[last[i],last[i+1],point])
-    function decal(mat,points,z=.065){
-      const shape=new T.Shape(points.map(([x,y])=>new T.Vector2(x,y)))
-      add(mat,new T.ShapeGeometry(shape),0,0,s*z)
-    }
-    decal(navy,[[1,.163],[2.41,.163],[2.39,.133],[1.84,.045],[1.65,.075],[1.38,-.094],[1,-.094]])
-    decal(sea,[[1,-.084],[1.27,-.084],[1.64,.114],[1.86,.089],[2.4,.155],[1.84,.055],[1.66,.08],[1.38,-.084]],.067)
-    decal(foam,[[1.27,-.084],[1.64,.114],[1.47,.05]],.069)
-    decal(foam,[[1.86,.089],[2.4,.155],[1.99,.084]],.069)
-    for(let i=0;i<3;i++){
-      const x=1.145+i*.062
-      decal(i===0?orange:steel,[[x,.039],[x+.035,.039],[x+.078,.113],[x+.043,.113]],.068)
-    }
+    const a=[1,-.078,.056*s],b=[2.67,-.078,.056*s],c=[3.07,.091,.056*s]
+    const d=[1,-.229,.009*s],e=[2.76,-.229,.009*s]
+    const f=[1,-.253,0],h=[2.77,-.253,0]
+    face(steel,[a,b,e,d])
+    face(glint,[d,e,h,f])
+    face(steel,[b,c,tip])
+    face(rim,[b,tip,e])
+    face(glint,[e,tip,h])
+    plate(ink,[[1.1,-.05],[2.58,-.05],[2.68,.016],[1.53,.016],[1.41,.128],[1.1,.128]],.006,s*.057)
+    pad(orange,1.98,-.017,s*.062,1,.026,.005,.002)
+    for(let i=0;i<3;i++)pad(i?steel:orange,1.18+i*.086,.038,s*.063,.044,.111,.008,.003,.48)
   }
-  pad(ink,-.02,0,0,1.8,.421,.315,.095)
-  for(let i=0;i<9;i++){
-    const x=(i-4)*.154-.02
-    pad(grip,x,0,0,.139,.449,.345,.051)
-    for(const s of [-1,1]){
-      for(const j of [-1,1])pad(navy,x,.064*j,s*.173,.037,.14,.011,.005,-j*.31)
-    }
-  }
-  pad(ink,-.928,0,0,.144,.51,.357,.046)
-  pad(rim,-.966,0,0,.073,.48,.36,.032)
-  pad(navy,.818,0,0,.196,.48,.35,.041)
-  for(const x of [-.79,.746]){
-    pad(sea,x,0,0,.089,.455,.352,.026)
-    pad(foam,x+.018,0,0,.018,.459,.356,.008)
-  }
-  pad(navy,.967,-.022,0,.159,.762,.358,.051)
-  pad(rim,1.026,-.032,0,.062,.702,.331,.028)
-  add(navy,new T.TorusGeometry(.164,.052,10,40),.968,.425)
+  face(steel,[[3.07,.091,.056],[3.07,.091,-.056],tip])
+  pad(ink,-.02,0,0,1.8,.423,.314,.08)
+  pad(rim,-.916,0,0,.172,.51,.359,.04)
+  pad(ink,-.968,0,0,.098,.391,.379,.028)
+  pad(grip,.81,0,0,.206,.49,.35,.035)
+  for(const x of [-.794,.72])pad(orange,x,0,0,.044,.45,.344,.014)
+  for(let i=0;i<11;i++)pad(grip,-.69+.13*i,0,0,.095,.447,.331,.033)
+  plate(ink,[[.85,-.393],[.982,-.393],[1.062,-.278],[1.062,.31],[.877,.31],[.877,-.192],[.809,-.29]],.351)
+  add(grip,new T.TorusGeometry(.164,.052,8,32),.968,.425)
   for(const s of [-1,1]){
-    add(rim,new T.TorusGeometry(.164,.012,8,40),.968,.425,s*.051)
-    add(ink,new T.CylinderGeometry(.098,.098,.021,8).rotateX(Math.PI/2),.947,0,s*.181)
-    add(sea,new T.TorusGeometry(.065,.011,6,24),.947,0,s*.195)
-    pad(foam,.947,0,s*.196,.054,.054,.011,.005,Math.PI/4)
-    pad(orange,.947,-.307,s*.177,.077,.028,.012,.006)
-    pad(ink,-.025,0,s*.176,.652,.158,.024,.012)
-    pad(sea,-.025,0,s*.189,.538,.016,.005,.002)
-    pad(navy,-.025,0,s*.199,.185,.185,.027,.013,Math.PI/4)
-    for(let i=-1;i<=1;i++)pad(foam,-.025+i*.041,0,s*.216,.023,i===0?.139:.081,.01,.004,-.44)
+    plate(sand,[[-.766,-.094],[-.65,-.184],[.578,-.184],[.685,-.084],[.685,.159],[-.667,.159],[-.766,.063]],.046,.164*s)
+    for(let i=0;i<8;i++)pad(grip,-.455+.117*i,-.012,s*.188,.049,.218,.019,.009,-.38)
+    add(rim,new T.TorusGeometry(.164,.013,6,32),.968,.425,s*.051)
+    pad(sand,.961,.003,s*.176,.163,.526,.034,.016)
+    pad(orange,.936,-.31,s*.178,.119,.039,.016,.005)
+    for(const x of [-.638,.568,.961]){
+      add(ink,new T.CylinderGeometry(.062,.062,.025,12).rotateX(Math.PI/2),x,0,s*.193)
+      add(steel,new T.CylinderGeometry(.039,.039,.012,6).rotateX(Math.PI/2),x,0,s*.208)
+      pad(ink,x,0,s*.215,.054,.013,.004,.002,.61)
+    }
   }
   for(const [mat,parts] of groups){
     const mesh=new T.Mesh(mergeGeometries(parts),mat)

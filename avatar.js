@@ -1,3 +1,4 @@
+import {gear} from './gear.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -6,14 +7,14 @@ import { dancePose } from './emote.js'
 const V = T.Vector3
 const down = new V(0, -1, 0)
 const fabric = new T.MeshStandardMaterial({vertexColors:true, roughness:.74})
-const glass = new T.MeshStandardMaterial({color:0x102744, metalness:.45, roughness:.19})
+const glass = new T.MeshStandardMaterial({color:0x172028, metalness:.45, roughness:.19})
 const templates = new Map()
 
 // Each rigid part is one draw call. Instances share their geometries.
 function build(team,lowDetail) {
-  const navy=0x172039, black=0x0c1225, blue=0x32405d, grey=0x526282
-  const white=0xf5f2e7, main=team ? 0xf64b46 : 0x24d6ba
-  const dark=team ? 0xad243b : 0x107b84, trim=team ? 0xffcf45 : 0xff6929
+  const navy=0x252930, black=gear.rubber, blue=gear.fabric, grey=gear.padding
+  const sand=gear.shell, main=team ? 0xf64b46 : 0x24d6ba
+  const dark=team ? 0xad243b : 0x107b84, trim=gear.signal
   const root = new T.Group()
   const pieces = new Map()
   function joint(parent,name,x=0,y=0,z=0) {
@@ -52,7 +53,13 @@ function build(team,lowDetail) {
   band(chest,main,0,-.038,0,.244,.157,.33,.648)
   band(chest,dark,0,-.168,0,.182,.171,.035,.681)
   pad(chest,main,0,.071,0,.46,.153,.279,.072)
-  pad(chest,black,0,.04,-.144,.017,.19,.012,.003)
+  pad(chest,navy,0,-.013,-.13,.277,.228,.061,.03)
+  pad(chest,blue,0,.025,-.163,.213,.115,.027,.013)
+  pad(chest,main,0,.048,-.179,.115,.021,.009,.004)
+  if(!lowDetail)for(let i=-1;i<=1;i++){
+    pad(chest,black,i*.071,-.081,-.144,.066,.103,.057,.012)
+    pad(chest,grey,i*.071,-.058,-.17,.064,.041,.018,.007)
+  }
   band(chest,navy,0,.138,0,.145,.176,.088,.9)
   band(chest,trim,0,.175,0,.146,.15,.019,.89)
 
@@ -67,26 +74,29 @@ function build(team,lowDetail) {
     pad(chest,navy,s*.144,.066,-.012,.067,.175,.277,.032,0,0,-s*.174)
     pad(chest,blue,s*.128,-.005,-.127,.059,.179,.038,.009,.138,0,-s*.105)
     pad(chest,trim,s*.129,.019,-.149,.056,.026,.008,.003,.138,0,-s*.105)
-    for(let i=0;i<2;i++) pad(chest,i?main:white,s*.036,.066-i*.059,.251,.096,.029,.009,.003,0,0,-s*.604)
+    for(let i=0;i<2;i++) pad(chest,i?main:sand,s*.036,.066-i*.059,.251,.096,.029,.009,.003,0,0,-s*.604)
     pad(chest,main,s*.119,-.048,.207,.022,.09,.036,.009)
   }
 
-  // Racing helmet and wraparound shield.
+  // Split helmet shell, brow, respirator and ear guards.
   pad(head,black,0,.114,0,.293,.276,.29,.098)
-  pad(head,white,0,.163,.012,.316,.242,.326,.103)
-  pad(head,main,0,.245,.01,.094,.084,.257,.038)
+  pad(head,sand,0,.163,.012,.316,.242,.326,.103)
+  pad(head,navy,0,.245,.01,.112,.084,.257,.029)
+  pad(head,main,0,.283,.01,.05,.011,.207,.005)
+  pad(head,navy,0,.199,-.132,.314,.043,.157,.019)
   const visor=new T.Mesh(new RoundedBoxGeometry(.322,.132,.231,lowDetail?1:3,.064),glass)
   visor.position.set(0,.122,-.082)
   head.add(visor)
   pad(head,main,0,.197,-.101,.306,.028,.17,.014)
   pad(head,navy,0,.045,-.099,.233,.092,.153,.039)
-  pad(head,grey,0,.054,-.173,.096,.015,.013,.005)
+  pad(head,blue,0,.044,-.175,.124,.086,.049,.021)
+  if(!lowDetail)for(let i=-1;i<=1;i++)pad(head,black,0,.045+i*.018,-.199,.084,.009,.008,.003)
   pad(head,blue,0,.114,.154,.219,.087,.044,.02)
   pad(head,trim,0,.114,.178,.124,.021,.009,.004)
   for(const s of [-1,1]){
     pad(head,main,s*.071,.144,-.196,.092,.015,.011,.005,0,-s*.08,s*.115)
     band(head,navy,s*.154,.11,.015,.067,.067,.036,1,0,0,Math.PI/2)
-    band(head,trim,s*.175,.11,.015,.043,.043,.012,1,0,0,Math.PI/2)
+    band(head,grey,s*.175,.11,.015,.043,.043,.012,1,0,0,Math.PI/2)
     pad(head,dark,s*.124,.203,.111,.025,.113,.059,.012,.57,0,s*.14)
     const arm=joint(chest,'arm'+s,s*.224,.054,0)
     const lower=joint(chest,'lower'+s)
@@ -94,13 +104,19 @@ function build(team,lowDetail) {
     pad(arm,navy,0,-.134,0,.153,.393,.162,.076)
     pad(arm,main,0,-.054,0,.18,.224,.19,.076)
     band(arm,dark,0,-.141,0,.085,.081,.05,1.05)
-    band(arm,white,0,-.159,0,.084,.082,.021,1.05)
-    pad(arm,white,s*.085,-.061,0,.014,.047,.059,.007)
+    band(arm,sand,0,-.159,0,.084,.082,.021,1.05)
+    pad(arm,blue,s*.08,-.061,0,.031,.121,.122,.015)
+    pad(arm,main,s*.096,-.061,0,.011,.036,.089,.005)
     band(lower,blue,0,-.135,0,.081,.052,.316)
     band(lower,black,0,-.224,0,.07,.065,.071)
     band(lower,trim,0,-.203,0,.072,.072,.016)
     pad(palm,black,0,0,0,.106,.125,.12,.038)
     pad(palm,blue,s*.04,0,0,.037,.089,.092,.017)
+    if(!lowDetail){
+      for(let i=0;i<4;i++)pad(palm,sand,s*.052,.044-i*.029,-.034,.024,.026,.043,.01)
+      pad(palm,grey,s*.058,0,.014,.014,.074,.046,.006)
+      pad(palm,trim,s*.066,0,.019,.005,.033,.008,.002)
+    }
     if(s>0){
       const gesture=joint(palm,'gesture')
       pad(gesture,black,-.023,.103,0,.047,.142,.054,.018)
@@ -118,11 +134,11 @@ function build(team,lowDetail) {
     pad(thigh,trim,s*.119,-.158,.006,.008,.017,.091,.002)
     pad(shin,black,0,-.012,0,.154,.174,.165,.067)
     band(shin,navy,0,-.204,0,.087,.052,.406,1.09)
-    pad(shin,blue,0,-.021,-.063,.132,.151,.093,.034)
+    pad(shin,grey,0,-.021,-.063,.132,.151,.093,.034)
     band(shin,main,0,-.251,0,.073,.067,.046,1.11)
-    band(shin,white,0,-.292,0,.069,.066,.016,1.11)
+    band(shin,sand,0,-.292,0,.069,.066,.016,1.11)
     pad(shoe,black,0,-.026,-.036,.15,.13,.256,.052)
-    pad(shoe,white,0,-.073,-.044,.155,.05,.284,.024)
+    pad(shoe,grey,0,-.073,-.044,.155,.05,.284,.024)
     pad(shoe,dark,0,-.047,.062,.149,.046,.078,.018)
     pad(shoe,trim,0,.004,.078,.043,.072,.021,.006)
     pad(shoe,main,0,.003,-.094,.144,.024,.061,.009,.36)
@@ -324,7 +340,9 @@ export function createAvatar(team=0,lowDetail=false) {
         if(s<0)palm.position.add(tucked.set(-.25,0,0).applyEuler(socket.rotation))
         palm.rotation.copy(socket.rotation)
       } else {
-        palm.position.set(-.055,.01,-.16).applyEuler(socket.rotation).add(socket.position)
+        // Keep the free hand clear of the bayonet during the swing.
+        if(index===5)palm.position.set(-.215,.024,-.319)
+        else palm.position.set(-.055,.01,-.16).applyEuler(socket.rotation).add(socket.position)
         palm.position.lerp(tucked.set(-.285,-.13+.203*armBeat,-.18-.302*armBeat),pump)
         palm.position.lerp(tucked.set(-.37,-.13,-.28),air*(1-aim))
         const reach=smooth(reload,.04,.32)*(1-smooth(reload,.67,.95))

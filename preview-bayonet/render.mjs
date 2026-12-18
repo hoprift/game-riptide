@@ -30,6 +30,8 @@ try{
     return canvas.toDataURL('image/jpeg',.945).split(',')[1]
   },[t,width]),'base64')
   writeFileSync('Modell.jpg',await capture(null,1600))
+  await page.click('#players')
+  writeFileSync('Spieler.jpg',await capture(null,1600))
   await page.click('#inspect')
   writeFileSync('Haltung.jpg',await capture(0,1600))
   writeFileSync('Inspektion.jpg',await capture(1.9,1600))

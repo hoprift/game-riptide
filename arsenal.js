@@ -1,3 +1,4 @@
+import {gear} from './gear.js'
 import {reloadOffsets} from './weapon-sounds.js'
 import {famas,magnum,double} from './weapon-models.js'
 import * as T from 'three'
@@ -163,22 +164,29 @@ function sculpt(id,fps,variant) {
       }
       segment(rubber,0,delta.length(),6,10)
       segment(ink,3,6,7,8)
-      segment(steel,8,2,8.2,8.5)
-      segment(ink,18,9,8.1,8.8)
+      segment(gear.shell,7,2,8.2,8.5)
+      segment(gear.signal,8.6,.45,8.55,8.55)
+      for(let i=0;i<3;i++)segment(steel,17+4*i,2.7,8+i*.3,8.3+i*.3)
     }
     layer='sleeve'
     sleeve([0,0,0],[22,-16,41])
     layer='shell'
     block(rubber,2,-2,3,12,13,13,3)
     block(ink,1,-2,9,10,9,3,1.3)
-    block(steel,1,-1,10,6,5,2,.9)
+    for(const side of [-1,1]){
+      block(steel,1+side*2,-1,10,3.8,5,2,.9,0,0,-side*.1)
+      block(ink,1+side*2,-1,11,.6,3,.3,.14,0,0,-.36)
+    }
+    block(gear.signal,1,-3,11,2,.5,.4,.18)
+    for(let i=0;i<4;i++)block(gear.shell,-2.6+i*2.7,2.2,9,2.5,2.6,2.2,.86)
     layer='glove'
     const z=short?-7:id===10?-26:-35
     sleeve([-6,-5,z],[-45,-22,37])
     block(ink,-4,-1,z,11,10,15,2.7)
     for(let i=0;i<4;i++) block(i===3?ink:rubber,2,-1,z-5+i*3.1,11,7,3.5,1.5,0,0,.2)
     block(rubber,-side-1,3,z,4,6,15,1.9,-.31)
-    block(steel,-side-1.25,5,z-3,4,2,5,.82,-.31)
+    for(let i=0;i<2;i++)block(gear.shell,-side-1.25,5-i*.84,z-3+i*2.65,4,2,2.45,.82,-.31)
+    block(gear.signal,-side-3,3,z+2,.65,.7,3,.29,-.31)
     block(rubber,-side-1.5,4,z+3,4,3,2,.7,-.31)
   }
   const model = new T.Group()
