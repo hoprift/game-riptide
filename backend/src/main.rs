@@ -18,7 +18,9 @@ use tokio::sync::mpsc;
 
 type Tx = mpsc::Sender<String>;
 type Rooms = HashMap<String, Room>;
-type Shared = Arc<Mutex<Rooms>>;
+mod directory;
+use directory::Directory;
+type Shared = Arc<Directory>;
 type Outcome = Result<(), &'static str>;
 static BALANCE: std::sync::LazyLock<Vec<Value>> = std::sync::LazyLock::new(|| {
     serde_json::from_str(include_str!("../balance.json")).expect("Invalid balance.json")
@@ -410,7 +412,11 @@ fn leave(rooms: &mut Rooms, code: &str, id: &str) {
         }
     }
 }
+#[cfg(test)]
 fn request(rooms: &mut Rooms, party: &mut Option<String>, id: &str, tx: &Tx, v: Value) -> Outcome {
+    request_in(0, rooms, party, id, tx, v)
+}
+fn request_in(shard: usize, rooms: &mut Rooms, party: &mut Option<String>, id: &str, tx: &Tx, v: Value) -> Outcome {
     match v["type"].as_str() {
         Some("ping") => {
             let _ = tx.try_send(json!({"type":"pong","at":v["at"],"controls":1,"packedInputs":true}).to_string());
@@ -422,7 +428,7 @@ fn request(rooms: &mut Rooms, party: &mut Option<String>, id: &str, tx: &Tx, v: 
             let _ = tx.try_send(json!({"type":"left"}).to_string());
         }
         Some("create" | "join") => {
-            if v["type"] == "create" && rooms.len() >= 512 {
+            if v["type"] == "create" && rooms.len() >= directory::PER_SHARD {
                 return Err("Server ausgelastet.");
             }
             if party.is_some() {
@@ -441,7 +447,7 @@ fn request(rooms: &mut Rooms, party: &mut Option<String>, id: &str, tx: &Tx, v: 
             }
             let code = if v["type"] == "create" {
                 loop {
-                    let code = rand::random_range(100000..1000000).to_string();
+                    let code = directory::code(shard);
                     if !rooms.contains_key(&code) {
                         rooms.insert(code.clone(), Room::default());
                         break code;
@@ -541,7 +547,7 @@ fn expire(rooms: &mut Rooms, now: Instant) {
 }
 async fn session(mut socket: WebSocket, rooms: Shared) {
     let (tx, mut rx) = mpsc::channel::<String>(64);
-    let mut party = None;
+    let mut party: Option<String> = None;
     let mut id = format!("{:016x}", rand::random::<u64>());
     let mut heartbeat = tokio::time::interval(Duration::from_secs(2));
     let mut probe = None;
@@ -574,7 +580,12 @@ async fn session(mut socket: WebSocket, rooms: Shared) {
         Message::Text(s)=>{
         let Ok(v)=serde_json::from_str::<Value>(&s) else{continue};
         let Some(v)=wire::expand(v) else{continue};
-        let mut locked=rooms.lock().unwrap();
+        let (shard,mut locked)=if party.is_none()&&v["type"]=="create"{
+            rooms.available()
+        }else{
+            let code=party.as_deref().or_else(||v["code"].as_str()).unwrap_or("");
+            rooms.lookup(code)
+        };
         if let Some(code)=&party && !locked.get(code).is_some_and(|room| room.players.iter().any(|p|p.id==id&&p.tx.same_channel(&tx))){break}
         if let Some(ms)=measured && v["type"]=="pose" && let Some(code)=&party &&
             let Some(p)=locked.get_mut(code).and_then(|r|r.players.iter_mut().find(|p|p.id==id)){
@@ -582,7 +593,7 @@ async fn session(mut socket: WebSocket, rooms: Shared) {
         }
         let result=if party.is_none()&&v["type"]=="resume"{
             resume(&mut locked,&v,&tx,Instant::now()).map(|(code,old)|{party=Some(code);id=old;})
-        }else{request(&mut locked,&mut party,&id,&tx,v)};
+        }else{request_in(shard,&mut locked,&mut party,&id,&tx,v)};
         if let Err(message)=result{
         let _=tx.try_send(json!({"type":"error","message":message}).to_string());
         }
@@ -600,7 +611,7 @@ async fn session(mut socket: WebSocket, rooms: Shared) {
         }
     }
     if let Some(code) = party {
-        disconnect(&mut rooms.lock().unwrap(), &code, &id, &tx, Instant::now())
+        disconnect(&mut rooms.lookup(&code).1, &code, &id, &tx, Instant::now())
     }
 }
 async fn upgrade(
@@ -614,9 +625,15 @@ async fn upgrade(
     {
         return axum::http::StatusCode::FORBIDDEN.into_response();
     }
+    let Ok(permit) = rooms.sessions.clone().try_acquire_owned() else {
+        return axum::http::StatusCode::SERVICE_UNAVAILABLE.into_response();
+    };
     ws.max_frame_size(4096)
         .max_message_size(4096)
-        .on_upgrade(move |s| session(s, rooms))
+        .on_upgrade(move |s| async move {
+            let _slot = permit;
+            session(s, rooms).await
+        })
 }
 #[tokio::main]
 async fn main() {
@@ -624,10 +641,11 @@ async fn main() {
     let clock = rooms.clone();
     tokio::spawn(async move {
         let mut interval = tokio::time::interval(Duration::from_millis(50));
+        interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
         loop {
             interval.tick().await;
             let now = Instant::now();
-            expire(&mut clock.lock().unwrap(), now);
+            clock.sweep(now);
         }
     });
     let host = std::env::var("BIND_HOST").unwrap_or_else(|_| "127.0.0.1".into());

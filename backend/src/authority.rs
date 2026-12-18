@@ -233,35 +233,40 @@ impl Authority {
         while self.history.len() > 64 {
             self.history.pop_front();
         }
-        let mut pose = v.clone();
-        pose.as_object_mut()?.retain(|k, _| {
-            matches!(
-                k.as_str(),
-                "type"
-                    | "round"
-                    | "index"
-                    | "yaw"
-                    | "pitch"
-                    | "steps"
-                    | "stamp"
-                    | "fire"
-                    | "aim"
-                    | "surface"
-                    | "draw"
-                    | "land"
-                    | "reload"
-                    | "mantle"
-                    | "strafe"
-                    | "forward"
-                    | "emoteTime"
-                    | "miss"
-            )
-        });
+        // Copy only public animation fields, never the expanded input batch.
+        let mut pose = Value::Object(
+            v.as_object()?
+                .iter()
+                .filter(|(k, _)| {
+                    matches!(
+                        k.as_str(),
+                        "type"
+                            | "round"
+                            | "index"
+                            | "yaw"
+                            | "pitch"
+                            | "steps"
+                            | "stamp"
+                            | "fire"
+                            | "aim"
+                            | "surface"
+                            | "draw"
+                            | "land"
+                            | "reload"
+                            | "mantle"
+                            | "strafe"
+                            | "forward"
+                            | "emoteTime"
+                            | "miss"
+                    )
+                })
+                .map(|(key, value)| (key.clone(), value.clone()))
+                .collect(),
+        );
         for (k, i) in [("sneak", 9), ("silent", 10), ("slide", 8)] {
             pose[k] = json!(p[i] != 0.);
         }
         let data = pose.as_object_mut()?;
-        data.remove("inputs");
         for (k, val) in [
             ("x", p[0]),
             ("y", p[1]),
