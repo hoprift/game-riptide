@@ -233,7 +233,7 @@ export function createAvatar(team=0,lowDetail=false) {
     const strideWeight=(1-air)*(1-skid)*(1-climb)
     run=damp(run,Math.min(1,speed/1.6))
     jog=damp(jog,smooth(speed,2.85,4.9)*(1-low)*(1-quiet))
-    sprint=damp(sprint,smooth(speed,5.4,8.4)*(1-low)*(1-quiet))
+    sprint=damp(sprint,smooth(speed,5.4,8.4)*(1-low)*(1-quiet)*(1-aim)*strideWeight,aim>0?24:16)
     const stride=run*strideWeight
     const cadence=5+Math.min(speed,9)*1.12+1.85*(1-jog)
     const cycleDistance=2*Math.PI*Math.min(speed,9)/cadence

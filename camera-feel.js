@@ -26,7 +26,7 @@ export function createCameraFeel(){
     const turn=Math.atan2(Math.sin(delta),Math.cos(delta))/dt
     heading=yaw
     const lateral=v.x*Math.cos(yaw)-v.z*Math.sin(yaw)
-    const running=clamp((speed-5.3)/3.3,0,1)
+    const running=clamp((pace-5.3)/3.3,0,1)
     const lean=-.007*clamp(lateral/6,-1,1)+.006*clamp(turn/3,-1,1)*clamp(speed/4,0,1)
     bank+=((slide?-.022:mantle?0:lean)-bank)*(-Math.expm1(-12*dt))
 
@@ -45,7 +45,7 @@ export function createCameraFeel(){
     }
     lastLand=land
     age+=dt
-    const t=age/.06
+    const t=age/(.06+.018*crouch)
     const dip=impact*t*Math.exp(1-t)
     const amount=clamp(intensity,0,1)*(1-clamp(aim,0,1))**2
     const weight=amount*(third?.55:1)

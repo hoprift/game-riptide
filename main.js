@@ -524,7 +524,10 @@ function animate(dt){
   loadout.update(dt)
   const {index,reload,draw}=loadout
   const speed=Math.hypot(v.x,v.z)
-  foot=grounded&&!mantle?damp(foot,p.y,25,dt):p.y
+  // Ease stair edges, but never drag the camera across a respawn or mantle.
+  const rise=p.y-foot
+  foot=grounded&&!mantle&&Math.abs(rise)<=.55
+    ?damp(foot,p.y,rise>0?20:17,dt):p.y
   const zooming=keys.has('Mouse2')&&!player.sprinting&&!slide&&!reload&&!mantle&&draw===1&&!catalog[index].melee
   aim=damp(aim,zooming?1:0,16,dt)
   recoil.update(dt)

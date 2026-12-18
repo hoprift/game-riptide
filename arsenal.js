@@ -283,9 +283,10 @@ export function createWeapon(index, firstPerson, variant=0) {
     phase=(phase+dt*(5+Math.min(speed,9)*1.12)*stride)%(Math.PI*2)
     quiet=damp(quiet,+silent,17,dt)
     lean=damp(lean,+slide,14,dt)
-    low=damp(low,+sneak,14,dt)
+    low=damp(low,+(sneak&&!slide),sneak?16:12,dt)
     float=damp(float,grounded?0:T.MathUtils.clamp(vertical/9,-1,1),12,dt)
-    sprint=damp(sprint,grounded&&!slide&&!sneak&&!silent?smooth(speed,5.4,8.4):0,14,dt)
+    const runWeight=grounded&&!slide&&!sneak&&!silent?smooth(speed,5.4,8.4):0
+    sprint=damp(sprint,runWeight*(1-aim),aim>0?24:14,dt)
     compression=damp(compression,land,land>compression?28:12,dt)
     // Let the hands trail changes of direction, then settle without moving the reticle.
     const lateral=strafe/8.6, longitudinal=forward/8.6
