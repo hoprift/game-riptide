@@ -92,6 +92,7 @@ struct Room {
     loadout: [usize; 2],
     free: bool,
     choice: &'static str,
+    team_map: &'static str,
     map: &'static str,
     players: Vec<Player>,
     phase: &'static str,
@@ -106,6 +107,7 @@ impl Default for Room {
         Self {
             mode: Mode::Duel,
             choice: "frostwerk",
+            team_map: "sirocco",
             third: false,
             loadout: [1, 0],
             free: true,
@@ -414,7 +416,7 @@ impl Room {
                             p.preference = None;
                         }
                         if mode == Mode::Teams {
-                            self.map = "sirocco";
+                            self.map = self.team_map;
                         } else if self.mode == Mode::Teams {
                             self.map = if self.choice == "random" {
                                 "frostwerk"
@@ -455,16 +457,23 @@ impl Room {
                         }
                     }
                 }
-                "map" if self.mode == Mode::Teams => return Err("2v2 wird auf Sirocco gespielt."),
                 "map" => {
-                    let map = match v["map"].as_str() {
-                        Some("frostwerk") => "frostwerk",
-                        Some("momiji") => "momiji",
-                        Some("random") => "random",
-                        _ => return Err("Unbekannte Karte."),
+                    let teams = self.mode == Mode::Teams;
+                    let map = match (teams, v["map"].as_str()) {
+                        (true, Some("sirocco")) => "sirocco",
+                        (true, Some("nordkai")) => "nordkai",
+                        (false, Some("frostwerk")) => "frostwerk",
+                        (false, Some("momiji")) => "momiji",
+                        (false, Some("random")) => "random",
+                        _ => return Err("Karte für diesen Modus nicht verfügbar."),
                     };
-                    if map != self.choice {
-                        self.choice = map;
+                    let selected = if teams {
+                        &mut self.team_map
+                    } else {
+                        &mut self.choice
+                    };
+                    if map != *selected {
+                        *selected = map;
                         if map != "random" {
                             self.map = map;
                         }

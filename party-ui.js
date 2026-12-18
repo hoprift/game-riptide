@@ -3,7 +3,7 @@ import {catalog} from './gameplay.js'
 
 const $=id=>document.getElementById(id)
 const icon=path=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>'
-const map='<div class="pt-map"><small class="ui-label">Frostwerk · Momiji · Sirocco</small><strong class="ui-title">1v1 · 2v2 · FFA</strong></div>'
+const map='<div class="pt-map"><small class="ui-label">Frostwerk · Momiji · Sirocco · Nordkai</small><strong class="ui-title">1v1 · 2v2 · FFA</strong></div>'
 const clean=code=>code.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)
 
 // Clockwise bearing in the local player's view. Refresh the same arc on repeated hits.
@@ -99,8 +99,11 @@ export function createPartyUI({send,leave,equipment}){
         <button data-side="0">Team A</button>
         <button data-side="1">Team B</button>
       </div>
-      <div id="party-sirocco" class="pt-map" hidden><small class="ui-label">2v2 · 32 × 84 m</small><strong>Sirocco</strong></div>
-      <div class="pt-maps" role="group" aria-label="Karte">
+      <div id="party-team-maps" class="pt-maps" role="group" aria-label="2v2-Karte" hidden>
+        <button class="pt-map" data-arena="sirocco">Sirocco</button>
+        <button class="pt-map" data-arena="nordkai">Nordkai</button>
+      </div>
+      <div id="party-small-maps" class="pt-maps" role="group" aria-label="Karte">
         <button class="pt-map" data-arena="frostwerk">Frostwerk</button>
         <button class="pt-map" data-arena="momiji">Momiji</button>
         <button class="pt-map" data-arena="random">${icon('M3 6h3c4 0 7 12 11 12h4m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-4m4-6c1-1 2-2 3-2h4m-3-3 3 3-3 3')}Zufall</button>
@@ -233,8 +236,8 @@ export function createPartyUI({send,leave,equipment}){
       button.disabled=!host||(button.dataset.match==='1v1'&&count>2)
     }
     $('party-team').hidden=!teams
-    $('party-sirocco').hidden=!teams
-    room.querySelector('.pt-maps').hidden=teams
+    $('party-team-maps').hidden=!teams
+    $('party-small-maps').hidden=teams
     if(teams){
       for(const button of teamButtons){
         const side=button.dataset.side
@@ -328,7 +331,7 @@ export function createPartyUI({send,leave,equipment}){
     }
     result.classList.toggle('pt-win',win)
     tick($('duel-outcome'),phase==='countdown'?count:end?(win?'Sieg':'Niederlage'):(win?'Rundensieg':'Runde verloren'),phase==='countdown')
-    const level={momiji:'Momiji',frostwerk:'Frostwerk',sirocco:'Sirocco'}[state.map]
+    const level={momiji:'Momiji',frostwerk:'Frostwerk',sirocco:'Sirocco',nordkai:'Nordkai'}[state.map]
     $('duel-caption').hidden=phase==='countdown'
     $('duel-caption').textContent=end?level+' · '+me.score+' : '+other.score:'Nächste Runde in '+count+' s'
     if(teams&&phase==='countdown'){

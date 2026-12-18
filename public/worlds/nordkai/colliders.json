@@ -1,0 +1,2148 @@
+{
+ "units": "m",
+ "up": "y",
+ "note": "c = centre, s = full size (box, cylinder), yaw around +y, tilt around local x before yaw (radians). convex: points in world space. heightfield/trimesh: terrain (see terrain/manifest.json).",
+ "colliders": [
+  {
+   "id": "col1",
+   "src": "edge-b",
+   "c": [
+    -16.15,
+    0.425,
+    -21
+   ],
+   "s": [
+    0.3,
+    0.85,
+    84
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col2",
+   "src": "gate-b",
+   "c": [
+    0,
+    0.425,
+    -63.15
+   ],
+   "s": [
+    32,
+    0.85,
+    0.3
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col3",
+   "src": "cargo-b",
+   "c": [
+    0,
+    1.425,
+    -51
+   ],
+   "s": [
+    9,
+    2.85,
+    3
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col4",
+   "src": "winch-b",
+   "c": [
+    -4,
+    0.665,
+    -42
+   ],
+   "s": [
+    3.8,
+    1.33,
+    3.8
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col5",
+   "src": "shed-b",
+   "c": [
+    6,
+    1.3,
+    -31
+   ],
+   "s": [
+    6,
+    2.6,
+    3
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col6",
+   "src": "dock-b",
+   "c": [
+    13.7,
+    0.72,
+    -23
+   ],
+   "s": [
+    4,
+    1.44,
+    3
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col7",
+   "src": "stock-b",
+   "c": [
+    -13,
+    1.3,
+    -50
+   ],
+   "s": [
+    4,
+    2.6,
+    4
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col8",
+   "src": "nets-b",
+   "c": [
+    -1,
+    0.625,
+    -36
+   ],
+   "s": [
+    2,
+    1.25,
+    4
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col9",
+   "src": "edge-a",
+   "c": [
+    16.15,
+    0.425,
+    -21
+   ],
+   "s": [
+    0.3,
+    0.85,
+    84
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col10",
+   "src": "gate-a",
+   "c": [
+    0,
+    0.425,
+    21.15
+   ],
+   "s": [
+    32,
+    0.85,
+    0.3
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col11",
+   "src": "cargo-a",
+   "c": [
+    0,
+    1.425,
+    9
+   ],
+   "s": [
+    9,
+    2.85,
+    3
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col12",
+   "src": "winch-a",
+   "c": [
+    4,
+    0.665,
+    0
+   ],
+   "s": [
+    3.8,
+    1.33,
+    3.8
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col13",
+   "src": "shed-a",
+   "c": [
+    -6,
+    1.3,
+    -11
+   ],
+   "s": [
+    6,
+    2.6,
+    3
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col14",
+   "src": "dock-a",
+   "c": [
+    -13.7,
+    0.72,
+    -19
+   ],
+   "s": [
+    4,
+    1.44,
+    3
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col15",
+   "src": "stock-a",
+   "c": [
+    13,
+    1.3,
+    8
+   ],
+   "s": [
+    4,
+    2.6,
+    4
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col16",
+   "src": "nets-a",
+   "c": [
+    1,
+    0.625,
+    -6
+   ],
+   "s": [
+    2,
+    1.25,
+    4
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col17",
+   "src": "base",
+   "c": [
+    0,
+    0.625,
+    -21
+   ],
+   "s": [
+    5.8,
+    1.25,
+    5.8
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col18",
+   "src": "hall-0-0",
+   "c": [
+    -8,
+    3.39,
+    -2.82
+   ],
+   "s": [
+    8,
+    1.38,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col19",
+   "src": "hall-0-1",
+   "c": [
+    -11.63,
+    1.35,
+    -2.82
+   ],
+   "s": [
+    0.74,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col20",
+   "src": "hall-0-2",
+   "c": [
+    -9.33,
+    1.35,
+    -2.82
+   ],
+   "s": [
+    0.46,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col21",
+   "src": "hall-0-3",
+   "c": [
+    -10.41,
+    0.55,
+    -2.82
+   ],
+   "s": [
+    1.7,
+    1.1,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col22",
+   "src": "hall-0-4",
+   "c": [
+    -4.37,
+    1.35,
+    -2.82
+   ],
+   "s": [
+    0.74,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col23",
+   "src": "hall-0-5",
+   "c": [
+    -6.67,
+    1.35,
+    -2.82
+   ],
+   "s": [
+    0.46,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col24",
+   "src": "hall-0-6",
+   "c": [
+    -5.59,
+    0.55,
+    -2.82
+   ],
+   "s": [
+    1.7,
+    1.1,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col25",
+   "src": "hall-0-7",
+   "c": [
+    -8,
+    3.39,
+    6.82
+   ],
+   "s": [
+    8,
+    1.38,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col26",
+   "src": "hall-0-8",
+   "c": [
+    -11.63,
+    1.35,
+    6.82
+   ],
+   "s": [
+    0.74,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col27",
+   "src": "hall-0-9",
+   "c": [
+    -9.33,
+    1.35,
+    6.82
+   ],
+   "s": [
+    0.46,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col28",
+   "src": "hall-0-10",
+   "c": [
+    -10.41,
+    0.55,
+    6.82
+   ],
+   "s": [
+    1.7,
+    1.1,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col29",
+   "src": "hall-0-11",
+   "c": [
+    -4.37,
+    1.35,
+    6.82
+   ],
+   "s": [
+    0.74,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col30",
+   "src": "hall-0-12",
+   "c": [
+    -6.67,
+    1.35,
+    6.82
+   ],
+   "s": [
+    0.46,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col31",
+   "src": "hall-0-13",
+   "c": [
+    -5.59,
+    0.55,
+    6.82
+   ],
+   "s": [
+    1.7,
+    1.1,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col32",
+   "src": "hall-0-14",
+   "c": [
+    -11.82,
+    2.04,
+    2
+   ],
+   "s": [
+    0.36,
+    4.08,
+    9.28
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col33",
+   "src": "hall-0-15",
+   "c": [
+    -4.18,
+    2.04,
+    -0.87
+   ],
+   "s": [
+    0.36,
+    4.08,
+    3.54
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col34",
+   "src": "hall-0-16",
+   "c": [
+    -4.18,
+    2.04,
+    4.87
+   ],
+   "s": [
+    0.36,
+    4.08,
+    3.54
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col35",
+   "src": "hall-0-17",
+   "c": [
+    -4.18,
+    3.39,
+    2
+   ],
+   "s": [
+    0.36,
+    1.38,
+    2.2
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col36",
+   "src": "loft-0",
+   "c": [
+    -8,
+    4.15,
+    2
+   ],
+   "s": [
+    8,
+    0.14,
+    10
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col37",
+   "src": "hall-1-0",
+   "c": [
+    8,
+    3.39,
+    -15.82
+   ],
+   "s": [
+    8,
+    1.38,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col38",
+   "src": "hall-1-1",
+   "c": [
+    4.37,
+    1.35,
+    -15.82
+   ],
+   "s": [
+    0.74,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col39",
+   "src": "hall-1-2",
+   "c": [
+    6.67,
+    1.35,
+    -15.82
+   ],
+   "s": [
+    0.46,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col40",
+   "src": "hall-1-3",
+   "c": [
+    5.59,
+    0.55,
+    -15.82
+   ],
+   "s": [
+    1.7,
+    1.1,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col41",
+   "src": "hall-1-4",
+   "c": [
+    11.63,
+    1.35,
+    -15.82
+   ],
+   "s": [
+    0.74,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col42",
+   "src": "hall-1-5",
+   "c": [
+    9.33,
+    1.35,
+    -15.82
+   ],
+   "s": [
+    0.46,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col43",
+   "src": "hall-1-6",
+   "c": [
+    10.41,
+    0.55,
+    -15.82
+   ],
+   "s": [
+    1.7,
+    1.1,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col44",
+   "src": "hall-1-7",
+   "c": [
+    8,
+    3.39,
+    -6.18
+   ],
+   "s": [
+    8,
+    1.38,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col45",
+   "src": "hall-1-8",
+   "c": [
+    4.37,
+    1.35,
+    -6.18
+   ],
+   "s": [
+    0.74,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col46",
+   "src": "hall-1-9",
+   "c": [
+    6.67,
+    1.35,
+    -6.18
+   ],
+   "s": [
+    0.46,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col47",
+   "src": "hall-1-10",
+   "c": [
+    5.59,
+    0.55,
+    -6.18
+   ],
+   "s": [
+    1.7,
+    1.1,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col48",
+   "src": "hall-1-11",
+   "c": [
+    11.63,
+    1.35,
+    -6.18
+   ],
+   "s": [
+    0.74,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col49",
+   "src": "hall-1-12",
+   "c": [
+    9.33,
+    1.35,
+    -6.18
+   ],
+   "s": [
+    0.46,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col50",
+   "src": "hall-1-13",
+   "c": [
+    10.41,
+    0.55,
+    -6.18
+   ],
+   "s": [
+    1.7,
+    1.1,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col51",
+   "src": "hall-1-14",
+   "c": [
+    11.82,
+    2.04,
+    -11
+   ],
+   "s": [
+    0.36,
+    4.08,
+    9.28
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col52",
+   "src": "hall-1-15",
+   "c": [
+    4.18,
+    2.04,
+    -13.87
+   ],
+   "s": [
+    0.36,
+    4.08,
+    3.54
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col53",
+   "src": "hall-1-16",
+   "c": [
+    4.18,
+    2.04,
+    -8.13
+   ],
+   "s": [
+    0.36,
+    4.08,
+    3.54
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col54",
+   "src": "hall-1-17",
+   "c": [
+    4.18,
+    3.39,
+    -11
+   ],
+   "s": [
+    0.36,
+    1.38,
+    2.2
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col55",
+   "src": "loft-1",
+   "c": [
+    8,
+    4.15,
+    -11
+   ],
+   "s": [
+    8,
+    0.14,
+    10
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col56",
+   "src": "hall-2-0",
+   "c": [
+    8,
+    3.39,
+    -48.82
+   ],
+   "s": [
+    8,
+    1.38,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col57",
+   "src": "hall-2-1",
+   "c": [
+    4.37,
+    1.35,
+    -48.82
+   ],
+   "s": [
+    0.74,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col58",
+   "src": "hall-2-2",
+   "c": [
+    6.67,
+    1.35,
+    -48.82
+   ],
+   "s": [
+    0.46,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col59",
+   "src": "hall-2-3",
+   "c": [
+    5.59,
+    0.55,
+    -48.82
+   ],
+   "s": [
+    1.7,
+    1.1,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col60",
+   "src": "hall-2-4",
+   "c": [
+    11.63,
+    1.35,
+    -48.82
+   ],
+   "s": [
+    0.74,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col61",
+   "src": "hall-2-5",
+   "c": [
+    9.33,
+    1.35,
+    -48.82
+   ],
+   "s": [
+    0.46,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col62",
+   "src": "hall-2-6",
+   "c": [
+    10.41,
+    0.55,
+    -48.82
+   ],
+   "s": [
+    1.7,
+    1.1,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col63",
+   "src": "hall-2-7",
+   "c": [
+    8,
+    3.39,
+    -39.18
+   ],
+   "s": [
+    8,
+    1.38,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col64",
+   "src": "hall-2-8",
+   "c": [
+    4.37,
+    1.35,
+    -39.18
+   ],
+   "s": [
+    0.74,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col65",
+   "src": "hall-2-9",
+   "c": [
+    6.67,
+    1.35,
+    -39.18
+   ],
+   "s": [
+    0.46,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col66",
+   "src": "hall-2-10",
+   "c": [
+    5.59,
+    0.55,
+    -39.18
+   ],
+   "s": [
+    1.7,
+    1.1,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col67",
+   "src": "hall-2-11",
+   "c": [
+    11.63,
+    1.35,
+    -39.18
+   ],
+   "s": [
+    0.74,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col68",
+   "src": "hall-2-12",
+   "c": [
+    9.33,
+    1.35,
+    -39.18
+   ],
+   "s": [
+    0.46,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col69",
+   "src": "hall-2-13",
+   "c": [
+    10.41,
+    0.55,
+    -39.18
+   ],
+   "s": [
+    1.7,
+    1.1,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col70",
+   "src": "hall-2-14",
+   "c": [
+    11.82,
+    2.04,
+    -44
+   ],
+   "s": [
+    0.36,
+    4.08,
+    9.28
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col71",
+   "src": "hall-2-15",
+   "c": [
+    4.18,
+    2.04,
+    -46.87
+   ],
+   "s": [
+    0.36,
+    4.08,
+    3.54
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col72",
+   "src": "hall-2-16",
+   "c": [
+    4.18,
+    2.04,
+    -41.13
+   ],
+   "s": [
+    0.36,
+    4.08,
+    3.54
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col73",
+   "src": "hall-2-17",
+   "c": [
+    4.18,
+    3.39,
+    -44
+   ],
+   "s": [
+    0.36,
+    1.38,
+    2.2
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col74",
+   "src": "loft-2",
+   "c": [
+    8,
+    4.15,
+    -44
+   ],
+   "s": [
+    8,
+    0.14,
+    10
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col75",
+   "src": "hall-3-0",
+   "c": [
+    -8,
+    3.39,
+    -35.82
+   ],
+   "s": [
+    8,
+    1.38,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col76",
+   "src": "hall-3-1",
+   "c": [
+    -11.63,
+    1.35,
+    -35.82
+   ],
+   "s": [
+    0.74,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col77",
+   "src": "hall-3-2",
+   "c": [
+    -9.33,
+    1.35,
+    -35.82
+   ],
+   "s": [
+    0.46,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col78",
+   "src": "hall-3-3",
+   "c": [
+    -10.41,
+    0.55,
+    -35.82
+   ],
+   "s": [
+    1.7,
+    1.1,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col79",
+   "src": "hall-3-4",
+   "c": [
+    -4.37,
+    1.35,
+    -35.82
+   ],
+   "s": [
+    0.74,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col80",
+   "src": "hall-3-5",
+   "c": [
+    -6.67,
+    1.35,
+    -35.82
+   ],
+   "s": [
+    0.46,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col81",
+   "src": "hall-3-6",
+   "c": [
+    -5.59,
+    0.55,
+    -35.82
+   ],
+   "s": [
+    1.7,
+    1.1,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col82",
+   "src": "hall-3-7",
+   "c": [
+    -8,
+    3.39,
+    -26.18
+   ],
+   "s": [
+    8,
+    1.38,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col83",
+   "src": "hall-3-8",
+   "c": [
+    -11.63,
+    1.35,
+    -26.18
+   ],
+   "s": [
+    0.74,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col84",
+   "src": "hall-3-9",
+   "c": [
+    -9.33,
+    1.35,
+    -26.18
+   ],
+   "s": [
+    0.46,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col85",
+   "src": "hall-3-10",
+   "c": [
+    -10.41,
+    0.55,
+    -26.18
+   ],
+   "s": [
+    1.7,
+    1.1,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col86",
+   "src": "hall-3-11",
+   "c": [
+    -4.37,
+    1.35,
+    -26.18
+   ],
+   "s": [
+    0.74,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col87",
+   "src": "hall-3-12",
+   "c": [
+    -6.67,
+    1.35,
+    -26.18
+   ],
+   "s": [
+    0.46,
+    2.7,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col88",
+   "src": "hall-3-13",
+   "c": [
+    -5.59,
+    0.55,
+    -26.18
+   ],
+   "s": [
+    1.7,
+    1.1,
+    0.36
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col89",
+   "src": "hall-3-14",
+   "c": [
+    -11.82,
+    2.04,
+    -31
+   ],
+   "s": [
+    0.36,
+    4.08,
+    9.28
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col90",
+   "src": "hall-3-15",
+   "c": [
+    -4.18,
+    2.04,
+    -33.87
+   ],
+   "s": [
+    0.36,
+    4.08,
+    3.54
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col91",
+   "src": "hall-3-16",
+   "c": [
+    -4.18,
+    2.04,
+    -28.13
+   ],
+   "s": [
+    0.36,
+    4.08,
+    3.54
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col92",
+   "src": "hall-3-17",
+   "c": [
+    -4.18,
+    3.39,
+    -31
+   ],
+   "s": [
+    0.36,
+    1.38,
+    2.2
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col93",
+   "src": "loft-3",
+   "c": [
+    -8,
+    4.15,
+    -31
+   ],
+   "s": [
+    8,
+    0.14,
+    10
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col94",
+   "src": "cabin-0-64",
+   "c": [
+    -10.86,
+    0.56,
+    -0.52
+   ],
+   "s": [
+    1.47,
+    1.12,
+    2.68
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col95",
+   "src": "cabin-0-151",
+   "c": [
+    -10.86,
+    0.56,
+    4.52
+   ],
+   "s": [
+    1.47,
+    1.12,
+    2.68
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col96",
+   "src": "cabin-1-64",
+   "c": [
+    10.86,
+    0.56,
+    -13.52
+   ],
+   "s": [
+    1.47,
+    1.12,
+    2.68
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col97",
+   "src": "cabin-1-151",
+   "c": [
+    10.86,
+    0.56,
+    -8.48
+   ],
+   "s": [
+    1.47,
+    1.12,
+    2.68
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col98",
+   "src": "cabin-2-64",
+   "c": [
+    10.86,
+    0.56,
+    -46.52
+   ],
+   "s": [
+    1.47,
+    1.12,
+    2.68
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col99",
+   "src": "cabin-2-151",
+   "c": [
+    10.86,
+    0.56,
+    -41.48
+   ],
+   "s": [
+    1.47,
+    1.12,
+    2.68
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col100",
+   "src": "cabin-3-64",
+   "c": [
+    -10.86,
+    0.56,
+    -33.52
+   ],
+   "s": [
+    1.47,
+    1.12,
+    2.68
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "col101",
+   "src": "cabin-3-151",
+   "c": [
+    -10.86,
+    0.56,
+    -28.48
+   ],
+   "s": [
+    1.47,
+    1.12,
+    2.68
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "shape": "box"
+  },
+  {
+   "id": "shaft",
+   "src": "shaft",
+   "shape": "box",
+   "c": [
+    0,
+    7.8,
+    -21
+   ],
+   "s": [
+    2.95,
+    13.3,
+    2.95
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "bench-tools-0--1",
+   "src": "bench-tools-0--1",
+   "shape": "box",
+   "c": [
+    -10.75,
+    1.37,
+    -0.5199999999999996
+   ],
+   "s": [
+    0.78,
+    0.42,
+    1.86
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "barrel-0--1",
+   "src": "barrel-0--1",
+   "shape": "box",
+   "c": [
+    -5.24,
+    0.64,
+    -0.8599999999999994
+   ],
+   "s": [
+    1.08,
+    1.28,
+    1.08
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "bench-tools-0-1",
+   "src": "bench-tools-0-1",
+   "shape": "box",
+   "c": [
+    -10.75,
+    1.37,
+    4.52
+   ],
+   "s": [
+    0.78,
+    0.42,
+    1.86
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "barrel-0-1",
+   "src": "barrel-0-1",
+   "shape": "box",
+   "c": [
+    -5.24,
+    0.64,
+    4.859999999999999
+   ],
+   "s": [
+    1.08,
+    1.28,
+    1.08
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "bench-tools-1--1",
+   "src": "bench-tools-1--1",
+   "shape": "box",
+   "c": [
+    10.75,
+    1.37,
+    -13.52
+   ],
+   "s": [
+    0.78,
+    0.42,
+    1.86
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "barrel-1--1",
+   "src": "barrel-1--1",
+   "shape": "box",
+   "c": [
+    5.24,
+    0.64,
+    -13.86
+   ],
+   "s": [
+    1.08,
+    1.28,
+    1.08
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "bench-tools-1-1",
+   "src": "bench-tools-1-1",
+   "shape": "box",
+   "c": [
+    10.75,
+    1.37,
+    -8.48
+   ],
+   "s": [
+    0.78,
+    0.42,
+    1.86
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "barrel-1-1",
+   "src": "barrel-1-1",
+   "shape": "box",
+   "c": [
+    5.24,
+    0.64,
+    -8.14
+   ],
+   "s": [
+    1.08,
+    1.28,
+    1.08
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "bench-tools-2--1",
+   "src": "bench-tools-2--1",
+   "shape": "box",
+   "c": [
+    10.75,
+    1.37,
+    -46.519999999999996
+   ],
+   "s": [
+    0.78,
+    0.42,
+    1.86
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "barrel-2--1",
+   "src": "barrel-2--1",
+   "shape": "box",
+   "c": [
+    5.24,
+    0.64,
+    -46.86
+   ],
+   "s": [
+    1.08,
+    1.28,
+    1.08
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "bench-tools-2-1",
+   "src": "bench-tools-2-1",
+   "shape": "box",
+   "c": [
+    10.75,
+    1.37,
+    -41.480000000000004
+   ],
+   "s": [
+    0.78,
+    0.42,
+    1.86
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "barrel-2-1",
+   "src": "barrel-2-1",
+   "shape": "box",
+   "c": [
+    5.24,
+    0.64,
+    -41.14
+   ],
+   "s": [
+    1.08,
+    1.28,
+    1.08
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "bench-tools-3--1",
+   "src": "bench-tools-3--1",
+   "shape": "box",
+   "c": [
+    -10.75,
+    1.37,
+    -33.519999999999996
+   ],
+   "s": [
+    0.78,
+    0.42,
+    1.86
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "barrel-3--1",
+   "src": "barrel-3--1",
+   "shape": "box",
+   "c": [
+    -5.24,
+    0.64,
+    -33.86
+   ],
+   "s": [
+    1.08,
+    1.28,
+    1.08
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "bench-tools-3-1",
+   "src": "bench-tools-3-1",
+   "shape": "box",
+   "c": [
+    -10.75,
+    1.37,
+    -28.48
+   ],
+   "s": [
+    0.78,
+    0.42,
+    1.86
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "barrel-3-1",
+   "src": "barrel-3-1",
+   "shape": "box",
+   "c": [
+    -5.24,
+    0.64,
+    -28.14
+   ],
+   "s": [
+    1.08,
+    1.28,
+    1.08
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  }
+ ]
+}

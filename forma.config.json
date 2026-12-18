@@ -51,6 +51,14 @@
   ],
   "maps": [
     {
+      "id": "nordkai",
+      "name": "Nordkai",
+      "status": "migrated",
+      "world": { "id": "sh-nordkai", "revision": 8 },
+      "pack": "public/worlds/nordkai",
+      "modules": ["nordkai.js"]
+    },
+    {
       "id": "sirocco",
       "name": "Sirocco",
       "status": "migrated",

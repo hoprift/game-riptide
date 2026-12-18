@@ -1,5 +1,6 @@
 import {acousticPath,impactMaterial} from './feedback.js'
 import * as T from 'three'
+import {createNordkai} from './nordkai.js'
 import {createSirocco} from './sirocco.js'
 import {createMomiji} from './momiji.js'
 import {createFrostwerk} from './frostwerk.js'
@@ -22,7 +23,7 @@ export async function createArena(sound,map='frostwerk'){
     const i=boxes.indexOf(box)
     if(i>=0)boxes.splice(i,1)
   }
-  const create={momiji:createMomiji,frostwerk:createFrostwerk,sirocco:createSirocco}[map]
+  const create={momiji:createMomiji,frostwerk:createFrostwerk,sirocco:createSirocco,nordkai:createNordkai}[map]
   const animateYard=await create(scene,solid)
   const visibility=createSight(boxes,new T.Group())
   const acoustics=acousticPath(visibility), classify=impactMaterial()

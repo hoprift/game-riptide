@@ -561,7 +561,7 @@ fn automatic_teams_fill_only_vacancies() {
 }
 
 #[test]
-fn sirocco_is_exclusive_and_restores_previous_map() {
+fn team_maps_are_exclusive_and_restore_previous_selection() {
     let (mut rooms, code, _rx) = pair();
     let r = rooms.get_mut(&code).unwrap();
     let now = Instant::now();
@@ -571,10 +571,19 @@ fn sirocco_is_exclusive_and_restores_previous_map() {
     r.handle(&code, "a", &map("momiji"), now).unwrap();
     r.handle(&code, "a", &mode("2v2"), now).unwrap();
     assert_eq!(r.map, "sirocco");
+    assert!(r.handle(&code, "b", &map("nordkai"), now).is_err());
+    r.players[0].ready = true;
+    r.handle(&code, "a", &map("nordkai"), now).unwrap();
+    assert_eq!(r.map, "nordkai");
+    assert!(!r.players[0].ready);
+    assert!(r.handle(&code, "a", &map("momiji"), now).is_err());
     assert!(r.handle(&code, "a", &map("random"), now).is_err());
     let pose = json!({"x":2,"z":-58,"y":0,"yaw":3.14,"pitch":0});
     assert!(valid_pose(&pose, Authority::min_z(r.map)));
     r.handle(&code, "a", &mode("ffa"), now).unwrap();
     assert_eq!(r.map, "momiji");
     assert!(!valid_pose(&pose, Authority::min_z(r.map)));
+    assert!(r.handle(&code, "a", &map("nordkai"), now).is_err());
+    r.handle(&code, "a", &mode("2v2"), now).unwrap();
+    assert_eq!(r.map, "nordkai");
 }

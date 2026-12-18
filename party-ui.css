@@ -242,12 +242,13 @@ body:has(#duel-hud:not([hidden]) .pt-countdown:not([hidden])) #scoreboard{
 #party-players [data-team="?"]::before{color:var(--ui-muted)}
 #party-team button:disabled{opacity:.5}
 #party-team button[aria-pressed=true]{opacity:1}
-#party-sirocco{background:linear-gradient(90deg,#061727bd,transparent),url('/sirocco.jpg') center 53%/cover}
+#party-team-maps{grid-template-columns:repeat(2,minmax(0,1fr))}
+#party-team-maps [data-arena=sirocco]{background-image:linear-gradient(0deg,#061727dc,transparent),url('/sirocco.jpg')}
+#party-team-maps [data-arena=nordkai]{background-image:linear-gradient(0deg,#061727dc,transparent),url('/nordkai.jpg')}
 
 @media(min-width:800px) and (max-height:940px){
   #party-room:not([hidden]){gap:5px;max-height:calc(100dvh - 154px);padding:10px}
-  #party-room #party-sirocco{min-height:54px;padding:5px 10px}
-  #party-sirocco strong{font-size:21px}
+  #party-room #party-team-maps button{min-height:54px;padding:5px 10px}
   #party-players{gap:3px}
   #party-players>div{padding-block:3px}
   #party-rules{margin-top:0}

@@ -1,6 +1,6 @@
 # Riptide
 
-Riptide is a browser-based arena shooter built with Three.js. Practice solo in Cala Sol or challenge friends to a private 2v2 on Sirocco, or a 1v1 or free-for-all on Frostwerk or Momiji. A Rust server runs the party and keeps score.
+Riptide is a browser-based arena shooter built with Three.js. Practice solo in Cala Sol or challenge friends to a private 2v2 on Sirocco or Nordkai, or a 1v1 or free-for-all on Frostwerk or Momiji. A Rust server runs the party and keeps score.
 
 ![Riptide – Frostwerk’s cable car under the northern lights and Momiji’s lanterns at dusk](public/og-riptide.jpg)
 
@@ -8,7 +8,7 @@ Click the map card next to **Play** (*Spielen*) in the lobby. Choose **Shooting 
 
 Choose **1v1 · 2v2 · FFA** and create a party. The host chooses the format before inviting everyone. **1v1** is the default. **2v2** requires four players. Each player can pick team A or B, or leave **Zufällig** selected. The server randomly fills the remaining seats at match start, including rematches. Teams stay together between rounds. A mint diamond marks your teammate. Friendly fire is off. Both teammates score when their team survives. In **FFA**, two to four players compete individually. The last survivor earns the round. Eliminated players return next round.
 
-2v2 always uses [Sirocco](SIROCCO.md). In 1v1 and FFA the host picks a map or lets the server draw one at random for each match. The first player or team to win two, three or five rounds takes the match. Spawn positions rotate after every round.
+For 2v2 the host chooses [Sirocco](SIROCCO.md) or [Nordkai](NORDKAI.md). On Nordkai, each of the four workshops has three entrances and four open windows. In 1v1 and FFA the host picks a map or lets the server draw one at random for each match. The first player or team to win two, three or five rounds takes the match. Spawn positions rotate after every round.
 
 ## Creating maps and props in Forma
 
