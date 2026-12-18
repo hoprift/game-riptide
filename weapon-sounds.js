@@ -24,13 +24,16 @@ export function renderCue(id,event,right=false){
       return Math.sin(phase)+.12*Math.sin(3*phase)
     })
   }
-  function air(t,hz,len,amp,pan=0,attack){
-    let low=0,base=0
+  function air(t,hz,len,amp,pan=0,attack,soften=false){
+    let low=0,base=0,smooth=0
     layer(t,len,amp,pan,(s,x)=>{
       const f=1-Math.exp(-6.28*hz*(1-.82*x)/rate)
       low+=f*(noise()-low)
       base+=f*.21*(low-base)
-      return (low-base)*Math.sqrt(4/f)
+      const sample=(low-base)*Math.sqrt(4/f)
+      if(!soften)return sample
+      smooth+=f*(sample-smooth)
+      return smooth
     },attack)
   }
   function click(t,hz,level,p=0){
@@ -39,22 +42,29 @@ export function renderCue(id,event,right=false){
     tone(t+.007,hz*2.7,hz*2.62,.105,.13*level,-p)
   }
   function shot(t,p){
-    const [pitch,hz,len,power]=[[113,5800,.16,.7],[68,4300,.58,1],[56,3100,.7,1.08]][id]
+    const [pitch,hz,len,power]=[[99,2850,.155,.61],[78,2450,.32,.72],[56,3100,.7,1.08]][id]
     const jitter=1+noise()*.05
-    air(t,hz*jitter,.092,power,p)
-    air(t+.004,1050,len*.76,power*.94,p)
-    tone(t+.002,pitch*4*jitter,pitch,len*.68,.69*power)
-    tone(t+.012,pitch*1.35,pitch*.78,len,.55*power)
-    if(id===0)click(t+.038,980,.34,.19)
-    if(id===1){
-      tone(t+.018,1560,1490,.32,.115,-.15)
-      air(t+.013,2200,.31,.52,.2)
-      click(t+.385,690,.28,.14)
+    if(id===2){
+      air(t,hz*jitter,.092,power,p)
+      air(t+.004,1050,len*.76,power*.94,p)
+      tone(t+.002,pitch*4*jitter,pitch,len*.68,.69*power)
+      tone(t+.012,pitch*1.35,pitch*.78,len,.55*power)
+    }else{
+      // Short pitch drop and a darker noise tail like the other firearms.
+      air(t,hz*jitter,.075,power*.77,p,.001,true)
+      air(t+.005,850,len*.81,power*.88,p,.002,true)
+      tone(t,pitch*5*jitter,pitch*1.35,.067,.49*power)
+      tone(t+.009,pitch*1.55,pitch*.74,len*.76,.69*power)
+      if(id===0)click(t+.034,730,.14,.19)
+      else{
+        tone(t+.024,480,155,.085,.12,.14)
+        click(t+.285,590,.15,.14)
+      }
     }
     if(id===2)for(let k=0;k<8;k++)air(t+.004*k,2200+310*k,.18,.43,(k%2?1:-1)*.52)
     for(const side of [-1,1]){
-      air(t+(side<0?.069:.113),1200,len+.16,.32*power,side*.77,.008)
-      air(t+.172+side*.022,640,len+.25,.19*power,side*.52,.028)
+      air(t+(side<0?.069:.113),1200,len+.16,.32*power,side*.77,.008,id!==2)
+      air(t+.172+side*.022,640,len+.25,.19*power,side*.52,.028,id!==2)
     }
   }
   if(event==='shot'){
