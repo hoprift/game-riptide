@@ -1,9 +1,6 @@
 import {acousticPath,impactMaterial} from './feedback.js'
 import * as T from 'three'
-import {createNordkai} from './nordkai.js'
-import {createSirocco} from './sirocco.js'
-import {createMomiji} from './momiji.js'
-import {createFrostwerk} from './frostwerk.js'
+import {arenas} from './arena-registry.js'
 import {createAvatar} from './avatar.js'
 import {createWeapon} from './arsenal.js'
 import {createSight} from './sight.js'
@@ -23,7 +20,8 @@ export async function createArena(sound,map='frostwerk'){
     const i=boxes.indexOf(box)
     if(i>=0)boxes.splice(i,1)
   }
-  const create={momiji:createMomiji,frostwerk:createFrostwerk,sirocco:createSirocco,nordkai:createNordkai}[map]
+  const create=arenas.get(map)
+  if(!create)throw Error("Unknown arena "+map)
   const animateYard=await create(scene,solid)
   const visibility=createSight(boxes,new T.Group())
   const acoustics=acousticPath(visibility), classify=impactMaterial()
@@ -131,5 +129,5 @@ export async function createArena(sound,map='frostwerk'){
   }
   // dispose: frees the map (Forma world, runtime effects, its collision boxes); the game keeps both arenas loaded.
   const dispose=()=>animateYard.dispose?.()
-  return {get scenery(){return animateYard.world.root},map,minZ:animateYard.minZ??-21,scene,boxes,opponents,find,visibility,materialAt,targets,discs:[],spawn,receive,update,removeOpponent,dispose}
+  return {get formaWorld(){return animateYard.world},get scenery(){return animateYard.world.root},map,minZ:animateYard.minZ??-21,scene,boxes,opponents,find,visibility,materialAt,targets,discs:[],spawn,receive,update,removeOpponent,dispose}
 }

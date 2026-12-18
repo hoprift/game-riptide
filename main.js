@@ -172,7 +172,7 @@ const equipment=createEquipment(loadout,settings,config=>{
 },resumeGame)
 configure(settings.value)
 options.onclick=()=>settings.open()
-const solo={scenery:rangeWorld.root,scene,boxes,visibility,targets,discs}
+const solo={formaWorld:rangeWorld,scenery:rangeWorld.root,scene,boxes,visibility,targets,discs}
 let world=solo,arena,loading
 const thirdPerson=()=>world===solo?third:party.state?.third===true
 const arenas={}
@@ -635,6 +635,7 @@ function animate(dt,drawFrame){
   hitEffects.update(dt,camera)
   chips.update(dt,scale,camera.position)
   if(!drawFrame)return
+  world.formaWorld?.update(camera,time)
   const focal=innerHeight/(2*Math.tan(camera.fov*Math.PI/360))
   scoreboard.update(world===solo?null:party.state,kills)
   const radius=Math.tan(angle)*focal

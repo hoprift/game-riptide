@@ -3,10 +3,7 @@ import assert from 'node:assert/strict'
 import {readFile, writeFile} from 'node:fs/promises'
 import {Box3, Scene, Vector3} from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {createFrostwerk} from '../frostwerk.js'
-import {createNordkai} from '../nordkai.js'
-import {createSirocco} from '../sirocco.js'
-import {createMomiji} from '../momiji.js'
+import {arenas} from '../arena-registry.js'
 import config from '../forma.config.json' with {type:'json'}
 
 const output = new URL('../backend/maps.json',import.meta.url)
@@ -52,7 +49,8 @@ try {
     const bytes = await local(path)
     return this.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')
   }
-  const maps = {frostwerk:await arena('frostwerk',createFrostwerk),momiji:await arena('momiji',createMomiji),sirocco:await arena('sirocco',createSirocco),nordkai:await arena('nordkai',createNordkai)}
+  const maps = Object.create(null)
+  for(const [id,create] of arenas)maps[id]=await arena(id,create)
   const data = JSON.stringify(maps)+'\n'
   if(process.argv.includes('--check')){
     assert.equal((await readFile(output,'utf8')).replaceAll('\r\n','\n'),data,
