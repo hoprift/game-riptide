@@ -10,7 +10,6 @@ function controls(onPlay,onSettings){
   el.innerHTML=`
     <header><h1>RIPTIDE</h1>
       <button class="ui-button ui-secondary" id="emote" title="Emote" aria-label="Emote" aria-pressed="false">${svg('<circle cx="13" cy="4" r="2"/><path d="m3 8 6 2 6-2 5-5M12 9l-2 6-6 6m6-6 6 1 4 5"/>',22)}<span>Emote</span></button>
-      <button class="ui-button ui-secondary" id="party">${svg('<circle cx="9" cy="8" r="4"/><path d="M2 20v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 4a4 4 0 0 1 0 8m2 2q4 1 4 6"/>',22)}Party</button>
       <button class="ui-button ui-secondary ui-icon" id="options" aria-label="Einstellungen" title="Einstellungen">${svg('<path d="m9.5 3 .55-1h3.9l.55 1 .35 1.65 1.65.95 2.45-.77 1.98 3.42-1.82 1.8v3.9l1.82 1.8-1.98 3.42-2.45-.77-1.65.95-.85 2.65h-4l-.85-2.65-1.65-.95-2.45.77-1.98-3.42 1.82-1.8v-3.9l-1.82-1.8 1.98-3.42 2.45.77 1.65-.95Z"/><circle cx="12" cy="12" r="3.3"/>',25)}</button>
     </header>
     <nav aria-label="Modusauswahl">
@@ -31,7 +30,7 @@ function controls(onPlay,onSettings){
           <small>Cala Sol　/　Solo</small><strong>Shooting Range</strong>
           <span>Trainiere allein in der Markthalle.</span>
         </button>
-        <button id="duel-mode" data-mode="duel" aria-pressed="false">
+        <button id="duel-mode" hidden data-mode="duel" aria-pressed="false">
           <small>Multiplayer　/　Party</small><strong>1v1 · 2v2 · FFA</strong>
           <span>Wählt eure Karte und spielt 1v1, 2v2 oder FFA.</span>
         </button>
@@ -39,7 +38,6 @@ function controls(onPlay,onSettings){
     </dialog>`
   document.body.append(el)
   const mode=el.querySelector('#mode'),choice=el.querySelector('#lb-modes')
-  const party=el.querySelector('#party')
   let duel=false
   mode.onclick=()=>{
     choice.showModal()
@@ -59,7 +57,7 @@ function controls(onPlay,onSettings){
     choice.close()
     mode.focus()
   }
-  el.querySelector('#play').onclick=()=>duel?party.click():onPlay()
+  el.querySelector('#play').onclick=()=>duel?el.dispatchEvent(new Event('open-social')):onPlay()
   el.querySelector('#options').onclick=onSettings
   return el
 }

@@ -6,7 +6,7 @@ Riptide is a browser-based arena shooter built with Three.js. Practice solo in C
 
 Click the map card next to **Play** (*Spielen*) in the lobby. Choose **Shooting Range** to explore Cala Sol’s market hall, where 20 training holograms respawn as you play. Head to the gallery on the right for six moving targets. The HUD tracks those hits separately.
 
-Choose **1v1 · 2v2 · FFA** and create a party. The host chooses the format before inviting everyone. **1v1** is the default. **2v2** requires four players. Each player can pick team A or B, or leave **Zufällig** selected. The server randomly fills the remaining seats at match start, including rematches. Teams stay together between rounds. A mint diamond marks your teammate. Friendly fire is off. Both teammates score when their team survives. In **FFA**, two to four players compete individually. The last survivor earns the round. Eliminated players return next round.
+Create a party in Hoprift Social, invite your friends, select Riptide and choose **Play together**. The host chooses the format in the match lobby. **1v1** is the default. **2v2** requires four players. Each player can pick team A or B, or leave **Zufällig** selected. The server randomly fills the remaining seats at match start, including rematches. Teams stay together between rounds. A mint diamond marks your teammate. Friendly fire is off. Both teammates score when their team survives. In **FFA**, two to four players compete individually. The last survivor earns the round. Eliminated players return next round.
 
 For 2v2 the host chooses [Sirocco](SIROCCO.md) or [Nordkai](NORDKAI.md). On Nordkai, each of the four workshops has three entrances and four open windows. In 1v1 and FFA the host picks a map or lets the server draw one at random for each match. The first player or team to win two, three or five rounds takes the match. Spawn positions rotate after every round.
 
@@ -31,9 +31,9 @@ Open [Riptide](http://127.0.0.1:5218/) to play solo. For a private match, instal
 npm run party
 ```
 
-Open **Party**, enter your name and select **Create** (*Erstellen*). Share the link or six-character code with your friends. Once all players select **Ready** (*Bereit melden*), the host can select **Start** (*Starten*).
+Hoprift supplies the player names and connects everyone automatically. Once all players select **Ready** (*Bereit melden*), the host can select **Start** (*Starten*).
 
-To play on two devices on the same trusted network, keep the party server running and use `npm run lan` in place of `npm run dev`. Open the network URL printed by Vite before copying the invite link. A link using `127.0.0.1` only works on the host computer.
+For local multiplayer, run the Hoprift stack and launch the game through Hoprift on its configured game origin.
 
 ## Settings
 

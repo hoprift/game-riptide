@@ -7,18 +7,6 @@
 }
 #party-entry{width:min(440px,94vw);max-width:94vw;max-height:94dvh}
 .pt-fields{display:grid;gap:14px;padding:0 var(--inset)}
-.pt-fields label{display:grid;gap:5px;font-weight:700}
-.pt-fields input,#party-link{
-  padding:11px 14px;
-  min-width:0;width:100%;
-  border-radius:8px;
-  border:1px solid var(--ui-line);
-  background:var(--ui-surface);
-  color:white;
-  font:700 16px var(--ui-font);
-}
-#party-code{letter-spacing:.18em}
-#party-code::placeholder{letter-spacing:normal}
 #party-status,#party-note{font-size:13px;color:var(--ui-muted)}
 #party-entry footer button{flex:1;padding-inline:5px;font-size:clamp(14px,4vw,18px)}
 .pt-map{
@@ -55,16 +43,13 @@
 }
 #party-toggle{display:none}
 .pt-heading{display:flex;align-items:center;justify-content:space-between;font-size:12px}
-#party-link{box-sizing:border-box}
 #party-room .pt-map{min-height:clamp(60px,12vh,114px);padding:10px 12px}
-.pt-share,.pt-goal,#party-players>div{
+.pt-goal,#party-players>div{
   display:flex;
   align-items:center;
   gap:6px;
   justify-content:space-between;
 }
-#party-invite{display:block;font:800 22px/1.1 monospace;letter-spacing:.08em;user-select:all}
-#party-copy{min-height:36px;font-size:14px;gap:6px;padding-inline:10px}
 .pt-goal{font-size:14px}
 #party-layout{min-height:36px;font-size:15px;gap:6px;padding:4px 9px;margin-bottom:3px}
 #party-layout span{margin-left:auto;font:700 12px var(--ui-font);text-transform:none;letter-spacing:0}
@@ -270,7 +255,6 @@ body:has(#duel-hud:not([hidden]) .pt-countdown:not([hidden])) #scoreboard{
   #party-room .ui-panel{gap:4px;padding-block:6px}
   #party-players>div{padding-block:1px}
   #party-room .pt-map{min-height:40px}
-  #party-invite{font-size:18px}
   #party-settings>.ui-label{display:none}
   #party-actions{flex-wrap:nowrap}
   #party-team{flex:2.2;padding:5px;gap:3px}

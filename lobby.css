@@ -1,6 +1,6 @@
 #lobby{position:fixed;inset:0;z-index:5;pointer-events:none;color:var(--ui-text,#fffaf0);font:700 16px system-ui;--mint:var(--ui-mint,#73ffda);--ink:var(--ui-ink,#071e32);background:linear-gradient(180deg,#07183655,transparent 24%,transparent 73%,#021328a8)}
-#lobby[hidden],#lobby [hidden],#lobby[data-party-size] nav,#lobby[data-party-size] #party{display:none}
-#lobby #party,#lobby #emote{height:50px;margin:0 12px 0 0;min-height:42px}
+#lobby[hidden],#lobby [hidden],#lobby[data-party-size] nav{display:none}
+#lobby #emote{height:50px;margin:0 12px 0 0;min-height:42px}
 #lobby #emote{margin-left:auto}
 #lobby #emote[aria-pressed=true]{color:var(--mint);background:var(--ink)}
 @media(max-width:620px),(max-height:480px){
@@ -23,7 +23,6 @@
 @media(max-width:620px),(max-height:480px){
 #lobby #mode svg:first-child{display:none}
 #lobby #mode,#lobby #play{padding:0 12px;gap:4px}
-#lobby #party{padding:0 10px;font-size:15px;height:42px;gap:6px;margin-right:8px}
 #lobby nav small{letter-spacing:0;font-size:10px}
 #lobby #options{width:42px;height:42px}
 #lobby nav{height:52px;bottom:10px}

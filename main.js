@@ -10,7 +10,7 @@ import {createLobby} from './lobby.js'
 import {createMap} from './map.js'
 import {createHolograms,updateTargets,updateDiscs,hitDisc,hitTarget} from './training.js'
 import {createMovement} from './movement.js'
-import {createCameraFeel} from './camera-feel.js'
+import {createCameraFeel,lookDelta} from './camera-feel.js'
 import {createAvatar} from './avatar.js'
 import {createWeapon} from './arsenal.js'
 import {createAudio,createDuelCues} from './audio.js'
@@ -447,11 +447,12 @@ addEventListener('wheel',e=>{
   input(code,true,e)
   input(code,false,e)
 },{passive:false})
-addEventListener('mousemove',e=>{
-  if(!active||!mouseHint.hidden||party.state?.phase==='break')return
+addEventListener('pointermove',e=>{
+  if(!active||document.pointerLockElement!==canvas||e.pointerType!=='mouse'||party.state?.phase==='break')return
+  const {x,y}=lookDelta(e)
   const sensitivity=.002*settings.value.sensitivity*(1-.38*aim)
-  yaw-=e.movementX*sensitivity
-  pitch=T.MathUtils.clamp(pitch-e.movementY*sensitivity,-1.36,1.36)
+  yaw-=x*sensitivity
+  pitch=T.MathUtils.clamp(pitch-y*sensitivity,-1.36,1.36)
 })
 addEventListener('contextmenu',e=>{if(active)e.preventDefault()})
 addEventListener('auxclick',e=>{if(active||settings.isOpen||equipment.open)e.preventDefault()})

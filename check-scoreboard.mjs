@@ -1,3 +1,4 @@
+import {mockSocial} from "./mock-social.mjs"
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--enable-unsafe-swiftshader']})
@@ -25,6 +26,7 @@ async function client(name){
       state=message`)})
     })
   }
+  await mockSocial(page)
   await page.goto(base)
   if(name==='Mika'){
     await page.click('#options')
@@ -34,18 +36,15 @@ async function client(name){
     await page.click('[data-done]')
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage['riptide.settings.v1']).bindings.Tab),'KeyK')
   }
-  await page.click('#party')
-  await page.fill('#party-name',name)
   return page
 }
 try{
   const a=await client('Luna')
-  await a.click('#party-create')
+  await a.evaluate(()=>window.enterMatch('Luna'))
   await a.waitForSelector('#party-room:visible')
   await a.click('[data-arena=momiji]')
   const b=await client('Mika')
-  await b.fill('#party-code',await a.innerText('#party-invite'))
-  await b.click('#party-join')
+  await b.evaluate(room=>window.enterMatch('Mika',room),await a.evaluate(()=>window.roomKey))
   await b.waitForSelector('#party-room:visible')
   assert.ok(await b.isDisabled('[data-camera=third]'))
   await b.click('#party-ready')

@@ -1,6 +1,15 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {createCameraFeel} from './camera-feel.js'
+import {createCameraFeel,lookDelta} from './camera-feel.js'
+
+test('Locked mouse ignores isolated jumps without losing a fast turn in the same frame',()=>{
+  const sample=(movementX,movementY)=>({movementX,movementY})
+  const samples=[sample(300,5),sample(-960,540),sample(280,-9)]
+  assert.deepEqual(lookDelta({...sample(-380,536),getCoalescedEvents:()=>samples}),{x:580,y:-4})
+  assert.deepEqual(lookDelta(sample(0,-800)),{x:0,y:0})
+  assert.deepEqual(lookDelta(sample(NaN,4)),{x:0,y:0})
+  assert.deepEqual(lookDelta({...sample(-3,2),getCoalescedEvents:()=>[]}),{x:-3,y:2})
+})
 
 const player={velocity:{x:0,z:0},grounded:true,land:0,crouch:0}
 const rest={player,yaw:0}

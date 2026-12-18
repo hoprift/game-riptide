@@ -1,3 +1,4 @@
+import {mockSocial} from "./mock-social.mjs"
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--enable-unsafe-swiftshader']})
@@ -9,6 +10,7 @@ try{
   })
   await p.addInitScript(()=>localStorage.setItem('riptide.settings.v1',JSON.stringify({third:true})))
   p.setDefaultTimeout(20000)
+  await mockSocial(p)
   await p.goto('http://127.0.0.1:5218/')
   await p.click('#options')
   await p.uncheck('[name=shadows]')
@@ -20,9 +22,7 @@ try{
   await p.click('[data-done]')
   assert.ok(await p.evaluate(()=>JSON.parse(localStorage['riptide.settings.v1']).ping))
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage['riptide.settings.v1']).cameraMotion),0)
-  await p.click('#party')
-  await p.fill('#party-name','Luna')
-  await p.click('#party-create')
+  await p.evaluate(()=>window.enterMatch('Luna'))
   await p.waitForSelector('#party-room:visible')
   await p.click('[data-goal="2"]')
   await p.click('[data-arena=random]')
@@ -34,7 +34,7 @@ try{
   await p.screenshot({path:'progress/125-Waffenlayout.jpg',quality:94})
   await p.click('#equipment [data-cancel]')
   assert.ok(await p.isVisible('#party-room'))
-  const code=await p.innerText('#party-invite')
+  const code=await p.evaluate(()=>window.roomKey)
   const ws=new WebSocket('ws://127.0.0.1:8790/party-ws')
   const send=data=>ws.send(JSON.stringify(data))
   let latest
@@ -130,7 +130,7 @@ try{
   }
   await p.click('#duel-return')
   await p.waitForSelector('#party-room:visible')
-  assert.equal(await p.innerText('#party-invite'),code)
+  assert.equal(await p.evaluate(()=>window.roomKey),code)
   assert.equal(await p.evaluate(()=>cameraCheck()[0]),true)
   assert.deepEqual(await profiles(),['AK-47','Deagle','Bayonet'])
   await p.click('#party-layout')

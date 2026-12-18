@@ -4,7 +4,6 @@ import {catalog} from './gameplay.js'
 const $=id=>document.getElementById(id)
 const icon=path=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>'
 const map='<div class="pt-map"><small class="ui-label">Frostwerk · Momiji · Sirocco · Nordkai</small><strong class="ui-title">1v1 · 2v2 · FFA</strong></div>'
-const clean=code=>code.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)
 
 // Clockwise bearing in the local player's view. Refresh the same arc on repeated hits.
 function flash(element,duration,hold){
@@ -40,14 +39,8 @@ export function createPartyUI({send,leave,equipment}){
       </header>
       <div class="pt-fields">
         ${map}
-        <label>Spielername<input id="party-name" maxlength="16" placeholder="Dein Name" autocomplete="nickname" autofocus></label>
-        <label>Party-Code<input id="party-code" placeholder="Optional" autocomplete="off" spellcheck="false"></label>
         <div id="party-status" role="status"></div>
       </div>
-      <footer class="ui-dialog-footer">
-        <button id="party-create" class="ui-button ui-primary">Erstellen</button>
-        <button id="party-join" class="ui-button ui-secondary">Beitreten</button>
-      </footer>
     </dialog>
     <div id="duel-hud" hidden>
       <div id="duel-flash" aria-hidden="true"></div>
@@ -91,13 +84,6 @@ export function createPartyUI({send,leave,equipment}){
             <div id="party-players"></div>
             <div id="party-note" role="status"></div>
           </section>
-          <div class="ui-panel pt-invite">
-            <div class="pt-share">
-              <div><small class="ui-label">Party-Code</small><b id="party-invite"></b></div>
-              <button id="party-copy" class="ui-button ui-secondary">${icon('M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2')}Link kopieren</button>
-            </div>
-            <input id="party-link" aria-label="Einladungslink" readonly hidden>
-          </div>
         </div>
         <section class="ui-panel" id="party-settings" aria-label="Match-Einstellungen" hidden>
           <span class="ui-label">Match-Einstellungen</span>
@@ -137,60 +123,16 @@ export function createPartyUI({send,leave,equipment}){
         <button id="party-start" class="ui-button ui-primary">Starten</button>
       </div>
     </section>`)
-  const dialog=$('party-entry'),name=$('party-name'),code=$('party-code')
-  const ready=$('party-ready'),start=$('party-start'),join=$('party-join'),create=$('party-create')
+  const dialog=$('party-entry')
+  const ready=$('party-ready'),start=$('party-start')
   const room=$('party-room'),hud=$('duel-hud'),note=$('party-note'),status=$('party-status')
-  let state=null,pending=false,copyTimer,hopriftMatch
-  function url(value){
-    const u=new URL(location.href)
-    if(value)u.searchParams.set('party',value)
-    else u.searchParams.delete('party')
-    history.replaceState(history.state,'',u)
-  }
-  function entry(){
-    code.value=clean(code.value)
-    create.disabled=join.disabled=pending
-    for(const button of [create,join]){
-      const primary=button===join?!!code.value:!code.value
-      button.classList.toggle('ui-primary',primary)
-      button.classList.toggle('ui-secondary',!primary)
-    }
-    status.textContent=pending?'Verbindung wird hergestellt …':code.value?'Mit deinem Namen der Party beitreten.':'Erstelle eine Party oder gib einen Einladungscode ein.'
-  }
-  function open(invitation=''){
-    try{name.value=(globalThis.hopriftStorage??localStorage).getItem('riptide.name')||''}catch{}
-    code.value=invitation
-    entry()
-    dialog.showModal()
-  }
+  let state=null,pending=false,hopriftMatch
   function close(){
     dialog.close()
     leave()
   }
-  function connect(type){
-    if(pending)return
-    if(!name.value.trim()){status.textContent='Gib deinen Spielernamen ein.';name.focus();return}
-    if(type==='join'&&code.value.length!==6){status.textContent='Der Party-Code hat sechs Zeichen.';code.focus();return}
-    try{(globalThis.hopriftStorage??localStorage).setItem('riptide.name',name.value.trim())}catch{}
-    pending=true
-    entry()
-    send({type,name:name.value.trim(),...(type==='join'?{code:code.value}:{})})
-  }
-  $('party').onclick=()=>open()
   $('party-close').onclick=close
   dialog.oncancel=e=>{e.preventDefault();close()}
-  dialog.onkeydown=e=>{
-    if(e.key==='Enter'&&e.target.tagName==='INPUT'){
-      e.preventDefault()
-      connect(code.value?'join':'create')
-    }
-  }
-  code.oninput=()=>{
-    try{code.value=new URL(code.value).searchParams.get('party')||''}catch{}
-    entry()
-  }
-  create.onclick=()=>connect('create')
-  join.onclick=()=>connect('join')
   for(const button of room.querySelectorAll('[data-match]')){
     button.onclick=()=>send({type:'mode',mode:button.dataset.match})
   }
@@ -227,22 +169,6 @@ export function createPartyUI({send,leave,equipment}){
   $('duel-return').onclick=()=>{
     if(state?.phase==='finished')send({type:'return'})
   }
-  const copy=$('party-copy'),link=$('party-link')
-  copy.onclick=async()=>{
-    try{
-      await navigator.clipboard.writeText(location.href)
-      copy.lastChild.textContent='Kopiert'
-      clearTimeout(copyTimer)
-      copyTimer=setTimeout(()=>copy.lastChild.textContent='Link kopieren',1800)
-    }catch{
-      link.value=location.href
-      link.hidden=false
-      link.select()
-      note.textContent='Einladungslink markiert. Jetzt kopieren.'
-    }
-  }
-  link.onclick=()=>link.select()
-
   function showRoom(me){
     const host=state.host===me.id
     const teams=state.mode==='2v2',ffa=state.mode==='ffa'
@@ -281,7 +207,6 @@ export function createPartyUI({send,leave,equipment}){
       button.setAttribute('aria-pressed',String((button.dataset.camera==='third')===!!state.third))
       button.disabled=!host
     }
-    $('party-invite').textContent=state.code
     for(const button of room.querySelectorAll('[data-arena]')){
       button.setAttribute('aria-pressed',String(button.dataset.arena===(state.choice??state.map)))
       button.disabled=!host
@@ -376,7 +301,6 @@ export function createPartyUI({send,leave,equipment}){
   function update(next){
     const entering=next.phase==='finished'&&state?.phase!=='finished'
     if(next.phase!=='live'||state?.round!==next.round)resetDamage()
-    if(state?.code!==next.code)url(next.code)
     state=next
     pending=false
     dialog.close()
@@ -402,12 +326,9 @@ export function createPartyUI({send,leave,equipment}){
     showSettings(false)
     delete lobby.dataset.partySize
     delete lobby.dataset.partyHost
-    clearTimeout(copyTimer)
-    copy.lastChild.textContent='Link kopieren'
-    room.hidden=hud.hidden=link.hidden=true
-    url(null)
+    room.hidden=hud.hidden=true
     ping(null)
-    if(dialog.open)entry()
+    dialog.close()
   }
   function ping(ms){
     $('duel-ping').textContent=ms==null?'':Math.round(ms)+' ms'
@@ -416,26 +337,22 @@ export function createPartyUI({send,leave,equipment}){
     if(!state){hopriftMatch?.end();hopriftMatch=null}
     pending=false
     if(!state){
-      if(!dialog.open)open(code.value)
-      entry()
+      if(!dialog.open)dialog.showModal()
       status.textContent=message
     }else note.textContent=message
   }
-  const invite=new URL(location.href).searchParams.get('party')
-  if(invite)open(invite)
   globalThis.hopriftGame?.mount({
       socialReady(openSocial){
-        const button=$('party')
-        button.hidden=true
-        // Multiplayer mode also uses this action when pressing Play.
-        button.onclick=openSocial
+        lobby.addEventListener('open-social',openSocial)
+        $('duel-mode').hidden=false
       },
       enter(match){
         if(state||pending||hopriftMatch)leave()
         hopriftMatch=match
-        open(match.room||'')
-        name.value=match.name
-        connect(match.host?'create':'join')
+        pending=true
+        status.textContent='Verbindung wird hergestellt …'
+        dialog.showModal()
+        send(match.host?{type:'create',name:match.name}:{type:'join',name:match.name,code:match.room})
       },
       resize(size){
         if(hopriftMatch?.host&&state?.phase==='lobby'&&size>2&&state.mode==='1v1')send({type:'mode',mode:'ffa'})
