@@ -55,6 +55,7 @@ const scoreboard=createScoreboard()
 let nextImpact=0
 const chips=impactCloud()
 scene.add(chips.mesh)
+const reduceFX=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
 const hitEffects=createHitEffects()
 hitEffects.attach(scene)
 const elimination=createElimination()
@@ -183,7 +184,7 @@ const party=createParty({
       const streak=hud.hit(data.killed,data.head,'DUELL')
       sound.play(data.killed?'kill':'hit',{head:data.head,streak,duel:true})
       if(data.killed){
-        burst(point,18,data.head?0xffbe53:0x5cf4ff)
+        if(!reduceFX?.matches)burst(point,18,data.head?0xffbe53:0x5cf4ff)
         arena.removeOpponent()
       }
     }else{
@@ -497,6 +498,7 @@ function pulse(index,angle,paths){
   kills=result.score
   const streak=hud.hit(killed,head)
   sound.play(killed?'kill':'hit',{head,streak})
+  if(killed&&!reduceFX?.matches)burst(impact,18,head?0xffbe53:0x5cf4ff)
   hitEffects.impact(impact,killed,head,damage,victim.bot.root.position)
 }
 const eye=new V(),offset=new V()

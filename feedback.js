@@ -10,7 +10,8 @@ export function acousticPath(visibility){
     end.set(source.x,source.y+1.35,source.z)
     ray.direction.subVectors(end,ray.origin)
     const length=ray.direction.length()
-    const blocked=length>.1&&visibility.obstacle(ray.set(ray.origin,ray.direction.normalize()),length)<length-.05
+    ray.direction.normalize()
+    const blocked=length>.1&&visibility.obstacle(ray,length)<length-.05
     const mix=soundPath(length,0,0,80,blocked)
     return {gain:mix.gain,cutoff:mix.cutoff,blocked}
   }

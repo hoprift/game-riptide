@@ -197,6 +197,7 @@ function scatterFlash(root,tip,count) {
   }
 }
 
+const reduceFX=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
 // Shared radial alpha texture. Each weapon reuses one short-lived muzzle wisp.
 let haze
 function muzzleSmoke(){
@@ -277,7 +278,7 @@ export function createWeapon(index, firstPerson, variant=0) {
     // The short flash leaves room to see the next shot while aiming.
     flash.visible=fire>.62
     const smoke=smooth(elapsed,.12,.43)*(1-smooth(elapsed,.43,1))
-    wisp.visible=smoke>.01&&!reload&&draw>.9
+    wisp.visible=!reduceFX?.matches&&smoke>.01&&!reload&&draw>.9
     if(wisp.visible){
       wisp.material.opacity=smoke*(firstPerson?.21:.28)*(1-.75*aim)
       wisp.position.set(2*Math.sin(time*8),10+elapsed*18,tip-elapsed*16)

@@ -17,7 +17,14 @@ try {
     sound.unlock()
     const at=(time,fn)=>ctx.suspend(time).then(()=>{fn();return ctx.resume()})
     const finish=()=>sound.round({phase:'finished',winner:'a',you:'a'})
-    if(mode==='victory'){
+    if(mode==='open'||mode==='covered'){
+      const blocked=mode==='covered'
+      const mix={distance:5,pan:.5,gain:blocked?.38:.88,cutoff:blocked?1400:14000}
+      sound.play('remoteShot',{weapon:2,...mix})
+      sound.remoteStep({surface:'metal',speed:6,...mix})
+    }else if(mode==='impact'){
+      sound.play('impact',{pitch:3200,pan:-.4,gain:.7})
+    }else if(mode==='victory'){
       sound.round({phase:'break',winner:'a',you:'a'})
       finish()
     }else if(mode==='shield'){
@@ -71,6 +78,10 @@ try {
   for(const mode of ['silent','muted','feedbackOff','victory'])
     assert.equal((await render(mode)).peak,0,mode)
   assert.ok((await render('shield')).peak>.01)
+  const open=(await render('open')).peak, covered=(await render('covered')).peak
+  assert.ok(open>covered&&covered>0)
+  assert.ok((await render('impact')).peak>0)
+  console.log('Open and covered peak',open,covered)
   const {peak,data,rate}=await render('preview')
   assert.ok(peak>.1 && peak<1)
   const pcm=Buffer.from(data,'base64')
@@ -87,7 +98,7 @@ try {
   header.writeUInt16LE(16,34)
   header.write('data',36)
   header.writeUInt32LE(pcm.length,40)
-  await writeFile('progress/sounddesign.wav',Buffer.concat([header,pcm]))
+  if(!process.argv.includes('--check'))await writeFile('progress/sounddesign.wav',Buffer.concat([header,pcm]))
   console.log('Silent walk, mute, feedback gain and preview OK',peak)
 } finally {
   await browser.close()
