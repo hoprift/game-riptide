@@ -1,6 +1,6 @@
 # Riptide · Kern im Duell
 
-Der Browser lädt das im Shooter-Repo mitgelieferte in package.json festgelegte SDK. Der eigenständige Rust-Server übersetzt dieselben Bewegungs- und Waffenmodule nativ. Versionierte Quellen unter backend/vendor und die abgeleiteten Kartendaten machen den Build unabhängig von benachbarten Projekten.
+Der Browser lädt das SDK aus dem Shooter-Repo. Die Version steht in `package.json`. Der eigenständige Rust-Server übersetzt dieselben Bewegungs- und Waffenmodule nativ. Versionierte Quellen unter backend/vendor und die abgeleiteten Kartendaten machen den Build unabhängig von benachbarten Projekten.
 
 ## Protokoll ab Phase 57
 
