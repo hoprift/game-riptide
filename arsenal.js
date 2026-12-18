@@ -197,6 +197,24 @@ function scatterFlash(root,tip,count) {
   }
 }
 
+// Shared radial alpha texture. Each weapon reuses one short-lived muzzle wisp.
+let haze
+function muzzleSmoke(){
+  if(!haze){
+    const rgba=new Uint8Array(32*32*4)
+    for(let i=0;i<1024;i++){
+      const radius=Math.hypot(i%32-15.5,Math.floor(i/32)-15.5)/16
+      rgba.set([210,216,224,Math.round(255*Math.max(0,1-radius)**2)],4*i)
+    }
+    haze=new T.DataTexture(rgba,32,32)
+    haze.magFilter=T.LinearFilter
+    haze.needsUpdate=true
+  }
+  const sprite=new T.Sprite(new T.SpriteMaterial({map:haze,depthWrite:false,transparent:true}))
+  sprite.visible=false
+  return sprite
+}
+
 export function createWeapon(index, firstPerson, variant=0) {
   if(index===knife)return createBayonet(firstPerson)
   const key = index + ':' + firstPerson + ':' + variant
@@ -208,7 +226,8 @@ export function createWeapon(index, firstPerson, variant=0) {
   const scatter=pump?scatterFlash(root,tip,catalog[index].pulses):null
   let shotAt=-Infinity
   const flash = sparkBurst()
-  root.add(flash)
+  const wisp=muzzleSmoke()
+  root.add(flash,wisp)
   flash.position.set(0,9,tip)
   root.scale.setScalar(firstPerson?.0063:.008)
   let phase=0, lean=0, sprint=0, low=0, float=0
@@ -255,10 +274,18 @@ export function createWeapon(index, firstPerson, variant=0) {
     const arc=incoming?returnPath:0
     charge.position.set(-arc*dx,-arc*dy,arc*7)
     charge.rotation.set(arc*ax,0,arc*az)
-    flash.visible=fire>.52
+    // The short flash leaves room to see the next shot while aiming.
+    flash.visible=fire>.62
+    const smoke=smooth(elapsed,.12,.43)*(1-smooth(elapsed,.43,1))
+    wisp.visible=smoke>.01&&!reload&&draw>.9
+    if(wisp.visible){
+      wisp.material.opacity=smoke*(firstPerson?.21:.28)*(1-.75*aim)
+      wisp.position.set(2*Math.sin(time*8),10+elapsed*18,tip-elapsed*16)
+      wisp.scale.setScalar(12+elapsed*33)
+    }
     if(flash.visible) {
       const size=firstPerson?(pump?1.55:index===0?1.28:index===3?1.35:1):1
-      flash.scale.setScalar((fire-.52)*2.1*size)
+      flash.scale.setScalar((fire-.62)*2.65*size*(1-.28*aim))
       flash.rotation.z=time*69
     }
     if(!firstPerson) {

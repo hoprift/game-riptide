@@ -196,7 +196,7 @@ export function createAudio() {
     return {gain,point,zone,sources,lastPan:NaN,next:ctx.currentTime+3+Math.random()*4}
   }
 
-  function environment({zone,indoor:inside,active:playing,yaw=0}) {
+  function environment({zone,indoor:inside,active:playing,yaw=0,response=1}) {
     if (!ctx) return
     active = playing
     const now = ctx.currentTime
@@ -215,7 +215,7 @@ export function createAudio() {
       play('landmark',zone)
     }
     if (indoor !== inside) {
-      for(const [node,level] of [[room.send,inside?.2:.023],[room.open,inside?0:.092]]){
+      for(const [node,level] of [[room.send,inside?.2*response:.023],[room.open,inside?0:.092]]){
         if(indoor===undefined)node.gain.setValueAtTime(level,now)
         else node.gain.setTargetAtTime(level,now,.042)
       }
@@ -231,9 +231,9 @@ export function createAudio() {
     }
   }
 
-  function remoteStep({distance, pan, speed, sneak = false, surface, silent}) {
+  function remoteStep({distance, pan, speed, sneak = false, surface, silent,gain=1,cutoff=20000}) {
     if (silent || !Number.isFinite(distance) || !Number.isFinite(pan) || distance >= 32) return
-    play('step', {distance: Math.max(0, distance), pan, speed, sneak, surface})
+    play('step', {distance: Math.max(0, distance), pan, speed, sneak, surface,gain,cutoff})
   }
 
   function round({phase,winner,you}){
@@ -381,15 +381,23 @@ export function createAudio() {
         tone(.095, 1580 * human, 1590 * human, .13, .052)
         break
       }
+      case 'impact': {
+        const {pitch,pan,gain}=index
+        if(!(gain>0))return
+        bus=channels.volShots
+        rush(.01,pitch,240,.098,gain*.22,pan)
+        if(pitch>2000)tone(.008,pitch,pitch*.68,.13,gain*.09,'sine',pan)
+        break
+      }
       case 'remoteShot': {
         // A single directional crack and a damped return, independent of local burst timing.
         const {weapon,distance,pan}=index
         if(!Number.isFinite(distance)||distance<0||!Number.isFinite(pan))return
         const side=Math.max(-.92,Math.min(.92,pan))
-        const gain=.57/Math.hypot(1,distance/14)
+        const gain=.57*(index.gain??1)/Math.hypot(1,distance/14)
         const [hz,length]=[[1450,.38],[2020,.23],[2480,.25],[1830,.55],[1130,.42]][weapon]
         const air=1/(1+.023*distance)
-        rush(0,hz*human*air,410,.09,gain*.94,side)
+        rush(0,Math.min(index.cutoff??20000,hz*human*air),410,.09,gain*.94,side)
         tone(.004,hz*.18,94,length*.35,gain*.33,'triangle',side)
         rush(.009,680,152,length,gain*.95,side)
         rush(.068,840,250,length,gain*.32,side*.56)
@@ -535,10 +543,10 @@ export function createAudio() {
         const weight = (sneak ? .26 : .88 + run * .34) * (.93 + .14 * Math.random())
         if (remote) {
           const falloff = (1 - (distance / 32) ** 2) / Math.hypot(1, distance / 4)
-          bus.gain.value = weight * 1.65 * falloff
+          bus.gain.value = weight * 1.65 * falloff * (index.gain??1)
           const air = ctx.createBiquadFilter()
           air.type = 'lowpass'
-          air.frequency.value = Math.min(ctx.sampleRate * .45, 11500 / (1 + .21 * distance))
+          air.frequency.value = Math.min(index.cutoff??20000,ctx.sampleRate * .45, 11500 / (1 + .21 * distance))
           air.Q.value = -3
           bus.connect(air).connect(stereo)
         } else {

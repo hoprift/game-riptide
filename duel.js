@@ -1,3 +1,4 @@
+import {acousticPath,impactMaterial} from './feedback.js'
 import * as T from 'three'
 import {createMomiji} from './momiji.js'
 import {createFrostwerk} from './frostwerk.js'
@@ -23,6 +24,8 @@ export async function createArena(sound,map='frostwerk'){
   let animateYard
   animateYard=await (map==='momiji'?createMomiji:createFrostwerk)(scene,solid)
   const visibility=createSight(boxes,new T.Group())
+  const acoustics=acousticPath(visibility), classify=impactMaterial()
+  const materialAt=(ray,point)=>classify(animateYard.world,ray,point)
   const bot=createAvatar(1)
   scene.add(bot.root)
   const target={bot,height:1.81,wait:0}
@@ -45,7 +48,7 @@ export async function createArena(sound,map='frostwerk'){
     if(!motion.push(data,performance.now()))return
     if(data.fire>previousFire+.2&&target.wait===0&&listener){
       if(catalog[data.index].melee)sound.play('slash',data.index)
-      else sound.play('remoteShot',{weapon:data.index,...relativeSound(data,listener)})
+      else sound.play('remoteShot',{weapon:data.index,...relativeSound(data,listener),...acoustics(data,listener)})
     }
     previousFire=data.fire||0
     return target.wait===0&&!!listener
@@ -60,7 +63,7 @@ export async function createArena(sound,map='frostwerk'){
     if(Number.isSafeInteger(pose.steps)&&pose.steps>lastStep){
       lastStep=pose.steps
       if(party.live&&!pose.silent&&pose.grounded&&!pose.slide){
-        sound.remoteStep({...relativeSound(pose,local),speed:pose.speed,sneak:pose.sneak,surface:pose.surface})
+        sound.remoteStep({...relativeSound(pose,local),...acoustics(pose,local),speed:pose.speed,sneak:pose.sneak,surface:pose.surface})
       }
     }
     if(!models.has(pose.index)){
@@ -87,5 +90,5 @@ export async function createArena(sound,map='frostwerk'){
   }
   // dispose: frees the map (Forma world, runtime effects, its collision boxes); the game keeps both arenas loaded.
   const dispose=()=>animateYard.dispose?.()
-  return {map,scene,boxes,visibility,targets:[target],discs:[],spawn,receive,update,removeOpponent,dispose}
+  return {map,scene,boxes,visibility,materialAt,targets:[target],discs:[],spawn,receive,update,removeOpponent,dispose}
 }

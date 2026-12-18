@@ -2,6 +2,8 @@ import {createParty} from './party.js'
 import {createElimination} from './elimination.js'
 import {showDamage} from './party-ui.js'
 import {createHitEffects} from './hit-effects.js'
+import {roomResponse,surfaceEffect,soundPath} from '@kern/runtime'
+import {impactCloud} from './feedback.js'
 import * as T from 'three'
 import {createLobby} from './lobby.js'
 import {createMap} from './map.js'
@@ -50,6 +52,9 @@ let player=createMovement(boxes)
 const avatar=createAvatar(), sound=createAudio(),hud=createHUD()
 const duelCues=createDuelCues(sound.play)
 const scoreboard=createScoreboard()
+let nextImpact=0
+const chips=impactCloud()
+scene.add(chips.mesh)
 const hitEffects=createHitEffects()
 hitEffects.attach(scene)
 const elimination=createElimination()
@@ -177,7 +182,10 @@ const party=createParty({
       hitEffects.impact(point,data.killed,data.head,data.damage,feet,enemy.height)
       const streak=hud.hit(data.killed,data.head,'DUELL')
       sound.play(data.killed?'kill':'hit',{head:data.head,streak,duel:true})
-      if(data.killed)arena.removeOpponent()
+      if(data.killed){
+        burst(point,18,data.head?0xffbe53:0x5cf4ff)
+        arena.removeOpponent()
+      }
     }else{
       const enemy=arena.targets[0].bot.root.position
       const dx=enemy.x-player.position.x,dz=enemy.z-player.position.z
@@ -202,7 +210,8 @@ const party=createParty({
 function moveTo(next){
   world=next
   hitEffects.attach(world.scene)
-  world.scene.add(avatar.root,...chips.map(c=>c.m))
+  chips.reset()
+  world.scene.add(avatar.root,chips.mesh)
   document.body.classList.toggle('duel',world!==solo)
   document.querySelector('#pause-map').textContent=world===solo?'CALA SOL　 /　 SHOOTING RANGE':world.map.toUpperCase()+'　 /　 DUELL LÄUFT WEITER'
 }
@@ -264,11 +273,11 @@ function resetPlayer(next){
   loadout.restart()
   discHits=0
   for(const plate of discs)plate.wait=0
-  yaw=pitch=aim=kills=time=fire=cooldown=foot=steps=0
+  yaw=pitch=aim=kills=time=fire=cooldown=foot=steps=nextImpact=0
   cameraFeel.reset()
   recoil.reset()
   for(const t of targets){t.hp=100;t.wait=0;t.bot.root.visible=true}
-  for(const c of chips)c.m.visible=false
+  chips.reset()
   for(const a of document.querySelector('#rt-hud').getAnimations({subtree:true}))a.cancel()
   camera.fov=74
 }
@@ -415,24 +424,8 @@ addEventListener('mousemove',e=>{
 addEventListener('contextmenu',e=>{if(active)e.preventDefault()})
 addEventListener('auxclick',e=>{if(active||settings.isOpen||equipment.open)e.preventDefault()})
 
-// Pool the small luminous chips for impacts and hologram dissolves.
-const chips=[],geo=new T.BoxGeometry(.06,.06,.06)
-for(let i=0;i<64;i++){
-  const m=new T.Mesh(geo,new T.MeshBasicMaterial())
-  scene.add(m)
-  m.visible=false
-  chips.push({m,v:new V(),life:0})
-}
-let cursor=0
-function burst(point,count,color){
-  for(let i=0;i<count;i++){
-    const c=chips[cursor++%chips.length]
-    c.life=.25+Math.random()*.32
-    c.m.visible=true
-    c.m.material.color.set(i%3?color:0xfffbca)
-    c.m.position.copy(point)
-    c.v.set(Math.random()-.5,Math.random()-.25,Math.random()-.5).multiplyScalar(count>12?6:3)
-  }
+function burst(point,count,color,finish){
+  chips.emit(point,count,color,camera.position.distanceTo(point),finish)
 }
 const ray=new T.Ray()
 function aimRay(){
@@ -477,7 +470,16 @@ function pulse(index,angle,paths){
   }
   if(!victim){
     if(!blocked)paths?.push(impact.x,impact.y,impact.z)
-    burst(impact,5,0xffbb60)
+    if(distance<48){
+      const finish=impact.y<.08&&surfaceAt(impact)==='snow'?'snow':world.materialAt?.(ray,impact)??'concrete'
+      const style=surfaceEffect(finish)
+      burst(impact,style.count,style.color,finish)
+      if(time>=nextImpact){
+        const path=soundPath(distance,(impact.x-eye.x)*Math.cos(yaw)-(impact.z-eye.z)*Math.sin(yaw),0,48)
+        sound.play('impact',{pitch:style.pitch,...path})
+        nextImpact=time+.055
+      }
+    }
     return
   }
   const head=!catalog[index].melee&&headHit
@@ -510,7 +512,7 @@ function animate(dt){
   time+=dt
   const live=world===solo||party.live
   const indoor=world===solo?player.position.z<-28:world.map==='frostwerk'&&inLab(player.position)
-  sound.environment({zone:world===solo?'coast':world.map==='momiji'?'mountain':'arctic',active,indoor,yaw})
+  sound.environment({zone:world===solo?'coast':world.map==='momiji'?'mountain':'arctic',active,indoor,yaw,response:roomResponse(indoor)})
   duelCues(party.state, active && !document.hidden, performance.now())
   if(live&&(active||equipment.open))party.predict(player,dt,keys,yaw,event=>{
     if(event!=='step')return sound.play(event,{surface:surfaceAt(player.position),strength:player.land})
@@ -585,16 +587,7 @@ function animate(dt){
   })
   camera.updateMatrixWorld()
   hitEffects.update(dt,camera)
-  for(const c of chips){
-    if(!c.m.visible)continue
-    c.life-=dt
-    c.m.visible=c.life>0
-    c.v.y-=8*dt
-    c.m.position.addScaledVector(c.v,dt)
-    c.m.rotation.x+=dt*7
-    c.m.rotation.y+=dt*4
-    c.m.scale.setScalar(Math.max(0,c.life*3))
-  }
+  chips.update(dt,scale,camera.position)
   const focal=innerHeight/(2*Math.tan(camera.fov*Math.PI/360))
   scoreboard.update(world===solo?null:party.state,kills)
   const radius=Math.tan(angle)*focal
