@@ -97,7 +97,6 @@ export function createPartyUI({send,leave,equipment}){
               <button id="party-copy" class="ui-button ui-secondary">${icon('M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2')}Link kopieren</button>
             </div>
             <input id="party-link" aria-label="Einladungslink" readonly hidden>
-            <div class="pt-tools"><button id="party-leave" class="ui-button ui-ghost" aria-label="Party verlassen" title="Party verlassen">${icon('M10 3H4v18h6M10 12h11m-5-5 5 5-5 5')}<span>Party verlassen</span></button><small id="party-ping"></small></div>
           </div>
         </div>
         <section class="ui-panel" id="party-settings" aria-label="Match-Einstellungen" hidden>
@@ -126,6 +125,7 @@ export function createPartyUI({send,leave,equipment}){
           </div>
         </section>
       </div>
+      <button id="party-leave" class="ui-button ui-secondary" aria-label="Party verlassen" title="Party verlassen">${icon('M10 3H4v18h6M10 12h11m-5-5 5 5-5 5')}<span>Party verlassen</span></button>
       <div id="party-actions">
         <div id="party-team" class="pt-goal pt-camera" role="group" aria-label="Dein Team" hidden>
           <span class="ui-label">Dein Team</span>
@@ -269,7 +269,7 @@ export function createPartyUI({send,leave,equipment}){
       }
     }
     $('party-count').textContent='Spieler · '+count+' / '+capacity
-    $('party-mode').textContent=teams?'2v2 · Kein Teamschaden':ffa?'FFA':'1v1'
+    $('party-mode').textContent=teams?'2v2 · Kein Teamschaden':ffa?'FFA':''
     toggle.hidden=$('party-settings').hidden=!host
     if(!host)showSettings(false)
     lobby.dataset.partySize=String(state.players.length)
@@ -301,7 +301,7 @@ export function createPartyUI({send,leave,equipment}){
       row.append(label,badge)
       return row
     }))
-    note.textContent=!connected?'Warte auf Wiederverbindung …':!enough?'Teile deinen Link oder Party-Code.':canStart?(host?'Alle bereit. Starte das Match!':'Warte auf den Start durch den Host.'):me.ready?'Warte auf die anderen.':'Melde dich bereit.'
+    note.textContent=!connected?'Warte auf Wiederverbindung …':!enough?'':canStart?(host?'Alle bereit. Starte das Match!':'Warte auf den Start durch den Host.'):me.ready?'Warte auf die anderen.':'Melde dich bereit.'
     ready.setAttribute('aria-pressed',String(me.ready))
     ready.textContent=me.ready?'✓ Bereit':'Bereit melden'
     ready.title=me.ready?'Bereit zurücknehmen':'Bereit melden'
@@ -404,7 +404,7 @@ export function createPartyUI({send,leave,equipment}){
     if(dialog.open)entry()
   }
   function ping(ms){
-    $('party-ping').textContent=$('duel-ping').textContent=ms==null?'':Math.round(ms)+' ms'
+    $('duel-ping').textContent=ms==null?'':Math.round(ms)+' ms'
   }
   function error(message){
     pending=false
@@ -417,7 +417,7 @@ export function createPartyUI({send,leave,equipment}){
   const invite=new URL(location.href).searchParams.get('party')
   if(invite)open(invite)
   function reconnecting(){
-    note.textContent=$('party-ping').textContent=$('duel-ping').textContent='Verbinde erneut …'
+    note.textContent=$('duel-ping').textContent='Verbinde erneut …'
     start.disabled=true
   }
   return {update,clear,ping,error,reconnecting}

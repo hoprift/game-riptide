@@ -55,18 +55,16 @@
 }
 #party-toggle{display:none}
 .pt-heading{display:flex;align-items:center;justify-content:space-between;font-size:12px}
-.pt-tools{border-top:1px solid var(--ui-line);padding-top:5px}
 #party-link{box-sizing:border-box}
 #party-room .pt-map{min-height:clamp(60px,12vh,114px);padding:10px 12px}
-.pt-share,.pt-tools,.pt-goal,#party-players>div{
+.pt-share,.pt-goal,#party-players>div{
   display:flex;
   align-items:center;
   gap:6px;
   justify-content:space-between;
 }
 #party-invite{display:block;font:800 22px/1.1 monospace;letter-spacing:.08em;user-select:all}
-#party-copy,#party-leave{min-height:36px;font-size:14px;gap:6px;padding-inline:10px}
-#party-leave{margin-left:-10px}
+#party-copy{min-height:36px;font-size:14px;gap:6px;padding-inline:10px}
 .pt-goal{font-size:14px}
 #party-layout{min-height:36px;font-size:15px;gap:6px;padding:4px 9px;margin-bottom:3px}
 #party-layout span{margin-left:auto;font:700 12px var(--ui-font);text-transform:none;letter-spacing:0}
@@ -88,11 +86,17 @@
 .pt-goal button[aria-pressed=true]{color:var(--ink);background:var(--mint)}
 .pt-camera button{flex:1;white-space:nowrap;font-size:clamp(12px,1.3vw,15px);opacity:1;padding:0 4px}
 #party-players{display:grid;gap:6px}
-#party-players>div{border-left:4px solid var(--mint);background:var(--ui-surface);border-radius:7px;padding:10px}
-#party-players>div+div{border-color:var(--ui-orange)}
+#party-note:empty{display:none}
+#party-players>div{background:#145052;border-radius:7px;padding:6px 12px}
+#party-players>div:nth-child(2){background:#60382f}
+#party-players>div:nth-child(3){background:#293f69}
+#party-players>div:nth-child(4){background:#4b3564}
+#party-players>div[data-team=A]{background:#145052}
+#party-players>div[data-team=B]{background:#60382f}
+#party-players>div[data-team="?"]{background:var(--ui-surface)}
 #party-players strong,.duel-score span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#party-players small{color:var(--ui-muted);white-space:nowrap}
-#party-players .pt-check,#party-ping{color:var(--ui-mint)}
+#party-players small{color:#d7e6ec;white-space:nowrap}
+#party-players .pt-check{color:var(--ui-mint)}
 #party-actions{
   display:flex;flex-wrap:wrap;gap:10px;width:min(92vw,460px);justify-self:center
 }
@@ -101,7 +105,9 @@
   background:#061726ee;border-radius:var(--ui-radius);pointer-events:auto;
 }
 #party-team span{padding-inline:6px}
-#party-actions>.ui-button{flex:1;min-height:clamp(46px,8vh,64px);font-size:clamp(17px,2vw,24px);padding-inline:6px}
+#party-leave{position:absolute;bottom:0;left:0;pointer-events:auto}
+#party-actions>.ui-button{flex:1;padding-inline:6px}
+#party-leave,#party-actions>.ui-button{min-height:clamp(46px,8vh,64px);font-size:clamp(17px,2vw,24px)}
 #party-start:disabled{opacity:1;background:#33475b;color:var(--ui-muted);box-shadow:0 4px #0e2238}
 #duel-hud{
   position:fixed;inset:0;pointer-events:none;z-index:4;
@@ -231,12 +237,9 @@ body:has(#duel-hud:not([hidden]) .pt-countdown:not([hidden])) #scoreboard{
   body.duel .rt-metrics{top:calc(var(--pad,16px) + 32px)}
 }
 
-#party-players>div[data-team=A]{border-color:var(--mint)}
 #party-players [data-team]::before{content:attr(data-team);color:var(--mint);font-weight:900}
 #party-players [data-team=B]::before{color:var(--ui-orange)}
 #party-players strong{margin-right:auto}
-#party-players>div{padding:6px 9px}
-#party-players>div[data-team="?"]{border-color:var(--ui-muted)}
 #party-players [data-team="?"]::before{color:var(--ui-muted)}
 #party-team button:disabled{opacity:.5}
 #party-team button[aria-pressed=true]{opacity:1}
@@ -268,14 +271,21 @@ body:has(#duel-hud:not([hidden]) .pt-countdown:not([hidden])) #scoreboard{
   #party-players>div{padding-block:1px}
   #party-room .pt-map{min-height:40px}
   #party-invite{font-size:18px}
-  #party-room .pt-invite{grid-template-columns:1fr auto;align-items:center;padding-block:6px}
-  .pt-tools{border:0;padding:0}
-  #party-leave{margin:0;padding:5px}
-  #party-leave span,#party-ping{display:none}
-  #party-link{grid-column:1/-1;grid-row:2}
   #party-settings>.ui-label{display:none}
-  #party-actions{width:100%;flex-wrap:nowrap}
+  #party-actions{flex-wrap:nowrap}
   #party-team{flex:2.2;padding:5px;gap:3px}
   #party-team button{padding-inline:1px}
   #party-team span{display:none}
+}
+
+@media(max-width:1240px){
+  #party-leave{font-size:17px;padding-inline:12px}
+}
+@media(max-width:1023px),(max-height:540px){
+  #party-leave{width:48px;padding:0}
+  #party-leave span{display:none}
+  #party-actions{max-width:calc(100% - 60px)}
+}
+@media(max-width:639px),(max-height:540px){
+  #party-actions{width:calc(100% - 60px);justify-self:end}
 }
