@@ -276,6 +276,7 @@ function backToLobby(){
   if(settings.isOpen)settings.close()
   if(equipment.open)equipment.close()
   active=false
+  document.body.dataset.gameState='menu'
   sound.environment({active:false})
   if(document.pointerLockElement===canvas)document.exitPointerLock()
   mouseHint.hidden=true
@@ -334,6 +335,7 @@ function setPlaying(playing){
   const wasActive=active
   if(!playing||!started)stopDance()
   active=playing
+  document.body.dataset.gameState=active?'playing':started&&party.state?.phase!=='finished'?'paused':'menu'
   if(!active)sound.environment({active:false})
   if(active&&!started){
     started=true
