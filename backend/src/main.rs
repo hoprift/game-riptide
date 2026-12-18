@@ -413,7 +413,7 @@ fn leave(rooms: &mut Rooms, code: &str, id: &str) {
 fn request(rooms: &mut Rooms, party: &mut Option<String>, id: &str, tx: &Tx, v: Value) -> Outcome {
     match v["type"].as_str() {
         Some("ping") => {
-            let _ = tx.try_send(json!({"type":"pong","at":v["at"],"controls":1}).to_string());
+            let _ = tx.try_send(json!({"type":"pong","at":v["at"],"controls":1,"packedInputs":true}).to_string());
         }
         Some("leave") => {
             if let Some(code) = party.take() {

@@ -2,14 +2,25 @@ import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,args:process.env.KERN_GPU==='1'?['--enable-gpu','--use-angle=d3d11','--disable-software-rasterizer']:['--enable-unsafe-swiftshader']})
 // Compare identical control values, excluding WebSocket headers and other traffic.
-const wire={count:0,compact:0,expanded:0,rtt:[]}
+const wire={legacy:0,packed:0,count:0,compact:0,expanded:0,rtt:[]}
 function measure(socket){
   if(!socket.url().includes('/party-ws'))return
   const pings=new Map()
   socket.on('framesent',({payload})=>{
     const packet=JSON.parse(payload)
     if(packet.type==='ping')pings.set(packet.at,performance.now())
-    if(packet[0]!=='p1')return
+    if(packet[0]!=='p1'&&packet[0]!=='p2')return
+    if(packet[0]==='p2'){
+      wire.packed++
+      let last
+      packet[10]=packet[10].map(row=>{
+        if(!Array.isArray(row))return [row,...last.slice(1)]
+        const [dt,yaw,aim,m]=row,k=Math.floor(m/9)
+        return last=[dt,yaw,aim,m%3-1,Math.floor(m/3)%3-1,k&1,(k>>1)&1,(k>>2)&1,(k>>3)&1]
+      })
+      packet[0]='p1'
+    }
+    wire.legacy+=Buffer.byteLength(JSON.stringify(packet))
     const expanded={type:'pose'}
     'round seq index stamp x y z yaw pitch inputs steps fire aim surface draw land reload mantle strafe forward emoteTime miss refill'.split(' ').forEach((key,i)=>{
       if(packet[i+1]!=null)expanded[key]=packet[i+1]

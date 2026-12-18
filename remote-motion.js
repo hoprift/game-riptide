@@ -6,7 +6,7 @@ import {catalog} from './gameplay.js'
 const channels=['x','y','z','pitch','speed','aim','forward','strafe','vertical','land']
 const rounded=[...channels,'yaw','reload','mantle','fire']
 export function createMotionBuffer(){
-  const clock=playbackClock(55)
+  const clock=playbackClock(55,4)
   const frames=[],pool=Array.from({length:10},()=>({}))
   let cursor=0
   const out={},yawSteps=new WeakMap()

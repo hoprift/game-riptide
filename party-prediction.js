@@ -10,16 +10,18 @@ export function createPrediction(){
     position.y+=drift[1]*=decay
     position.z+=drift[2]*=decay
   }
-  let player,seq=0,ack=-1,batch=[],elapsed=0,snapshot
+  let player,seq=0,ack=-1,batch=[],elapsed=0,snapshot,lastKeys,edge=false
   function reset(){
     player=snapshot=undefined
     seq=0
+    lastKeys=undefined
     ack=-1
     drift.fill(0)
     outstanding.length=0
     discard()
   }
   function discard(){
+    edge=false
     batch=[]
     elapsed=0
   }
@@ -28,6 +30,7 @@ export function createPrediction(){
     drift.fill(0)
     outstanding.length=0
     discard()
+    lastKeys=undefined
     ack=-1
   }
   function predict(next,dt,keys,yaw,event,aim){
@@ -37,7 +40,11 @@ export function createPrediction(){
       snapshot=undefined
     }
     if(dt<=0||batch.length>=24||elapsed+dt>.35||outstanding.length>=16)return
-    batch.push(player.update(dt,keys,yaw,event,aim))
+    const step=player.update(dt,keys,yaw,event,aim)
+    // Keep an edge pending across backpressure until the batch is accepted.
+    if(lastKeys)for(let i=3;i<9;i++)if(step[i]!==lastKeys[i])edge=true
+    lastKeys=step
+    batch.push(step)
     elapsed+=dt
   }
   function send(pose,transmit){
@@ -64,5 +71,5 @@ export function createPrediction(){
     return true
   }
   return {reset,suspend,predict,send,reconcile,smooth,get sent(){return seq},
-    get due(){return batch.length>=20||elapsed>=.24}}
+    get due(){return (edge&&elapsed>=.016)||batch.length>=20||elapsed>=.24}}
 }
