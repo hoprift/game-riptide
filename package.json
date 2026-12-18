@@ -29,7 +29,7 @@
     }
   },
   "dependencies": {
-    "@kern/runtime": "file:vendor/kern-runtime-0.16.0.tgz",
+    "@kern/runtime": "file:vendor/kern-runtime-0.17.0.tgz",
     "playwright": "^1.66.0",
     "three": "^0.187.0",
     "vite": "^8.4.3"

@@ -45,6 +45,10 @@ export function createGraphics(renderer,hands){
     renderer.shadowMap.enabled=config.shadows&&!!quality.shadow
     active=null
     if(!quality.bloom&&target.width>1)target.setSize(1,1)
+    if(!quality.reflection&&probe){
+      probe.dispose()
+      probe=null
+    }
     if(quality.reflection&&!probe)probe=studio(renderer)
     hands.environment=quality.reflection?probe.texture:null
     hands.environmentIntensity=quality.reflection*1.2
@@ -116,8 +120,8 @@ export function createGraphics(renderer,hands){
       target.setSize(size.x,size.y)
       renderer.setRenderTarget(target)
     }
-    world.targets?.batch?.begin()
     try{
+      world.targets?.batch?.begin()
       renderer.clear()
       renderer.render(scene,camera)
     }finally{

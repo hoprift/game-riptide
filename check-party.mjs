@@ -1,6 +1,6 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
-const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--enable-unsafe-swiftshader']})
+const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,args:process.env.KERN_GPU==='1'?['--enable-gpu','--use-angle=d3d11','--disable-software-rasterizer']:['--enable-unsafe-swiftshader']})
 // Compare identical control values, excluding WebSocket headers and other traffic.
 const wire={count:0,compact:0,expanded:0,rtt:[]}
 function measure(socket){
