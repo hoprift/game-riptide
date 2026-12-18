@@ -6,7 +6,7 @@
  "world": {
   "id": "sh-nordkai",
   "name": "Nordkai",
-  "revision": 10
+  "revision": 11
  },
  "target": {
   "project": "riptide-shooter",
@@ -14,8 +14,8 @@
  },
  "source": {
   "world": "sh-nordkai",
-  "revision": 10,
-  "worldHash": "964c40b7c23d998b243d085d9cefc2bc0021ddc67c058b7dd38777d15817604b"
+  "revision": 11,
+  "worldHash": "cba56eb6f2025eb94588732dc0b433295255dbcc4ace04a1a8b17e8ae56c19df"
  },
  "export": {
   "packVersion": 2,
@@ -67,9 +67,9 @@
   "manifest.json"
  ],
  "hashes": {
-  "world.json": "964c40b7c23d998b243d085d9cefc2bc0021ddc67c058b7dd38777d15817604b",
+  "world.json": "cba56eb6f2025eb94588732dc0b433295255dbcc4ace04a1a8b17e8ae56c19df",
   "world.glb": "cb2b5e7404f69931d6034e38a595902fc574dbb168952474b7087dbc84628999",
-  "props.glb": "e9e4b705f2a5c86351f7cf5182cda4f8e032a417733b7087554cf9acfe615271",
+  "props.glb": "f3e53caf795ff599b4b228a3665fc0d64c24a6357ca1178afddf7d4a120feb8a",
   "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
   "forma-world.js": "ddc41918cf3d6d168177071e6eb7d3fe6ee7e24a5bd430107f647f53e6cea7e5",
   "colliders.json": "112a3ebdf70f7da32668d05e9d75cf5ac4a5aa329ef684f21e6b4c24660dc6f2",
@@ -78,7 +78,7 @@
   "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
  },
  "stats": {
-  "triangles": 68860,
+  "triangles": 73608,
   "drawCalls": 6,
   "solids": 2031,
   "colliders": 118,
@@ -97,54 +97,54 @@
   "assets": [
    {
     "id": "1993eff5-0960-4835-afee-8b609595d5b8",
-    "approved": 2,
-    "revision": 2,
-    "key": "1993eff5-0960-4835-afee-8b609595d5b8@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "1993eff5-0960-4835-afee-8b609595d5b8@3",
     "name": "Headland Lighthouse",
     "instances": 1,
     "lods": [
-     1700,
-     482,
-     178
+     2000,
+     628,
+     238
     ]
    },
    {
     "id": "79e53ce8-9ea8-45f0-916f-f065311e1847",
-    "approved": 4,
-    "revision": 4,
-    "key": "79e53ce8-9ea8-45f0-916f-f065311e1847@4",
+    "approved": 5,
+    "revision": 5,
+    "key": "79e53ce8-9ea8-45f0-916f-f065311e1847@5",
     "name": "Medieval Barrel",
     "instances": 8,
     "lods": [
-     2180,
-     1046,
-     426
+     2320,
+     1088,
+     442
     ]
    },
    {
     "id": "0224144f-5440-43b8-b9fc-22f18eab8109",
-    "approved": 3,
-    "revision": 3,
-    "key": "0224144f-5440-43b8-b9fc-22f18eab8109@3",
+    "approved": 4,
+    "revision": 4,
+    "key": "0224144f-5440-43b8-b9fc-22f18eab8109@4",
     "name": "Coast Day Sailer",
     "instances": 8,
     "lods": [
-     2076,
-     606,
-     246
+     2412,
+     676,
+     274
     ]
    },
    {
     "id": "6b6f735b-9e5f-4db3-bc15-34c516075007",
-    "approved": 2,
-    "revision": 2,
-    "key": "6b6f735b-9e5f-4db3-bc15-34c516075007@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "6b6f735b-9e5f-4db3-bc15-34c516075007@3",
     "name": "Clara Regatta Buoy",
     "instances": 8,
     "lods": [
-     872,
-     449,
-     180
+     952,
+     491,
+     181
     ]
    }
   ]

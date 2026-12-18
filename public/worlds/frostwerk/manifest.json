@@ -6,7 +6,7 @@
  "world": {
   "id": "sh-frostwerk",
   "name": "Frostwerk",
-  "revision": 6
+  "revision": 7
  },
  "target": {
   "project": "riptide-shooter",
@@ -14,8 +14,8 @@
  },
  "source": {
   "world": "sh-frostwerk",
-  "revision": 6,
-  "worldHash": "d2f928b5fa0a6d7122a18f11092ad6280589bbe487b180aa954330099276edbc"
+  "revision": 7,
+  "worldHash": "133d13a44dbc3aa173af90978c01bf65b70d829b0736a505784c4a8f4befecd6"
  },
  "export": {
   "packVersion": 2,
@@ -55,9 +55,9 @@
   "manifest.json"
  ],
  "hashes": {
-  "world.json": "d2f928b5fa0a6d7122a18f11092ad6280589bbe487b180aa954330099276edbc",
+  "world.json": "133d13a44dbc3aa173af90978c01bf65b70d829b0736a505784c4a8f4befecd6",
   "world.glb": "83beb3d72fb45ab7e3d6478749da10104008eca9a3862b55b228727658b64091",
-  "props.glb": "2c459b386549cf372b3990048f2af8a370a2deaee2316ab7bf21bb5c28cd1335",
+  "props.glb": "40cacaf0dda9defe5854cd12edf11b84655081c9f50d107b9478861c4f6cc6ff",
   "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
   "forma-world.js": "ddc41918cf3d6d168177071e6eb7d3fe6ee7e24a5bd430107f647f53e6cea7e5",
   "colliders.json": "f5971c7d0165f2feed7c8a5f2698b5d4821afc7b70bfccb94d8c60059b4c943d",
@@ -66,7 +66,7 @@
   "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
  },
  "stats": {
-  "triangles": 73512,
+  "triangles": 180152,
   "drawCalls": 19,
   "solids": 446,
   "colliders": 104,
@@ -85,195 +85,195 @@
   "assets": [
    {
     "id": "d5336181-ce19-47d4-a891-71931947edd6",
-    "approved": 2,
-    "revision": 2,
-    "key": "d5336181-ce19-47d4-a891-71931947edd6@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "d5336181-ce19-47d4-a891-71931947edd6@3",
     "name": "Frostwerk Radome",
     "instances": 2,
     "lods": [
-     640,
+     2760,
      140,
      64
     ]
    },
    {
     "id": "bad32b6f-0b8a-4c09-8a8d-2d47f6abd580",
-    "approved": 2,
-    "revision": 2,
-    "key": "bad32b6f-0b8a-4c09-8a8d-2d47f6abd580@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "bad32b6f-0b8a-4c09-8a8d-2d47f6abd580@3",
     "name": "Frostwerk Beacon",
     "instances": 4,
     "lods": [
-     472,
+     1868,
      132,
      54
     ]
    },
    {
     "id": "dff84d32-0a69-4fed-b52e-c394eb9d5b9b",
-    "approved": 2,
-    "revision": 2,
-    "key": "dff84d32-0a69-4fed-b52e-c394eb9d5b9b@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "dff84d32-0a69-4fed-b52e-c394eb9d5b9b@3",
     "name": "Frostwerk Barrier",
     "instances": 28,
     "lods": [
-     272,
+     784,
      60,
      20
     ]
    },
    {
     "id": "fe2d47ff-667e-47cd-adff-57e71a73ed46",
-    "approved": 2,
-    "revision": 2,
-    "key": "fe2d47ff-667e-47cd-adff-57e71a73ed46@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "fe2d47ff-667e-47cd-adff-57e71a73ed46@3",
     "name": "Frostwerk Transit Lab",
     "instances": 2,
     "lods": [
-     3356,
+     4356,
      866,
      352
     ]
    },
    {
     "id": "ad59ca09-2e82-47a4-981e-2ca098499820",
-    "approved": 2,
-    "revision": 2,
-    "key": "ad59ca09-2e82-47a4-981e-2ca098499820@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "ad59ca09-2e82-47a4-981e-2ca098499820@3",
     "name": "Frostwerk Research Lab",
     "instances": 2,
     "lods": [
-     1520,
+     4008,
      470,
      190
     ]
    },
    {
     "id": "eb8294e1-c0c8-4c2d-8622-49c09b1933f4",
-    "approved": 2,
-    "revision": 2,
-    "key": "eb8294e1-c0c8-4c2d-8622-49c09b1933f4@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "eb8294e1-c0c8-4c2d-8622-49c09b1933f4@3",
     "name": "Frostwerk Polar Cargo",
     "instances": 4,
     "lods": [
-     1116,
+     3048,
      426,
      174
     ]
    },
    {
     "id": "51b24112-90eb-40a0-9989-075e65c7004a",
-    "approved": 2,
-    "revision": 2,
-    "key": "51b24112-90eb-40a0-9989-075e65c7004a@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "51b24112-90eb-40a0-9989-075e65c7004a@3",
     "name": "Frostwerk Polar Cargo red",
     "instances": 2,
     "lods": [
-     1116,
+     3136,
      426,
      174
     ]
    },
    {
     "id": "3c1ccab1-8c82-4b11-8faf-38f8bb954c37",
-    "approved": 2,
-    "revision": 2,
-    "key": "3c1ccab1-8c82-4b11-8faf-38f8bb954c37@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "3c1ccab1-8c82-4b11-8faf-38f8bb954c37@3",
     "name": "Frostwerk Polar Cargo yellow",
     "instances": 2,
     "lods": [
-     1116,
+     3224,
      426,
      174
     ]
    },
    {
     "id": "573aa7f2-1806-40a3-82a3-38f022b0b709",
-    "approved": 2,
-    "revision": 2,
-    "key": "573aa7f2-1806-40a3-82a3-38f022b0b709@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "573aa7f2-1806-40a3-82a3-38f022b0b709@3",
     "name": "Frostwerk Relay",
     "instances": 1,
     "lods": [
-     1576,
+     3080,
      448,
      182
     ]
    },
    {
     "id": "a712b12a-f9e9-4e82-b60b-f5824e96f6ab",
-    "approved": 2,
-    "revision": 2,
-    "key": "a712b12a-f9e9-4e82-b60b-f5824e96f6ab@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "a712b12a-f9e9-4e82-b60b-f5824e96f6ab@3",
     "name": "Frostwerk Dish",
     "instances": 1,
     "lods": [
-     712,
+     1824,
      318,
      95
     ]
    },
    {
     "id": "2e6afc15-8004-4c69-b6c7-3e471eb0b2d9",
-    "approved": 2,
-    "revision": 2,
-    "key": "2e6afc15-8004-4c69-b6c7-3e471eb0b2d9@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "2e6afc15-8004-4c69-b6c7-3e471eb0b2d9@3",
     "name": "Frostwerk generator",
     "instances": 4,
     "lods": [
-     848,
+     2456,
      254,
      102
     ]
    },
    {
     "id": "8e6d6e06-0cfb-4bb9-843c-d2b278f83fd1",
-    "approved": 2,
-    "revision": 2,
-    "key": "8e6d6e06-0cfb-4bb9-843c-d2b278f83fd1@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "8e6d6e06-0cfb-4bb9-843c-d2b278f83fd1@3",
     "name": "Frostwerk cylinders",
     "instances": 10,
     "lods": [
-     1044,
+     1820,
      460,
      186
     ]
    },
    {
     "id": "fbbbef06-157b-4f43-99b5-2c2fbb37dd77",
-    "approved": 2,
-    "revision": 2,
-    "key": "fbbbef06-157b-4f43-99b5-2c2fbb37dd77@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "fbbbef06-157b-4f43-99b5-2c2fbb37dd77@3",
     "name": "Frostwerk case",
     "instances": 24,
     "lods": [
-     420,
+     1936,
      116,
      44
     ]
    },
    {
     "id": "1d71c17c-4335-41de-94c9-68b1787c2e08",
-    "approved": 2,
-    "revision": 2,
-    "key": "1d71c17c-4335-41de-94c9-68b1787c2e08@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "1d71c17c-4335-41de-94c9-68b1787c2e08@3",
     "name": "Frostwerk marker",
     "instances": 12,
     "lods": [
-     520,
+     808,
      150,
      61
     ]
    },
    {
     "id": "39035d3c-742a-4849-ac98-4b2f40f78cf4",
-    "approved": 2,
-    "revision": 2,
-    "key": "39035d3c-742a-4849-ac98-4b2f40f78cf4@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "39035d3c-742a-4849-ac98-4b2f40f78cf4@3",
     "name": "Frostwerk cable",
     "instances": 1,
     "lods": [
-     988,
+     2356,
      234,
      94
     ]
@@ -292,13 +292,13 @@
    },
    {
     "id": "5101849b-9775-4986-9c9a-6ea8c8208795",
-    "approved": 2,
-    "revision": 2,
-    "key": "5101849b-9775-4986-9c9a-6ea8c8208795@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "5101849b-9775-4986-9c9a-6ea8c8208795@3",
     "name": "Frostwerk lift",
     "instances": 1,
     "lods": [
-     1044,
+     2548,
      208,
      84
     ]

@@ -56,7 +56,7 @@
       "status": "migrated",
       "world": {
         "id": "sh-nordkai",
-        "revision": 10
+        "revision": 11
       },
       "pack": "public/worlds/nordkai",
       "modules": [
@@ -69,7 +69,7 @@
       "status": "migrated",
       "world": {
         "id": "sh-sirocco",
-        "revision": 8
+        "revision": 9
       },
       "pack": "public/worlds/sirocco",
       "modules": [
@@ -82,7 +82,7 @@
       "status": "migrated",
       "world": {
         "id": "sh-momiji",
-        "revision": 7
+        "revision": 8
       },
       "pack": "public/worlds/momiji",
       "modules": [
@@ -134,7 +134,7 @@
       },
       "world": {
         "id": "sh-frostwerk",
-        "revision": 6
+        "revision": 7
       },
       "pack": "public/worlds/frostwerk"
     },
@@ -183,7 +183,7 @@
       },
       "world": {
         "id": "sh-hafen",
-        "revision": 3
+        "revision": 4
       },
       "pack": "public/worlds/hafen"
     }

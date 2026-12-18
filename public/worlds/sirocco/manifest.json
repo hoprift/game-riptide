@@ -6,7 +6,7 @@
  "world": {
   "id": "sh-sirocco",
   "name": "Sirocco",
-  "revision": 8
+  "revision": 9
  },
  "target": {
   "project": "riptide-shooter",
@@ -14,8 +14,8 @@
  },
  "source": {
   "world": "sh-sirocco",
-  "revision": 8,
-  "worldHash": "b0c4d5c7a4f797073ba10c3fa67a152028121dc369e3a5a8821b9307db4bdc0a"
+  "revision": 9,
+  "worldHash": "7ee23247784e6356d7d6902b832ba683efc54d552c9fa3d85c3f8a851ded1aac"
  },
  "export": {
   "packVersion": 2,
@@ -55,9 +55,9 @@
   "manifest.json"
  ],
  "hashes": {
-  "world.json": "b0c4d5c7a4f797073ba10c3fa67a152028121dc369e3a5a8821b9307db4bdc0a",
+  "world.json": "7ee23247784e6356d7d6902b832ba683efc54d552c9fa3d85c3f8a851ded1aac",
   "world.glb": "8a6b5bbb5f9560ebf5fe654ab77963979161ac0fd2aca6344e825ff33ba996e1",
-  "props.glb": "1b2bb6af82327e32015833381805b42c46252ffd7d5f1090d9df6c641b9da3e1",
+  "props.glb": "d8c759c0e437f4d7e475b37b9da9a18edf12f6398c83c6a8abdb896e7f3a7a11",
   "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
   "forma-world.js": "ddc41918cf3d6d168177071e6eb7d3fe6ee7e24a5bd430107f647f53e6cea7e5",
   "colliders.json": "2dbce4bcdfb5e226849026d0117c6781bcf8ba6397b540e40f9851cda8b59464",
@@ -66,7 +66,7 @@
   "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
  },
  "stats": {
-  "triangles": 50076,
+  "triangles": 88100,
   "drawCalls": 6,
   "solids": 1128,
   "colliders": 114,
@@ -85,65 +85,65 @@
   "assets": [
    {
     "id": "7652b1d7-0f84-41ec-bab6-f02b836a88ac",
-    "approved": 2,
-    "revision": 2,
-    "key": "7652b1d7-0f84-41ec-bab6-f02b836a88ac@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "7652b1d7-0f84-41ec-bab6-f02b836a88ac@3",
     "name": "Sirocco fountain",
     "instances": 1,
     "lods": [
-     4244,
+     4628,
      2175,
      886
     ]
    },
    {
     "id": "5176ce17-53b0-4535-9218-50d0f332b102",
-    "approved": 2,
-    "revision": 2,
-    "key": "5176ce17-53b0-4535-9218-50d0f332b102@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "5176ce17-53b0-4535-9218-50d0f332b102@3",
     "name": "Sirocco palm",
     "instances": 8,
     "lods": [
-     624,
+     2864,
      292,
      118
     ]
    },
    {
     "id": "703b72da-c41c-401e-bd0a-427d736beaea",
-    "approved": 2,
-    "revision": 2,
-    "key": "703b72da-c41c-401e-bd0a-427d736beaea@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "703b72da-c41c-401e-bd0a-427d736beaea@3",
     "name": "Sirocco stall",
     "instances": 2,
     "lods": [
-     3224,
+     3416,
      2080,
      592
     ]
    },
    {
     "id": "129d4549-50a1-4c28-96b5-3df0dc951025",
-    "approved": 2,
-    "revision": 2,
-    "key": "129d4549-50a1-4c28-96b5-3df0dc951025@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "129d4549-50a1-4c28-96b5-3df0dc951025@3",
     "name": "Sole Tricolore Pennants",
     "instances": 6,
     "lods": [
-     512,
+     1196,
      146,
      58
     ]
    },
    {
     "id": "32e9482a-69c6-40e2-b749-86e7d2dd3b8c",
-    "approved": 2,
-    "revision": 2,
-    "key": "32e9482a-69c6-40e2-b749-86e7d2dd3b8c@2",
+    "approved": 3,
+    "revision": 3,
+    "key": "32e9482a-69c6-40e2-b749-86e7d2dd3b8c@3",
     "name": "Sirocco crate",
     "instances": 28,
     "lods": [
-     536,
+     1080,
      376,
      106
     ]
