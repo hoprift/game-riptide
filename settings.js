@@ -190,6 +190,7 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
     find('[data-reset]').title=tabs[tab]+' zurücksetzen'
   }
   function render(){
+    find('[name=shadows]').disabled=cfg.graphics==='low'
     for(const el of all('input,select')){
       const k=el.name,v=group(k)[k]
       if(el.type==='checkbox') el.checked=v

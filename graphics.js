@@ -42,9 +42,10 @@ export function createGraphics(renderer,hands){
     quality=graphicsProfile(config.graphics)
     renderer.shadowMap.enabled=config.shadows&&!!quality.shadow
     active=null
+    if(!quality.bloom&&target.width>1)target.setSize(1,1)
     if(quality.reflection&&!probe)probe=studio(renderer)
     hands.environment=quality.reflection?probe.texture:null
-    hands.environmentIntensity=quality.reflection*1.7
+    hands.environmentIntensity=quality.reflection*1.2
     return quality.scale
   }
   function bind(world){
@@ -57,9 +58,13 @@ export function createGraphics(renderer,hands){
       if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere()
       props.push(o)
     })
-    scene.environment=quality.reflection?probe.texture:null
-    scene.environmentIntensity=quality.reflection*.6
-    scene.add(flash)
+    // Medium keeps the probe and the muzzle light local to the view model.
+    const fullLighting=quality===graphicsProfile('high')||quality===graphicsProfile('ultra')
+    scene.environment=fullLighting?probe.texture:null
+    scene.environmentIntensity=quality.reflection*.24
+    flash.removeFromParent()
+    if(fullLighting)scene.add(flash)
+    else if(quality.flash)hands.add(flash)
     scene.traverse(light=>{
       if(!light.isDirectionalLight||!light.castShadow)return
       const shadow=light.shadow
@@ -82,10 +87,12 @@ export function createGraphics(renderer,hands){
       fog.density=T.MathUtils.damp(fog.density,density,5,dt)
     }
     damage=Math.max(0,damage-dt*4)
-    flash.position.set(.16,-.13,-.72).applyMatrix4(camera.matrixWorld)
+    flash.position.set(.16,-.13,-.72)
+    if(flash.parent===scene)flash.position.applyMatrix4(camera.matrixWorld)
     flash.intensity=quality.flash*4*Math.pow(fire,4)*(1-.55*aim)
     // Keep nearby off-camera shadow casters. Restore before gameplay queries.
     frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+    // Refresh animated prop bounds before testing the camera frustum.
     root?.updateWorldMatrix(true,true)
     for(const o of props){
       if(!o.visible)continue
