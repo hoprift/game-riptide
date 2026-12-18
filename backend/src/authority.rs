@@ -4,6 +4,7 @@ use engine_core::shooter_weapon::{damage_at, shooter_weapon};
 use std::collections::VecDeque;
 
 struct Arena {
+    spawns: Vec<[f64; 3]>,
     boxes: Vec<f64>,
     min_z: f64,
 }
@@ -18,6 +19,7 @@ static ARENAS: std::sync::LazyLock<HashMap<String, Arena>> = std::sync::LazyLock
             (
                 name,
                 Arena {
+                    spawns: serde_json::from_value(data["spawns"].clone()).unwrap(),
                     boxes,
                     min_z: data["minZ"].as_f64().unwrap(),
                 },
@@ -111,6 +113,51 @@ fn forward(yaw: f64, pitch: f64) -> [f64; 3] {
 }
 
 impl Authority {
+    pub fn min_z(map: &str) -> f64 {
+        ARENAS[map].min_z
+    }
+    pub fn start(map: &str, side: usize, second: bool, spread: bool) -> [f64; 3] {
+        let spawns = &ARENAS[map].spawns;
+        if spawns.len() == 4 {
+            return spawns[2 * side + usize::from(second)];
+        }
+        let offset = if !spread {
+            0.
+        } else if second {
+            9.
+        } else {
+            -9.
+        };
+        let mut start = ARENAS[map].spawns[side];
+        start[0] += offset;
+        start
+    }
+    #[cfg(test)]
+    pub fn step(
+        &mut self,
+        v: &Value,
+        map: &str,
+        now: Instant,
+        index: usize,
+        other: &Self,
+    ) -> Option<Value> {
+        self.step_many(v, map, now, index, &[other])
+    }
+    #[cfg(test)]
+    pub fn fire(
+        &mut self,
+        other: &Self,
+        v: &Value,
+        map: &str,
+        now: Instant,
+        index: usize,
+        third: bool,
+    ) -> Option<(bool, u16)> {
+        self.fire_many(&[(0, other)], v, map, now, index, third)?
+            .pop()
+            .map(|(_, head, points)| (head, points))
+    }
+
     pub fn spawn(feet: [f64; 3], now: Instant) -> Self {
         let mut motion = [0.; 64];
         motion[..3].copy_from_slice(&feet);
@@ -144,13 +191,13 @@ impl Authority {
     pub fn ack(&self, round: u8) -> Value {
         json!({"type":"ack","round":round,"seq":self.seq,"motion":&self.motion[..34]})
     }
-    pub fn step(
+    pub fn step_many(
         &mut self,
         v: &Value,
         map: &str,
         now: Instant,
         index: usize,
-        opponent: &Self,
+        others: &[&Self],
     ) -> Option<Value> {
         let seq = v["seq"]
             .as_u64()
@@ -162,11 +209,13 @@ impl Authority {
         let mut aim = self.aim;
         let mut p = self.motion;
         // Same dynamic bounds as movement.js, only for motion, never for shot rays.
-        let [x, y, z, ..] = opponent.motion;
-        let top = y + 1.8 - 0.62 * opponent.motion[11];
         self.movement_boxes.clear();
-        self.movement_boxes
-            .extend([x - 0.28, y, z - 0.28, x + 0.28, top, z + 0.28]);
+        for opponent in others {
+            let [x, y, z, ..] = opponent.motion;
+            let top = y + 1.8 - 0.62 * opponent.motion[11];
+            self.movement_boxes
+                .extend([x - 0.28, y, z - 0.28, x + 0.28, top, z + 0.28]);
+        }
         self.movement_boxes.extend_from_slice(&arena.boxes);
         let mut credit =
             (self.credit + now.saturating_duration_since(self.last_move).as_secs_f64()).min(0.35);
@@ -370,15 +419,15 @@ impl Authority {
         self.next_fire = self.next_fire.max(now) + Duration::from_secs_f64(interval);
         true
     }
-    pub fn fire(
+    pub fn fire_many(
         &mut self,
-        target: &Self,
+        targets: &[(usize, &Self)],
         v: &Value,
         map: &str,
         now: Instant,
         index: usize,
         _third: bool,
-    ) -> Option<(bool, u16)> {
+    ) -> Option<Vec<(usize, bool, u16)>> {
         let seq = v["sequence"]
             .as_u64()
             .filter(|s| *s > self.shot && *s <= 9_007_199_254_740_991)?;
@@ -405,14 +454,12 @@ impl Authority {
         let at = now
             .checked_sub(Duration::from_millis(self.delay))
             .unwrap_or(now);
-        let victim = target.rewind(at);
+        let victims: Vec<_> = targets.iter().map(|(i, t)| (*i, t.rewind(at))).collect();
         let eye = [
             self.motion[0],
             self.motion[1] + 1.61 - 0.62 * self.motion[11],
             self.motion[2],
         ];
-        let [x, y, z] = victim.feet;
-        let distance = (x - eye[0]).hypot(y - self.motion[1]).hypot(z - eye[2]);
         let item = &BALANCE[index];
         let mut spread = [
             item["hip"].as_f64()?,
@@ -426,8 +473,7 @@ impl Authority {
         if !shooter_weapon(3, &mut spread) {
             return None;
         }
-        let mut points = 0u16;
-        let mut head = false;
+        let mut hits: Vec<(usize, bool, u16)> = Vec::new();
         for _ in 0..item["pulses"].as_u64().unwrap_or(1) {
             let mut sample = [
                 dir[0],
@@ -441,7 +487,15 @@ impl Authority {
                 return None;
             }
             let ray_dir = [sample[0], sample[1], sample[2]];
-            let Some((zone, impact)) = victim.intersect(eye, ray_dir) else {
+            let Some((seat, victim, zone, impact)) = victims
+                .iter()
+                .filter_map(|(seat, victim)| {
+                    victim
+                        .intersect(eye, ray_dir)
+                        .map(|(zone, d)| (*seat, victim, zone, d))
+                })
+                .min_by(|a, b| a.3.total_cmp(&b.3))
+            else {
                 continue;
             };
             if ARENAS
@@ -455,16 +509,25 @@ impl Authority {
                 continue;
             }
             let critical = zone == Zone::Head && item["melee"] != true;
-            head |= critical;
-            points += damage_at(
+            let [x, y, z] = victim.feet;
+            let distance = (x - eye[0]).hypot(y - self.motion[1]).hypot(z - eye[2]);
+            let points = damage_at(
                 item[if critical { "head" } else { "body" }].as_f64()?,
                 distance,
                 item["falloffStart"].as_f64()?,
                 item["falloffEnd"].as_f64()?,
                 item["minFactor"].as_f64()?,
             );
+            if points > 0 {
+                if let Some(hit) = hits.iter_mut().find(|h| h.0 == seat) {
+                    hit.1 |= critical;
+                    hit.2 += points;
+                } else {
+                    hits.push((seat, critical, points))
+                }
+            }
         }
-        (points > 0).then_some((head, points))
+        Some(hits)
     }
 }
 

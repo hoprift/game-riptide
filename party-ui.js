@@ -3,7 +3,7 @@ import {catalog} from './gameplay.js'
 
 const $=id=>document.getElementById(id)
 const icon=path=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>'
-const map='<div class="pt-map"><small class="ui-label">Frostwerk + Momiji</small><strong class="ui-title">1 gegen 1</strong></div>'
+const map='<div class="pt-map"><small class="ui-label">Frostwerk · Momiji · Sirocco</small><strong class="ui-title">1v1 · 2v2 · FFA</strong></div>'
 const clean=code=>code.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)
 
 // Clockwise bearing in the local player's view. Refresh the same arc on repeated hits.
@@ -88,13 +88,25 @@ export function createPartyUI({send,leave,equipment}){
         <button id="party-copy" class="ui-button ui-secondary">${icon('M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2')}Link kopieren</button>
       </div>
       <input id="party-link" aria-label="Einladungslink" readonly hidden>
+      <div class="pt-goal pt-camera" role="group" aria-label="Spielmodus">
+        <button data-match="1v1">1v1</button>
+        <button data-match="2v2">2v2</button>
+        <button data-match="ffa">FFA</button>
+      </div>
+      <div id="party-rules"></div>
+      <div id="party-team" class="pt-goal pt-camera" role="group" aria-label="Dein Team" hidden>
+        <button data-side="random">Zufällig</button>
+        <button data-side="0">Team A</button>
+        <button data-side="1">Team B</button>
+      </div>
+      <div id="party-sirocco" class="pt-map" hidden><small class="ui-label">2v2 · 32 × 84 m</small><strong>Sirocco</strong></div>
       <div class="pt-maps" role="group" aria-label="Karte">
         <button class="pt-map" data-arena="frostwerk">Frostwerk</button>
         <button class="pt-map" data-arena="momiji">Momiji</button>
         <button class="pt-map" data-arena="random">${icon('M3 6h3c4 0 7 12 11 12h4m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-4m4-6c1-1 2-2 3-2h4m-3-3 3 3-3 3')}Zufall</button>
       </div>
       <button id="party-layout" class="ui-button ui-secondary">Waffenlayout <span></span>${icon('m9 6 6 6-6 6')}</button>
-      <div class="pt-goal pt-camera" role="group" aria-label="Perspektive für beide Spieler">
+      <div class="pt-goal pt-camera" role="group" aria-label="Perspektive für alle Spieler">
         <button data-camera="first">First Person</button>
         <button data-camera="third">Third Person</button>
       </div>
@@ -130,7 +142,7 @@ export function createPartyUI({send,leave,equipment}){
     status.textContent=pending?'Verbindung wird hergestellt …':code.value?'Mit deinem Namen der Party beitreten.':'Erstelle eine Party oder gib einen Einladungscode ein.'
   }
   function open(invitation=''){
-    try{name.value=localStorage.getItem('riptide.name')||''}catch{}
+    try{name.value=(globalThis.hopriftStorage??localStorage).getItem('riptide.name')||''}catch{}
     code.value=invitation
     entry()
     dialog.showModal()
@@ -143,7 +155,7 @@ export function createPartyUI({send,leave,equipment}){
     if(pending)return
     if(!name.value.trim()){status.textContent='Gib deinen Spielernamen ein.';name.focus();return}
     if(type==='join'&&code.value.length!==6){status.textContent='Der Party-Code hat sechs Zeichen.';code.focus();return}
-    try{localStorage.setItem('riptide.name',name.value.trim())}catch{}
+    try{(globalThis.hopriftStorage??localStorage).setItem('riptide.name',name.value.trim())}catch{}
     pending=true
     entry()
     send({type,name:name.value.trim(),...(type==='join'?{code:code.value}:{})})
@@ -163,6 +175,13 @@ export function createPartyUI({send,leave,equipment}){
   }
   create.onclick=()=>connect('create')
   join.onclick=()=>connect('join')
+  for(const button of room.querySelectorAll('[data-match]')){
+    button.onclick=()=>send({type:'mode',mode:button.dataset.match})
+  }
+  const teamButtons=room.querySelectorAll('[data-side]')
+  for(const button of teamButtons){
+    button.onclick=()=>send({type:'team',team:button.dataset.side==='random'?null:Number(button.dataset.side)})
+  }
   $('party-leave').onclick=()=>leave()
   $('party-layout').onclick=()=>equipment.showParty(state,send)
   for(const button of room.querySelectorAll('[data-camera]')){
@@ -202,9 +221,32 @@ export function createPartyUI({send,leave,equipment}){
   }
   link.onclick=()=>link.select()
 
-  function showRoom(me,other){
+  function showRoom(me){
     const host=state.host===me.id
-    const both=!!other&&other.connected!==false&&me.ready&&other.ready
+    const teams=state.mode==='2v2',ffa=state.mode==='ffa'
+    const count=state.players.length,capacity=teams||ffa?4:2
+    const enough=teams?count===4:count>=2
+    const connected=state.players.every(p=>p.connected)
+    const canStart=enough&&connected&&state.players.every(p=>p.ready)
+    for(const button of room.querySelectorAll('[data-match]')){
+      button.setAttribute('aria-pressed',String(button.dataset.match===state.mode))
+      button.disabled=!host||(button.dataset.match==='1v1'&&count>2)
+    }
+    $('party-team').hidden=!teams
+    $('party-sirocco').hidden=!teams
+    room.querySelector('.pt-maps').hidden=teams
+    if(teams){
+      for(const button of teamButtons){
+        const side=button.dataset.side
+        const selected=side===String(me.preference??'random')
+        button.setAttribute('aria-pressed',String(selected))
+        if(side==='random')continue
+        const size=state.players.filter(p=>p.preference===Number(side)).length
+        button.textContent=(side==='0'?'A':'B')+' · '+size+'/2'
+        button.disabled=!selected&&size>=2
+      }
+    }
+    $('party-rules').textContent=teams?'Dein Team · Kein Teamschaden':ffa?'Jeder gegen jeden · 2–4 Spieler':'Duell · 2 Spieler'
     lobby.dataset.partySize=String(state.players.length)
     $('party-layout').querySelector('span').textContent=state.free?'Freier Kauf':state.loadout.map(i=>catalog[i].name).join(' + ')
     equipment.syncParty(state)
@@ -221,23 +263,25 @@ export function createPartyUI({send,leave,equipment}){
       b.setAttribute('aria-pressed',String(+b.dataset.goal===state.goal))
       b.disabled=!host
     }
-    $('party-players').replaceChildren(...[me,other].map((p,i)=>{
+    $('party-players').replaceChildren(...Array.from({length:capacity},(_,i)=>{
+      const p=state.players[i]
       const row=document.createElement('div')
       const label=document.createElement('strong'),badge=document.createElement('small')
-      label.textContent=p?(p.id===state.host?'★ ':'')+p.name+(i?'':' (Du)'):'Freier Platz'
-      badge.textContent=p?(p.connected===false?'Verbindung verloren':p.ready?'Bereit':'Nicht bereit'):'1 / 2'
+      if(teams&&p)row.dataset.team=p.preference==null?'?':p.preference?'B':'A'
+      label.textContent=p?(p.id===state.host?'★ ':'')+p.name+(p===me?' (Du)':''):'Freier Platz'
+      badge.textContent=p?(p.connected===false?'Verbindung verloren':p.ready?'Bereit':'Nicht bereit'):count+' / '+capacity
       if(p?.connected!==false&&p?.ready)badge.className='pt-check'
       row.append(label,badge)
       return row
     }))
-    note.textContent=other?.connected===false?'Warte auf Wiederverbindung …':!other?'Teile deinen Link oder Party-Code.':both?(host?'Beide bereit. Starte das Duell!':'Warte auf den Start durch den Host.'):me.ready?'Warte auf deinen Gegner.':'Melde dich bereit für das Duell.'
+    note.textContent=!connected?'Warte auf Wiederverbindung …':!enough?'Teile deinen Link oder Party-Code.':canStart?(host?'Alle bereit. Starte das Match!':'Warte auf den Start durch den Host.'):me.ready?'Warte auf die anderen.':'Melde dich bereit.'
     ready.setAttribute('aria-pressed',String(me.ready))
     ready.textContent=me.ready?'✓ Bereit':'Bereit melden'
     ready.title=me.ready?'Bereit zurücknehmen':'Bereit melden'
     ready.classList.toggle('ui-secondary',me.ready)
     ready.classList.toggle('ui-primary',!me.ready)
     start.hidden=!host
-    start.disabled=!both
+    start.disabled=!canStart
   }
   function tick(element,value,animate){
     if(element.textContent===String(value))return
@@ -246,10 +290,14 @@ export function createPartyUI({send,leave,equipment}){
     element.getAnimations().forEach(a=>a.cancel())
     element.animate([{scale:'1.2'},{scale:'.96',offset:.65},{scale:'1'}],{duration:245,easing:'ease-out'})
   }
-  function showMatch(me,other){
+  function showMatch(me){
     const {phase,winner,remaining}=state
-    $('duel-you').textContent=me.name
-    $('duel-other').textContent=other.connected===false?'Verbindung verloren':other.name
+    const teams=state.mode==='2v2',ffa=state.mode==='ffa'
+    const rivals=state.players.filter(p=>p.team!==me.team)
+    const other=rivals.reduce((best,p)=>p.score>best.score?p:best)
+    const teamName=p=>'Team '+(p.team?'B':'A')
+    $('duel-you').textContent=teams?teamName(me):me.name
+    $('duel-other').textContent=teams?teamName(other):other.connected===false?'Verbindung verloren':other.name
     tick($('duel-left'),me.score,phase!=='countdown')
     tick($('duel-right'),other.score,phase!=='countdown')
     const hp=Math.max(0,Math.min(100,me.hp))
@@ -267,20 +315,35 @@ export function createPartyUI({send,leave,equipment}){
     hud.classList.toggle('pt-finished',end)
     result.classList.toggle('pt-countdown',phase==='countdown')
     $('duel-replay').hidden=!end
-    result.hidden=phase==='live'
+    result.hidden=phase==='live'&&hp>0
     if(result.hidden)return
     const count=Math.ceil(remaining/1000)
-    const win=winner===me.id
+    const win=state.won
+    if(phase==='live'){
+      result.classList.remove('pt-win')
+      $('duel-outcome').textContent='Ausgeschieden'
+      $('duel-caption').hidden=false
+      $('duel-caption').textContent=state.players.filter(p=>p.hp>0).length+' Spieler noch im Spiel'
+      return
+    }
     result.classList.toggle('pt-win',win)
     tick($('duel-outcome'),phase==='countdown'?count:end?(win?'Sieg':'Niederlage'):(win?'Rundensieg':'Runde verloren'),phase==='countdown')
-    const level=state.map==='momiji'?'Momiji':'Frostwerk'
+    const level={momiji:'Momiji',frostwerk:'Frostwerk',sirocco:'Sirocco'}[state.map]
     $('duel-caption').hidden=phase==='countdown'
     $('duel-caption').textContent=end?level+' · '+me.score+' : '+other.score:'Nächste Runde in '+count+' s'
+    if(teams&&phase==='countdown'){
+      const ally=state.players.find(p=>p!==me&&p.team===me.team)
+      $('duel-caption').hidden=false
+      $('duel-caption').textContent=teamName(me)+' · Mit '+ally.name
+    }
+    if(ffa&&winner){
+      const name=state.players.find(p=>p.id===winner).name
+      $('duel-caption').textContent=name+' gewinnt'+(end?'':' · Weiter in '+count+' s')
+    }
     if(end){
       rematch.setAttribute('aria-pressed',String(!!me.rematch))
       rematch.textContent=me.rematch?'Zurückziehen':'Revanche'
-      $('duel-consent').textContent=me.rematch?'Du bist bereit. Warte auf '+other.name+'.':
-        other.rematch?other.name+' möchte eine Revanche.':'Sobald beide zusagen, geht es direkt weiter.'
+      $('duel-consent').textContent=state.players.filter(p=>p.rematch).length+' / '+state.players.length+' bereit für die Revanche'
     }
   }
   function update(next){
@@ -294,9 +357,8 @@ export function createPartyUI({send,leave,equipment}){
     hud.hidden=inRoom
     room.hidden=$('party-actions').hidden=!inRoom
     const me=state.players.find(p=>p.id===state.you)
-    const other=state.players.find(p=>p.id!==state.you)
-    if(inRoom)showRoom(me,other)
-    else showMatch(me,other)
+    if(inRoom)showRoom(me)
+    else showMatch(me)
     if(entering)rematch.focus({preventScroll:true})
   }
   function clear(){

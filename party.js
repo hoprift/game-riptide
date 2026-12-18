@@ -3,13 +3,14 @@ import {createPartyUI} from './party-ui.js'
 import {createPrediction} from './party-prediction.js'
 
 function endpoint(){
+  if(globalThis.hopriftStorage)return (location.protocol==='https:'?'wss://':'ws://')+location.host+'/party-ws'
   if(import.meta.env.VITE_PARTY_URL)return import.meta.env.VITE_PARTY_URL
   if(location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname))
     return 'ws://127.0.0.1:8790/party-ws'
   return (location.protocol==='https:'?'wss://':'ws://')+location.host+'/party-ws'
 }
 
-export function createParty({stock,prepare,round,exit,pose,hit,phase,emote,equipment}){
+export function createParty({stock,prepare,round,syncPlayers,exit,pose,hit,phase,emote,equipment}){
   const link=networkLink()
   let socket,state,pinger,timeout,retry,attempt=0,deadline=0,backoff=0,latency=0,lastResponse
   const prediction=createPrediction(),shots=[]
@@ -21,6 +22,7 @@ export function createParty({stock,prepare,round,exit,pose,hit,phase,emote,equip
     shots.length=0
   }
   const playing=()=>state&&state.phase!=='lobby'
+  const live=()=>!deadline&&state?.phase==='live'&&state.players.some(p=>p.id===state.you&&p.hp>0)
   function reset(error){
     attempt++
     clearMotion()
@@ -56,9 +58,12 @@ export function createParty({stock,prepare,round,exit,pose,hit,phase,emote,equip
         deadline=0
         backoff=0
         if(message.round!==previous?.round||message.phase!=='live')clearMotion()
+        const winner=message.players.find(p=>p.id===message.winner)
+        message.won=!!winner&&message.players.some(p=>p.id===message.you&&p.team===winner.team)
         state=message
         if(playing()){
           if(!previous||previous.round!==state.round||previous.phase==='lobby'||(previous.phase==='finished'&&state.phase!=='finished'))round(state)
+          syncPlayers(state.players)
           if(previous?.phase!==state.phase)phase(state)
         }else if(previous&&previous.phase!=='lobby')exit()
         ui.update(state)
@@ -148,7 +153,7 @@ export function createParty({stock,prepare,round,exit,pose,hit,phase,emote,equip
     reset()
   }
   function publish(data){
-    if(deadline||state?.phase!=='live')return false
+    if(!live())return false
     const packet={...data,round:state.round}
     if(data.type==='refill'){refill=data.index;return true}
     if(data.type==='shot'){
@@ -171,11 +176,11 @@ export function createParty({stock,prepare,round,exit,pose,hit,phase,emote,equip
     networkStats:link.stats,leave,smooth:prediction.smooth,
     get state(){return state},
     emote(on){if(state?.phase==='lobby')transmit({type:'emote',on})},
-    get live(){return !deadline&&state?.phase==='live'},
+    get live(){return live()},
     publish,
     predict(player,dt,keys,yaw,event,aim){
       if(!playing())return player.update(dt,keys,yaw,event,aim)
-      if(!deadline&&state.phase==='live')prediction.predict(player,dt,keys,yaw,event,aim)
+      if(live())prediction.predict(player,dt,keys,yaw,event,aim)
     }
   }
 }

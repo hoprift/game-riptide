@@ -13,7 +13,7 @@ try{
         const {createArena}=await import('/duel.js')
         arena=await createArena(sound)
         moveTo(arena)
-        arena.spawn(1)
+        arena.spawn({you:'a',players:[{id:'a',team:0},{id:'b',team:1,start:[0,0,-17]}]},1)
         const m=createMovement(arena.boxes,-21)
         resetPlayer(m)
         m.position.set(4.85,0,12.92)

@@ -182,13 +182,16 @@ const party=createParty({
   emote:lobby.guestDance,
   async prepare(){
     if(arena)return
-    loading??=import('./duel.js').then(m=>Promise.all(['frostwerk','momiji'].map(map=>m.createArena(sound,map))))
+    loading??=import('./duel.js').then(m=>Promise.all(['frostwerk','momiji','sirocco'].map(map=>m.createArena(sound,map))))
     try{
       for(const level of await loading)arenas[level.map]=level
       arena=arenas.frostwerk
     }finally{loading=null}
   },
   round:spawnRound,
+  syncPlayers(players){
+    for(const p of players)if(!p.hp)arena.removeOpponent(p.id)
+  },
   exit:backToLobby,
   pose(data){
     if(!arena.receive(data)||!active||!party.live||!data.miss||catalog[data.index].melee)return
@@ -197,24 +200,24 @@ const party=createParty({
   },
   hit(data,state){
     if(data.by===state.you){
-      const enemy=arena.targets[0]
+      const enemy=arena.find(data.target)
       const feet=enemy.bot.root.position
       const point=impacts.get(data.sequence)??feet.clone().add(new V(0,enemy.height*.7,0))
       impacts.delete(data.sequence)
       hitEffects.impact(point,data.killed,data.head,data.damage,feet,enemy.height)
-      const streak=hud.hit(data.killed,data.head,'DUELL')
+      const streak=hud.hit(data.killed,data.head,state.mode.toUpperCase())
       sound.play(data.killed?'kill':'hit',{head:data.head,streak,duel:true})
       if(data.killed){
         if(!reduceFX?.matches)burst(point,18,data.head?0xffbe53:0x5cf4ff)
-        arena.removeOpponent()
       }
-    }else{
-      const enemy=arena.targets[0].bot.root.position
+    }else if(data.target===state.you){
+      const enemy=arena.find(data.by).bot.root.position
       const dx=enemy.x-player.position.x,dz=enemy.z-player.position.z
       sound.play('damage',{shielded:data.shieldDamage>0,broken:data.shieldBroken})
       graphics.hit()
       showDamage(Math.atan2(dx*Math.cos(yaw)-dz*Math.sin(yaw),-dx*Math.sin(yaw)-dz*Math.cos(yaw)),data)
     }
+    if(data.killed)arena.removeOpponent(data.target)
   },
   phase(state){
     duelCues(state,false,performance.now())
@@ -237,7 +240,7 @@ function moveTo(next){
   world.scene.add(avatar.root,chips.mesh)
   prepareGraphics()
   document.body.classList.toggle('duel',world!==solo)
-  document.querySelector('#pause-map').textContent=world===solo?'CALA SOL　 /　 SHOOTING RANGE':world.map.toUpperCase()+'　 /　 DUELL LÄUFT WEITER'
+  document.querySelector('#pause-map').textContent=world===solo?'CALA SOL　 /　 SHOOTING RANGE':world.map.toUpperCase()+'　 /　 MATCH LÄUFT WEITER'
 }
 function spawnRound(state){
   equipment.closeParty()
@@ -255,11 +258,11 @@ function spawnRound(state){
     setPlaying(true)
     resumeGame()
   }
-  const side=(state.players[0].id===state.you?1:-1)*(state.round%2?1:-1)
-  arena.spawn(side,state.free?1:state.loadout[0])
-  resetPlayer(createMovement(arena.boxes,-21,undefined,arena.opponent))
-  player.position.z=17*side
-  yaw=side===1?0:Math.PI
+  const me=state.players.find(p=>p.id===state.you)
+  arena.spawn(state,state.free?1:state.loadout[0])
+  resetPlayer(createMovement(arena.boxes,arena.minZ,undefined,arena.opponents))
+  player.position.fromArray(me.start)
+  yaw=me.start[2]>0?0:Math.PI
   redraw=true
 }
 document.querySelector('#leave').onclick=()=>{
@@ -531,7 +534,7 @@ function inLab({x,y,z}){
   return Math.abs(Math.abs(x)-11)<2.5&&Math.abs(z-Math.sign(x)*2)<4&&y<4.6
 }
 function surfaceAt(p){
-  if(world===solo||world.map==='momiji')return 'stone'
+  if(world===solo||world.map!=='frostwerk')return 'stone'
   return inLab(p)||p.y>.1?'metal':'snow'
 }
 function animate(dt,drawFrame){
@@ -540,7 +543,7 @@ function animate(dt,drawFrame){
   time+=dt
   const live=world===solo||party.live
   const indoor=world===solo?player.position.z<-28:world.map==='frostwerk'&&inLab(player.position)
-  sound.environment({zone:world===solo?'coast':world.map==='momiji'?'mountain':'arctic',active,indoor,yaw,response:roomResponse(indoor)})
+  sound.environment({zone:world===solo||world.map==='sirocco'?'coast':world.map==='momiji'?'mountain':'arctic',active,indoor,yaw,response:roomResponse(indoor)})
   duelCues(party.state, active && !document.hidden, performance.now())
   if(live&&(active||equipment.open))party.predict(player,dt,keys,yaw,event=>{
     if(event!=='step')return sound.play(event,{surface:surfaceAt(player.position),strength:player.land})

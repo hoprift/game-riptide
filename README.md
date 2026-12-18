@@ -1,12 +1,14 @@
 # Riptide
 
-Riptide is a browser-based arena shooter built with Three.js. Practice solo in Cala Sol or challenge a friend to a private 1v1 on Frostwerk or Momiji. A Rust server runs the party and keeps score.
+Riptide is a browser-based arena shooter built with Three.js. Practice solo in Cala Sol or challenge friends to a private 2v2 on Sirocco, or a 1v1 or free-for-all on Frostwerk or Momiji. A Rust server runs the party and keeps score.
 
 ![Riptide – Frostwerk’s cable car under the northern lights and Momiji’s lanterns at dusk](public/og-riptide.jpg)
 
 Click the map card next to **Play** (*Spielen*) in the lobby. Choose **Shooting Range** to explore Cala Sol’s market hall, where 20 training holograms respawn as you play. Head to the gallery on the right for six moving targets. The HUD tracks those hits separately.
 
-Choose **1v1** (*1 gegen 1*) to play a friend. The host picks a map or lets the server draw one at random for each match. The first player to win two, three or five rounds takes the match. You switch sides after every point.
+Choose **1v1 · 2v2 · FFA** and create a party. The host chooses the format before inviting everyone. **1v1** is the default. **2v2** requires four players. Each player can pick team A or B, or leave **Zufällig** selected. The server randomly fills the remaining seats at match start, including rematches. Teams stay together between rounds. A mint diamond marks your teammate. Friendly fire is off. Both teammates score when their team survives. In **FFA**, two to four players compete individually. The last survivor earns the round. Eliminated players return next round.
+
+2v2 always uses [Sirocco](SIROCCO.md). In 1v1 and FFA the host picks a map or lets the server draw one at random for each match. The first player or team to win two, three or five rounds takes the match. Spawn positions rotate after every round.
 
 ## Creating maps and props in Forma
 
@@ -29,7 +31,7 @@ Open [Riptide](http://127.0.0.1:5218/) to play solo. For a private match, instal
 npm run party
 ```
 
-Open **Party**, enter your name and select **Create** (*Erstellen*). Share the link or six-character code with your friend. Once both players select **Ready** (*Bereit melden*), the host can select **Start** (*Starten*).
+Open **Party**, enter your name and select **Create** (*Erstellen*). Share the link or six-character code with your friends. Once all players select **Ready** (*Bereit melden*), the host can select **Start** (*Starten*).
 
 To play on two devices on the same trusted network, keep the party server running and use `npm run lan` in place of `npm run dev`. Open the network URL printed by Vite before copying the invite link. A link using `127.0.0.1` only works on the host computer.
 

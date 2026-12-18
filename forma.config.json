@@ -51,6 +51,14 @@
   ],
   "maps": [
     {
+      "id": "sirocco",
+      "name": "Sirocco",
+      "status": "migrated",
+      "world": { "id": "sh-sirocco", "revision": 7 },
+      "pack": "public/worlds/sirocco",
+      "modules": ["sirocco.js"]
+    },
+    {
       "id": "momiji",
       "name": "Momiji",
       "status": "migrated",

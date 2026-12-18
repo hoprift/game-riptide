@@ -17,7 +17,7 @@ export function createElimination(){
   }
   function finish(state){
     reset()
-    const loser=state.winner!==state.you
+    const loser=!state.won&&state.mode==='1v1'
     document.body.classList.add('finishing')
     if(loser){
       start=performance.now()

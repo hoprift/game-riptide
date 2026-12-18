@@ -1,0 +1,57 @@
+{
+ "units": "m",
+ "markers": [
+  {
+   "id": "spawn-b2",
+   "kind": "spawn",
+   "position": [
+    2,
+    0,
+    -58
+   ],
+   "yaw": 3.14159,
+   "tags": [
+    "side-b"
+   ]
+  },
+  {
+   "id": "spawn-b1",
+   "kind": "spawn",
+   "position": [
+    -2,
+    0,
+    -58
+   ],
+   "yaw": 3.14159,
+   "tags": [
+    "side-b"
+   ]
+  },
+  {
+   "id": "spawn-a2",
+   "kind": "spawn",
+   "position": [
+    -2,
+    0,
+    16
+   ],
+   "yaw": 0,
+   "tags": [
+    "side-a"
+   ]
+  },
+  {
+   "id": "spawn-a1",
+   "kind": "spawn",
+   "position": [
+    2,
+    0,
+    16
+   ],
+   "yaw": 0,
+   "tags": [
+    "side-a"
+   ]
+  }
+ ]
+}

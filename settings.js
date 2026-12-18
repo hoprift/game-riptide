@@ -57,7 +57,7 @@ const allowed=(action,key)=>!held.has(action)||!key.startsWith('Wheel')
 function load(){
   const cfg=structuredClone(defaults)
   try {
-    const saved=JSON.parse(localStorage.getItem(storage))
+    const saved=JSON.parse((globalThis.hopriftStorage??localStorage).getItem(storage))
     if(!saved)return cfg
     if(['0','60','120','144'].includes(saved.cap))cfg.cap=saved.cap
     if(['0','30','60','90','120','144','240'].includes(saved.targetFps))cfg.targetFps=saved.targetFps
@@ -245,7 +245,7 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
   }
   function commit(msg='Gespeichert'){
     status.textContent=msg
-    try {localStorage.setItem(storage,JSON.stringify(cfg))} catch {status.textContent='Nur für diese Sitzung'}
+    try {(globalThis.hopriftStorage??localStorage).setItem(storage,JSON.stringify(cfg))} catch {status.textContent='Nur für diese Sitzung'}
     render()
     onChange(cfg)
   }
@@ -307,7 +307,7 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
     savePreferences(third,muted){
       cfg.third=third
       cfg.muted=muted
-      try{localStorage.setItem(storage,JSON.stringify(cfg))}catch{}
+      try{(globalThis.hopriftStorage??localStorage).setItem(storage,JSON.stringify(cfg))}catch{}
     },
     open(){select(tab);render();panel.showModal()},
     close,

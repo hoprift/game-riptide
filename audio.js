@@ -267,9 +267,9 @@ export function createAudio() {
     play('step', {distance: Math.max(0, distance), pan, speed, sneak, surface,gain,cutoff})
   }
 
-  function round({phase,winner,you}){
+  function round({phase,won}){
     if(phase==='countdown')hitRun=0
-    if((phase==='break'||phase==='finished')&&winner===you)return
+    if((phase==='break'||phase==='finished')&&won)return
     play('round',{phase})
   }
 

@@ -76,13 +76,13 @@ fn compact_and_legacy_share_validation() {
         true
     ]);
     let mut pose = expand(packet).unwrap();
-    assert!(super::valid_pose(&pose));
+    assert!(super::valid_pose(&pose, -21.));
     assert_eq!(pose["refill"], true);
     assert_eq!(pose["inputs"], json!([]));
     assert_eq!(pose["surface"], "rock");
     assert_eq!(expand(pose.clone()), Some(pose.clone()));
     pose["pitch"] = json!(1000);
-    assert!(!super::valid_pose(&pose));
+    assert!(!super::valid_pose(&pose, -21.));
     assert!(expand(json!(["p1", 1])).is_none());
 }
 

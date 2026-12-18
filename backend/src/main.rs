@@ -11,7 +11,7 @@ use axum::{
 use serde_json::{Value, json};
 use std::{
     collections::HashMap,
-    sync::{Arc, Mutex},
+    sync::Arc,
     time::{Duration, Instant},
 };
 use tokio::sync::mpsc;
@@ -35,6 +35,7 @@ fn token() -> String {
 }
 
 struct Player {
+    account: Option<String>,
     ping: Option<u64>,
     id: String,
     name: String,
@@ -44,6 +45,11 @@ struct Player {
     hp: u16,
     shield: u16,
     score: u8,
+    kills: u8,
+    deaths: u8,
+    start: [f64; 3],
+    preference: Option<usize>,
+    team: usize,
     authority: Authority,
     token: String,
     expires: Option<Instant>,
@@ -59,7 +65,29 @@ impl Player {
         let _ = self.tx.try_send(v.to_string());
     }
 }
+#[derive(Clone, Copy, PartialEq)]
+enum Mode {
+    Duel,
+    Teams,
+    Ffa,
+}
+impl Mode {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Duel => "1v1",
+            Self::Teams => "2v2",
+            Self::Ffa => "ffa",
+        }
+    }
+    fn capacity(self) -> usize {
+        if self == Self::Duel { 2 } else { 4 }
+    }
+    fn enough(self, n: usize) -> bool {
+        n == self.capacity() || (self == Self::Ffa && (2..=4).contains(&n))
+    }
+}
 struct Room {
+    mode: Mode,
     third: bool,
     loadout: [usize; 2],
     free: bool,
@@ -76,6 +104,7 @@ struct Room {
 impl Default for Room {
     fn default() -> Self {
         Self {
+            mode: Mode::Duel,
             choice: "frostwerk",
             third: false,
             loadout: [1, 0],
@@ -92,6 +121,16 @@ impl Default for Room {
     }
 }
 impl Room {
+    fn report_result(&self, winner: usize) {
+        let match_id = token();
+        for p in &self.players {
+            if let Some(player) = &p.account {
+                let event = json!({"player":player,"match_id":match_id,"score":p.score,"won":p.team==winner});
+                println!("HOPRIFT_RESULT {event}");
+            }
+        }
+    }
+
     fn sync(&self, code: &str) {
         let Some(host) = self.players.first() else {
             return;
@@ -99,10 +138,10 @@ impl Room {
         let players: Vec<_> = self
             .players
             .iter()
-            .map(|p| json!({"id":p.id,"name":p.name,"ping":p.ping,"connected":p.expires.is_none(),"ready":p.ready,"rematch":p.rematch,"hp":p.hp,"shield":p.shield,"score":p.score}))
+            .map(|p| json!({"preference":p.preference,"team":p.team,"start":p.start,"kills":p.kills,"deaths":p.deaths,"id":p.id,"name":p.name,"ping":p.ping,"connected":p.expires.is_none(),"ready":p.ready,"rematch":p.rematch,"hp":p.hp,"shield":p.shield,"score":p.score}))
             .collect();
         for p in &self.players {
-            p.send(&json!({"type":"state","token":p.token,"third":self.third,"loadout":self.loadout,"free":self.free,"choice":self.choice,"map":self.map,"you":p.id,"host":host.id,"code":code,"players":players,"phase":self.phase,"round":self.round,"goal":self.goal,"winner":self.winner,"remaining":self.seconds*1000}));
+            p.send(&json!({"type":"state","mode":self.mode.name(),"token":p.token,"third":self.third,"loadout":self.loadout,"free":self.free,"choice":if self.mode==Mode::Teams {self.map}else{self.choice},"map":self.map,"you":p.id,"host":host.id,"code":code,"players":players,"phase":self.phase,"round":self.round,"goal":self.goal,"winner":self.winner,"remaining":self.seconds*1000}));
         }
     }
     fn phase(&mut self, phase: &'static str, seconds: u64, now: Instant) {
@@ -118,10 +157,28 @@ impl Room {
             p.reset();
             p.ready = false;
             p.score = 0;
+            p.kills = 0;
+            p.deaths = 0;
+        }
+    }
+    fn assign_teams(&mut self) {
+        use rand::seq::SliceRandom;
+        let mut free = vec![0, 0, 1, 1];
+        for team in self.players.iter().filter_map(|p| p.preference) {
+            let index = free.iter().position(|t| *t == team).unwrap();
+            free.swap_remove(index);
+        }
+        free.shuffle(&mut rand::rng());
+        for p in &mut self.players {
+            p.team = p.preference.unwrap_or_else(|| free.pop().unwrap());
         }
     }
     fn countdown(&mut self, now: Instant) {
-        if self.round == 0 && self.choice == "random" {
+        if self.round == 0 && self.mode == Mode::Teams {
+            self.assign_teams();
+        }
+        let mut used = [0, 0];
+        if self.round == 0 && self.mode != Mode::Teams && self.choice == "random" {
             self.map = if rand::random() {
                 "momiji"
             } else {
@@ -129,21 +186,30 @@ impl Room {
             };
         }
         self.round += 1;
+        let n = self.players.len();
         self.winner = None;
         for (i, p) in self.players.iter_mut().enumerate() {
             p.reset();
-            p.authority = Authority::spawn(
-                [
-                    0.,
-                    0.,
-                    if (self.round as usize + i) % 2 == 1 {
-                        17.
-                    } else {
-                        -17.
-                    },
-                ],
-                now,
-            );
+            // Separate players sharing a Forma spawn. Rotate FFA slots each round.
+            let slot = if self.mode == Mode::Teams {
+                let slot = p.team + 2 * used[p.team];
+                used[p.team] += 1;
+                slot
+            } else {
+                p.team = i;
+                if self.mode == Mode::Ffa && n > 2 {
+                    (i + self.round as usize - 1) % 4
+                } else {
+                    i
+                }
+            };
+            let side = if self.mode == Mode::Ffa && n > 2 {
+                slot % 2
+            } else {
+                (slot + self.round as usize - 1) % 2
+            };
+            p.start = Authority::start(self.map, side, slot >= 2, n > 2);
+            p.authority = Authority::spawn(p.start, now);
         }
         self.phase("countdown", 3, now);
     }
@@ -173,8 +239,8 @@ impl Room {
         if kind == "latency" {
             if let Some(ms) = v["ms"].as_u64().filter(|ms| *ms <= 60000) {
                 self.players[i].ping = Some(ms);
-                if self.players.len() == 2 {
-                    self.players[1 - i].send(&json!({"type":"latency","id":id,"ms":ms}));
+                for other in self.players.iter().filter(|p| p.id != id) {
+                    other.send(&json!({"type":"latency","id":id,"ms":ms}));
                 }
             }
             return Ok(());
@@ -189,7 +255,7 @@ impl Room {
             return Ok(());
         }
         if kind == "pose" || kind == "shot" {
-            if self.phase != "live" || v["round"] != self.round {
+            if self.players[i].hp == 0 || self.phase != "live" || v["round"] != self.round {
                 return Ok(());
             }
             let Some(index) = v["index"]
@@ -202,58 +268,84 @@ impl Room {
             if !self.free && !self.loadout.contains(&index) && BALANCE[index]["melee"] != true {
                 return Ok(());
             }
+            let (before, tail) = self.players.split_at_mut(i);
+            let (sender, after) = tail.split_first_mut().unwrap();
+            let others = before
+                .iter()
+                .enumerate()
+                .chain(after.iter().enumerate().map(|(j, p)| (j + i + 1, p)))
+                .filter(|(_, p)| p.hp > 0);
             if kind == "pose" {
-                if !valid_pose(v) {
+                if !valid_pose(v, Authority::min_z(self.map)) {
                     return Ok(());
                 }
-                let [sender, other] = self.players.get_disjoint_mut([i, 1 - i]).unwrap();
-                let pose = sender
-                    .authority
-                    .step(v, self.map, now, index, &other.authority);
+                let bodies: Vec<_> = others.map(|(_, p)| &p.authority).collect();
+                let pose = sender.authority.step_many(v, self.map, now, index, &bodies);
                 if pose.is_some() && v["refill"] == true {
                     sender.authority.refill(index, now);
                 }
                 let mut ack = sender.authority.ack(self.round);
                 ack["stock"] = sender.authority.stock(now);
                 sender.send(&ack);
-                if let Some(pose) = pose
-                    && other.tx.capacity() > 8
-                {
-                    other.send(&pose)
+                if let Some(mut pose) = pose {
+                    pose["id"] = json!(id);
+                    for p in &self.players {
+                        if p.id != id && p.tx.capacity() > 8 {
+                            p.send(&pose)
+                        }
+                    }
                 }
                 return Ok(());
             }
-            let [sender, opponent] = self.players.get_disjoint_mut([i, 1 - i]).unwrap();
-            let Some((head, points)) =
-                sender
-                    .authority
-                    .fire(&opponent.authority, v, self.map, now, index, self.third)
+            let targets: Vec<_> = others
+                .filter(|(_, p)| p.team != sender.team)
+                .map(|(j, p)| (j, &p.authority))
+                .collect();
+            let Some(hits) = sender
+                .authority
+                .fire_many(&targets, v, self.map, now, index, self.third)
             else {
                 return Ok(());
             };
-            let absorbed = opponent.shield.min(points);
-            opponent.shield -= absorbed;
-            let hp_damage = opponent.hp.min(points - absorbed);
-            opponent.hp -= hp_damage;
-            let killed = opponent.hp == 0;
-            let hit = json!({
-                "type":"hit", "by":id, "head":head, "killed":killed,
-                "damage":absorbed + hp_damage, "shieldDamage":absorbed,
-                "shieldBroken":absorbed > 0 && opponent.shield == 0,
-                "shield":opponent.shield, "hp":opponent.hp,
-                "sequence":v["sequence"].as_u64()
-            });
-            if killed {
-                self.players[i].score += 1;
+            if hits.is_empty() {
+                return Ok(());
+            }
+            for (j, head, points) in hits {
+                let opponent = &mut self.players[j];
+                let absorbed = opponent.shield.min(points);
+                opponent.shield -= absorbed;
+                let hp_damage = opponent.hp.min(points - absorbed);
+                opponent.hp -= hp_damage;
+                let killed = opponent.hp == 0;
+                let hit = json!({
+                    "type":"hit", "target":opponent.id, "by":id, "head":head, "killed":killed,
+                    "damage":absorbed + hp_damage, "shieldDamage":absorbed,
+                    "shieldBroken":absorbed > 0 && opponent.shield == 0,
+                    "shield":opponent.shield, "hp":opponent.hp,
+                    "sequence":v["sequence"].as_u64()
+                });
+                if killed {
+                    opponent.deaths += 1;
+                    self.players[i].kills += 1;
+                }
+                for p in &self.players {
+                    p.send(&hit)
+                }
+            }
+            let team = self.players[i].team;
+            if self.players.iter().all(|p| p.hp == 0 || p.team == team) {
+                for p in &mut self.players {
+                    if p.team == team {
+                        p.score += 1;
+                    }
+                }
                 self.winner = Some(id.to_owned());
                 if self.players[i].score >= self.goal {
-                    self.phase("finished", 0, now)
+                    self.phase("finished", 0, now);
+                    self.report_result(team);
                 } else {
                     self.phase("break", 3, now)
                 }
-            }
-            for p in &self.players {
-                p.send(&hit)
             }
         } else if kind == "rematch" || kind == "return" {
             // Ignore late clicks from an already closed results panel.
@@ -264,7 +356,7 @@ impl Room {
                 self.lobby();
             } else {
                 self.players[i].rematch = v["ready"].as_bool().ok_or("Ungültige Zusage.")?;
-                if self.players.len() == 2
+                if self.mode.enough(self.players.len())
                     && self
                         .players
                         .iter()
@@ -273,20 +365,66 @@ impl Room {
                     self.round = 0;
                     for p in &mut self.players {
                         p.score = 0;
+                        p.kills = 0;
+                        p.deaths = 0;
                     }
                     self.countdown(now);
                 }
             }
         } else {
             if self.phase != "lobby" {
-                return Err("Das Duell läuft bereits.");
+                return Err("Das Match läuft bereits.");
             }
             match kind {
+                "team" if self.mode == Mode::Teams => {
+                    let team = match v.get("team") {
+                        Some(Value::Null) => None,
+                        Some(t) if t == 0 => Some(0),
+                        Some(t) if t == 1 => Some(1),
+                        _ => return Err("Ungültiges Team."),
+                    };
+                    if self.players[i].preference != team {
+                        if team.is_some()
+                            && self.players.iter().filter(|p| p.preference == team).count() >= 2
+                        {
+                            return Err("Dieses Team ist bereits voll.");
+                        }
+                        self.players[i].preference = team;
+                        self.players[i].ready = false;
+                    }
+                }
                 "ready" => {
                     self.players[i].ready = v["ready"].as_bool().ok_or("Ungültige Zusage.")?
                 }
-                "camera" | "loadout" | "map" | "plan" | "start" if i != 0 => {
-                    return Err("Nur der Host kann das Duell ändern oder starten.");
+                "mode" | "camera" | "loadout" | "map" | "plan" | "start" if i != 0 => {
+                    return Err("Nur der Host kann das Match ändern oder starten.");
+                }
+                "mode" => {
+                    let mode = match v["mode"].as_str() {
+                        Some("1v1") => Mode::Duel,
+                        Some("2v2") => Mode::Teams,
+                        Some("ffa") => Mode::Ffa,
+                        _ => return Err("Ungültiger Modus."),
+                    };
+                    if self.players.len() > mode.capacity() {
+                        return Err("Zu viele Spieler für diesen Modus.");
+                    }
+                    if mode != self.mode {
+                        for p in &mut self.players {
+                            p.preference = None;
+                        }
+                        if mode == Mode::Teams {
+                            self.map = "sirocco";
+                        } else if self.mode == Mode::Teams {
+                            self.map = if self.choice == "random" {
+                                "frostwerk"
+                            } else {
+                                self.choice
+                            };
+                        }
+                        self.mode = mode;
+                        self.lobby();
+                    }
                 }
                 "camera" => {
                     let third = v["third"].as_bool().ok_or("Ungültige Perspektive.")?;
@@ -317,6 +455,7 @@ impl Room {
                         }
                     }
                 }
+                "map" if self.mode == Mode::Teams => return Err("2v2 wird auf Sirocco gespielt."),
                 "map" => {
                     let map = match v["map"].as_str() {
                         Some("frostwerk") => "frostwerk",
@@ -347,10 +486,10 @@ impl Room {
                     }
                 }
                 "start" => {
-                    if self.players.len() != 2
+                    if !self.mode.enough(self.players.len())
                         || !self.players.iter().all(|p| p.ready && p.expires.is_none())
                     {
-                        return Err("Beide müssen bereit sein.");
+                        return Err("Die Party muss vollständig und bereit sein.");
                     }
                     self.countdown(now);
                 }
@@ -361,16 +500,13 @@ impl Room {
         Ok(())
     }
 }
-fn valid_pose(v: &Value) -> bool {
-    [
-        ("x", 16.5),
-        ("z", 21.5),
-        ("y", 12.),
-        ("yaw", 1e6),
-        ("pitch", 1.65),
-    ]
-    .iter()
-    .all(|(k, max)| v[*k].as_f64().is_some_and(|n| n.abs() <= *max))
+fn valid_pose(v: &Value, min_z: f64) -> bool {
+    v["z"]
+        .as_f64()
+        .is_some_and(|z| (min_z - 0.5..=21.5).contains(&z))
+        && [("x", 16.5), ("y", 12.), ("yaw", 1e6), ("pitch", 1.65)]
+            .iter()
+            .all(|(k, max)| v[*k].as_f64().is_some_and(|n| n.abs() <= *max))
         && ["grounded", "slide", "silent", "sneak", "refill"]
             .iter()
             .all(|k| v.get(*k).is_none_or(Value::is_boolean))
@@ -416,10 +552,19 @@ fn leave(rooms: &mut Rooms, code: &str, id: &str) {
 fn request(rooms: &mut Rooms, party: &mut Option<String>, id: &str, tx: &Tx, v: Value) -> Outcome {
     request_in(0, rooms, party, id, tx, v)
 }
-fn request_in(shard: usize, rooms: &mut Rooms, party: &mut Option<String>, id: &str, tx: &Tx, v: Value) -> Outcome {
+fn request_in(
+    shard: usize,
+    rooms: &mut Rooms,
+    party: &mut Option<String>,
+    id: &str,
+    tx: &Tx,
+    v: Value,
+) -> Outcome {
     match v["type"].as_str() {
         Some("ping") => {
-            let _ = tx.try_send(json!({"type":"pong","at":v["at"],"controls":1,"packedInputs":true}).to_string());
+            let _ = tx.try_send(
+                json!({"type":"pong","at":v["at"],"controls":1,"packedInputs":true}).to_string(),
+            );
         }
         Some("leave") => {
             if let Some(code) = party.take() {
@@ -457,10 +602,11 @@ fn request_in(shard: usize, rooms: &mut Rooms, party: &mut Option<String>, id: &
                 v["code"].as_str().unwrap_or("").trim().to_owned()
             };
             let room = rooms.get_mut(&code).ok_or("Party nicht gefunden.")?;
-            if room.players.len() >= 2 {
+            if room.phase != "lobby" || room.players.len() >= room.mode.capacity() {
                 return Err("Die Party ist voll.");
             }
             room.players.push(Player {
+                account: None,
                 ping: None,
                 id: id.to_owned(),
                 name,
@@ -470,6 +616,11 @@ fn request_in(shard: usize, rooms: &mut Rooms, party: &mut Option<String>, id: &
                 hp: 100,
                 shield: 100,
                 score: 0,
+                kills: 0,
+                deaths: 0,
+                start: [0.; 3],
+                preference: None,
+                team: room.players.len(),
                 authority: Authority::spawn([0.; 3], Instant::now()),
                 token: token(),
                 expires: None,
@@ -545,7 +696,7 @@ fn expire(rooms: &mut Rooms, now: Instant) {
         true
     })
 }
-async fn session(mut socket: WebSocket, rooms: Shared) {
+async fn session(mut socket: WebSocket, rooms: Shared, account: Option<String>) {
     let (tx, mut rx) = mpsc::channel::<String>(64);
     let mut party: Option<String> = None;
     let mut id = format!("{:016x}", rand::random::<u64>());
@@ -591,9 +742,25 @@ async fn session(mut socket: WebSocket, rooms: Shared) {
             let Some(p)=locked.get_mut(code).and_then(|r|r.players.iter_mut().find(|p|p.id==id)){
             p.authority.rtt(ms);
         }
+        // Bind a seat and its reconnect token to the authenticated account.
+        let joining=party.is_none() && matches!(v["type"].as_str(),Some("create"|"join"));
+        if let Some(player)=account.as_ref() && party.is_none(){
+            let room=v["code"].as_str().and_then(|code|locked.get(code.trim()));
+            if v["type"]=="join" && room.is_some_and(|r|r.players.iter().any(|p|p.account.as_ref()==Some(player))){
+                let _=tx.try_send(json!({"type":"error","message":"Konto bereits in der Party."}).to_string());
+                continue
+            }
+            if v["type"]=="resume" && !room.is_some_and(|r|r.players.iter().any(|p|p.account.as_ref()==Some(player)&&v["token"]==p.token)){
+                break
+            }
+        }
         let result=if party.is_none()&&v["type"]=="resume"{
             resume(&mut locked,&v,&tx,Instant::now()).map(|(code,old)|{party=Some(code);id=old;})
         }else{request_in(shard,&mut locked,&mut party,&id,&tx,v)};
+        if joining && result.is_ok()
+            && let Some(p)=party.as_ref().and_then(|code|locked.get_mut(code)).and_then(|r|r.players.iter_mut().find(|p|p.id==id)){
+            p.account=account.clone();
+        }
         if let Err(message)=result{
         let _=tx.try_send(json!({"type":"error","message":message}).to_string());
         }
@@ -619,6 +786,23 @@ async fn upgrade(
     headers: axum::http::HeaderMap,
     State((rooms, gate)): State<(Shared, Arc<gate::Gate>)>,
 ) -> axum::response::Response {
+    let account = if let Ok(key) = std::env::var("HOPRIFT_BRIDGE") {
+        let player = headers
+            .get("x-hoprift-player")
+            .and_then(|v| v.to_str().ok());
+        if key.len() < 32
+            || headers
+                .get("x-hoprift-bridge")
+                .and_then(|v| v.to_str().ok())
+                != Some(key.as_str())
+            || player.is_none_or(str::is_empty)
+        {
+            return axum::http::StatusCode::FORBIDDEN.into_response();
+        }
+        player.map(str::to_owned)
+    } else {
+        None
+    };
     let origin = headers.get("origin");
     if origin.is_some_and(|v| v.to_str().is_err())
         || !gate.allows(origin.and_then(|v| v.to_str().ok()))
@@ -632,7 +816,7 @@ async fn upgrade(
         .max_message_size(4096)
         .on_upgrade(move |s| async move {
             let _slot = permit;
-            session(s, rooms).await
+            session(s, rooms, account).await
         })
 }
 #[tokio::main]

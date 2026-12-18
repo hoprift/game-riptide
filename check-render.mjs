@@ -22,7 +22,7 @@ try{
         const {createArena}=await import('/duel.js')
         arena=await createArena(sound)
         moveTo(arena)
-        arena.spawn(1)
+        arena.spawn({you:'a',players:[{id:'a',team:0},{id:'b',team:1,start:[0,0,-17]}]},1)
         player.position.set(0,0,17)
         measure('duel')
         third=true

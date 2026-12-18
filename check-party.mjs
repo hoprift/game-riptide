@@ -155,7 +155,7 @@ try{
   await a.waitForSelector('dialog#lb-modes[open]')
   await shot(a,'100-Modi')
   await a.click('#duel-mode')
-  assert.equal(await a.innerText('#mode strong'),'1 gegen 1')
+  assert.equal(await a.innerText('#mode strong'),'1v1 · 2v2 · FFA')
   await a.click('#play')
   await a.fill('#party-name','Luna')
   await a.click('#party-create')

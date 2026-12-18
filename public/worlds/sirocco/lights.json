@@ -1,0 +1,60 @@
+{
+ "environment": {
+  "preset": "day",
+  "shadows": "high",
+  "fog": {
+   "enabled": true,
+   "density": 0.009
+  },
+  "background": "#74ccef",
+  "fogColor": "#ffe8ce",
+  "fogMode": "exp2",
+  "presetLights": false
+ },
+ "lights": [],
+ "authored": [
+  {
+   "id": "sky",
+   "kind": "hemisphere",
+   "color": "#c3e6ff",
+   "groundColor": "#f6b788",
+   "intensity": 1.75,
+   "position": [
+    0,
+    10,
+    0
+   ],
+   "castShadow": false
+  },
+  {
+   "id": "sun",
+   "kind": "directional",
+   "color": "#fff1d6",
+   "intensity": 2.1,
+   "position": [
+    -32,
+    49,
+    5
+   ],
+   "target": [
+    0,
+    0,
+    -21
+   ],
+   "castShadow": true,
+   "shadow": {
+    "mapSize": 2048,
+    "bias": -0.0002,
+    "normalBias": 0.025,
+    "camera": {
+     "left": -50,
+     "right": 50,
+     "top": 50,
+     "bottom": -50,
+     "near": 0.1,
+     "far": 144
+    }
+   }
+  }
+ ]
+}

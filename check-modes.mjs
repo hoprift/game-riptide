@@ -27,6 +27,6 @@ try{
   await page.setViewportSize({width:390,height:844})
   await check('110-Mobil')
   await page.keyboard.press('Escape')
-  assert.equal(await page.innerText('#mode strong'),'1 gegen 1')
+  assert.equal(await page.innerText('#mode strong'),'1v1 · 2v2 · FFA')
   console.log('Both mode cards, desktop and mobile OK')
 }finally{await browser.close()}

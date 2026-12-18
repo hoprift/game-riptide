@@ -436,3 +436,145 @@ fn hit_direction_damage_sequence_and_ammo_are_server_checked() {
         Some((false, 60))
     );
 }
+
+#[test]
+fn multiplayer_elimination_and_team_scoring() {
+    for mode in ["2v2", "ffa"] {
+        let (mut rooms, code, _rx) = pair();
+        let now = Instant::now();
+        let r = rooms.get_mut(&code).unwrap();
+        let select = json!({"type":"mode","mode":mode});
+        assert!(r.handle(&code, "b", &select, now).is_err());
+        r.handle(&code, "a", &select, now).unwrap();
+        for p in &mut r.players {
+            p.ready = true
+        }
+        if mode == "2v2" {
+            assert!(r.handle(&code, "a", &json!({"type":"start"}), now).is_err());
+        }
+        let (tx, _rx2) = mpsc::channel(128);
+        for id in ["c", "d"] {
+            request(
+                &mut rooms,
+                &mut None,
+                id,
+                &tx,
+                json!({"type":"join","name":id,"code":code}),
+            )
+            .unwrap();
+            if mode == "ffa" {
+                break;
+            }
+        }
+        let r = rooms.get_mut(&code).unwrap();
+        assert!(
+            r.handle(&code, "a", &json!({"type":"mode","mode":"1v1"}), now)
+                .is_err()
+        );
+        if mode == "2v2" {
+            let choose = json!({"type":"team","team":1});
+            for id in ["a", "c"] {
+                r.handle(&code, id, &choose, now).unwrap();
+            }
+            assert!(r.handle(&code, "b", &choose, now).is_err());
+            assert!(!r.players[0].ready);
+        }
+        for p in &mut r.players {
+            p.ready = true
+        }
+        r.handle(&code, "a", &json!({"type":"start"}), now).unwrap();
+        if mode == "2v2" {
+            assert_eq!(
+                r.players.iter().map(|p| p.team).collect::<Vec<_>>(),
+                [1, 0, 1, 0]
+            );
+            assert!(
+                r.handle(&code, "b", &json!({"type":"team","team":null}), now)
+                    .is_err()
+            );
+        }
+        for (i, p) in r.players.iter().enumerate() {
+            assert!(r.players[..i].iter().all(|other| other.start != p.start));
+        }
+        let at = now + Duration::from_secs(3);
+        r.tick(&code, at);
+        let last = r.players.len() - 1;
+        r.players[0].authority = Authority::spawn([0., 0., 17.], at);
+        r.players[1].authority = Authority::spawn([0., 0., 15.5], at);
+        if mode == "2v2" {
+            r.players[2].authority = Authority::spawn([0., 0., 16.2], at);
+        }
+        let pose = json!({"seq":1,"inputs":[],"yaw":0.0,"pitch":-0.30});
+        r.players[0]
+            .authority
+            .step_many(&pose, r.map, at, 4, &[])
+            .unwrap();
+        let fire = |seq| json!({"type":"shot","round":1,"index":4,"sequence":seq,"direction":[0.,-0.30,-0.95394]});
+        r.handle(&code, "a", &fire(1), at).unwrap();
+        assert_eq!(r.phase, "live");
+        assert_eq!(r.players[1].hp, 0);
+        assert_eq!(r.players[2].hp, 100);
+        assert!(r.players.iter().all(|p| p.score == 0));
+        r.players[last].authority = Authority::spawn([0., 0., 15.5], at);
+        r.handle(&code, "a", &fire(2), at + Duration::from_secs(2))
+            .unwrap();
+        assert_eq!(r.phase, "break");
+        assert_eq!(r.players[0].kills, 2);
+        assert_eq!(r.players[0].score, 1);
+        assert_eq!(r.players[2].score, u8::from(mode == "2v2"));
+        assert_eq!(r.players[last].deaths, 1);
+    }
+}
+
+#[test]
+fn automatic_teams_fill_only_vacancies() {
+    let (mut rooms, code, _rx) = pair();
+    let now = Instant::now();
+    rooms
+        .get_mut(&code)
+        .unwrap()
+        .handle(&code, "a", &json!({"type":"mode","mode":"2v2"}), now)
+        .unwrap();
+    let (tx, _rx2) = mpsc::channel(128);
+    for id in ["c", "d"] {
+        request(
+            &mut rooms,
+            &mut None,
+            id,
+            &tx,
+            json!({"type":"join","name":id,"code":code}),
+        )
+        .unwrap();
+    }
+    let r = rooms.get_mut(&code).unwrap();
+    for team in [json!(0), json!(1), Value::Null] {
+        r.handle(&code, "d", &json!({"type":"team","team":team}), now)
+            .unwrap();
+        for _ in 0..20 {
+            r.assign_teams();
+            assert_eq!(r.players.iter().filter(|p| p.team == 0).count(), 2);
+            if !team.is_null() {
+                assert_eq!(team, r.players[3].team)
+            }
+        }
+    }
+}
+
+#[test]
+fn sirocco_is_exclusive_and_restores_previous_map() {
+    let (mut rooms, code, _rx) = pair();
+    let r = rooms.get_mut(&code).unwrap();
+    let now = Instant::now();
+    let map = |m: &str| json!({"type":"map","map":m});
+    let mode = |m: &str| json!({"type":"mode","mode":m});
+    assert!(r.handle(&code, "a", &map("sirocco"), now).is_err());
+    r.handle(&code, "a", &map("momiji"), now).unwrap();
+    r.handle(&code, "a", &mode("2v2"), now).unwrap();
+    assert_eq!(r.map, "sirocco");
+    assert!(r.handle(&code, "a", &map("random"), now).is_err());
+    let pose = json!({"x":2,"z":-58,"y":0,"yaw":3.14,"pitch":0});
+    assert!(valid_pose(&pose, Authority::min_z(r.map)));
+    r.handle(&code, "a", &mode("ffa"), now).unwrap();
+    assert_eq!(r.map, "momiji");
+    assert!(!valid_pose(&pose, Authority::min_z(r.map)));
+}

@@ -12,15 +12,18 @@ export function createMovement(boxes, minZ = -68, fixed, opponent) {
     silent:false, crouch:0, mantle:0, land:0, update, step, restore, snapshot}
   const packet = new Float64Array(64)
   packet[43] = minZ
-  const bounds = boundsBuffer(boxes, opponent ? 6 : 0, fixed)
+  const others=opponent ? [opponent].flat() : []
+  const bounds = boundsBuffer(boxes, others.length*6, fixed)
   function colliders() {
     const data = bounds()
-    if (!opponent) return data
-    if (!opponent.active) return data.subarray(6)
-    // Match Authority::step. Narrower than Kern's 0.6 m mantle threshold.
-    const {x,y,z,crouch} = opponent
-    data.set([x-.28,y,z-.28,x+.28,y+1.8-.62*crouch,z+.28])
-    return data
+    let offset=others.length*6
+    for(let i=others.length-1;i>=0;i--){
+      const {active,x,y,z,crouch}=others[i]
+      if(!active)continue
+      offset-=6
+      data.set([x-.28,y,z-.28,x+.28,y+1.8-.62*crouch,z+.28],offset)
+    }
+    return offset ? data.subarray(offset) : data
   }
 
   function store() {

@@ -32,8 +32,8 @@ function controls(onPlay,onSettings){
           <span>Trainiere allein in der Markthalle.</span>
         </button>
         <button id="duel-mode" data-mode="duel" aria-pressed="false">
-          <small>Frostwerk + Momiji　/　Party</small><strong>1 gegen 1</strong>
-          <span>Wählt eure Karte in der Party.</span>
+          <small>Multiplayer　/　Party</small><strong>1v1 · 2v2 · FFA</strong>
+          <span>Spielt 2v2 auf Sirocco oder wählt 1v1 und FFA.</span>
         </button>
       </div>
     </dialog>`

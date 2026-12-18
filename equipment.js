@@ -3,7 +3,7 @@ import './equipment.css'
 
 export function createEquipment(loadout,settings,apply,resume){
   const storage='riptide.pair.v1'
-  try{loadout.equip(JSON.parse(localStorage.getItem(storage)))}catch{}
+  try{loadout.equip(JSON.parse((globalThis.hopriftStorage??localStorage).getItem(storage)))}catch{}
   const dialog=document.createElement('dialog')
   dialog.id='equipment'
   dialog.className='ui-panel'
@@ -59,8 +59,8 @@ export function createEquipment(loadout,settings,apply,resume){
         button.setAttribute('aria-pressed',String((button.dataset.rule==='free')===room.free))
       }
       rules.querySelector('p').textContent=(room.free
-        ?'Beide können im Duell alle Waffen kaufen.'
-        :'Beide spielen mit diesem Set. Das Kaufmenü bleibt gesperrt.')+
+        ?'Alle können im Match alle Waffen kaufen.'
+        :'Alle spielen mit diesem Set. Das Kaufmenü bleibt gesperrt.')+
         (guest?' Nur der Host kann das Layout ändern.':'')
     }
     for(const card of cards){
@@ -113,7 +113,7 @@ export function createEquipment(loadout,settings,apply,resume){
       const pair=[0,1].map(loadout.modelAt)
       pair[position]=Number(model)
       if(!loadout.equip(pair))return
-      try{localStorage.setItem(storage,JSON.stringify(pair))}catch{}
+      try{(globalThis.hopriftStorage??localStorage).setItem(storage,JSON.stringify(pair))}catch{}
       apply(settings.value)
       render()
     }
