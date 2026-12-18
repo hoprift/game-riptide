@@ -11,7 +11,7 @@ function endpoint(){
 export function createParty({stock,prepare,round,exit,pose,hit,phase,emote,equipment}){
   let socket,state,pinger,timeout,retry,attempt=0,deadline=0,backoff=300,latency=0,lastResponse
   const prediction=createPrediction(),shots=[]
-  let refill,stockAfter=0,access=''
+  let refill,stockAfter=0
   function clearMotion(){
     prediction.reset()
     refill=undefined
@@ -20,7 +20,6 @@ export function createParty({stock,prepare,round,exit,pose,hit,phase,emote,equip
   }
   const playing=()=>state&&state.phase!=='lobby'
   function reset(error){
-    access=''
     attempt++
     clearMotion()
     clearTimeout(retry)
@@ -78,12 +77,11 @@ export function createParty({stock,prepare,round,exit,pose,hit,phase,emote,equip
         if(other)other.ping=message.ms
         break
       }
-      case 'denied':reset('Testpasswort fehlt oder ist falsch.');break
       case 'left':reset();break
       case 'error':if(deadline)reset(message.message);else ui.error(message.message);break
     }
   }
-  async function send(data,key=''){
+  async function send(data){
     if(socket?.readyState===WebSocket.OPEN)return transmit(data)
     if(!['create','join'].includes(data.type)||socket)return
     const token=++attempt
@@ -93,7 +91,6 @@ export function createParty({stock,prepare,round,exit,pose,hit,phase,emote,equip
       return
     }
     if(token!==attempt)return
-    access=key
     connect(data)
   }
   function recover(ws){
@@ -125,10 +122,7 @@ export function createParty({stock,prepare,round,exit,pose,hit,phase,emote,equip
     ws.onopen=()=>{
       if(socket!==ws)return
       lastResponse=performance.now()
-      if(access){
-        if(!ws.url.startsWith('wss:')&&!['localhost','127.0.0.1','[::1]'].includes(new URL(ws.url).hostname))return reset('Testzugang benötigt WSS.')
-        transmit({type:'access',key:access})
-      }
+      if(!ws.url.startsWith('wss:')&&!['localhost','127.0.0.1','[::1]'].includes(new URL(ws.url).hostname))return reset('Online-Duelle benötigen WSS.')
       transmit(data)
       const ping=()=>{
         if(performance.now()-lastResponse>9000)return recover(ws)

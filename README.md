@@ -77,11 +77,11 @@ In the party room, the host opens **Loadout** (*Waffenlayout*) to choose a share
 
 Deploy the client and party server from the same repository.
 
-1. **Party server** – Run a single instance using the [Dockerfile](backend/Dockerfile) in `backend/`. The server reads `PORT` and defaults to `8790`. Use `/health` for health checks.
+1. **Party server** – Run a single instance using the [Dockerfile](backend/Dockerfile) in `backend/`. The server reads `PORT` and defaults to `8790`. Use `/health` for health checks. Set `BIND_HOST=0.0.0.0` for external traffic and `RIPTIDE_ORIGIN` to the exact HTTPS origin of the game without a trailing slash. Players join by code or link without a test password.
 2. **Web client** – Run `npm ci` and `npm run build` from the project root. Serve the contents of `dist/`.
 3. **WebSocket connection** – Proxy `/party-ws` on the client’s origin to the Rust server, or set `VITE_PARTY_URL` to the public WebSocket URL, such as `wss://party.example.com/party-ws`, before building the client. Rebuild after changing the variable.
 
-Riptide is designed for private matches. The browser handles movement and collision detection. The server tracks rounds, health and scores in memory. Restarting it ends all active parties.
+Riptide is designed for private matches. The browser predicts movement and the server validates movement and hits. The server tracks rounds, health and scores in memory. Restarting it ends all active parties.
 
 ## Development
 

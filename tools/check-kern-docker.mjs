@@ -4,14 +4,12 @@ import {setTimeout as delay} from 'node:timers/promises'
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
 import {WebSocket} from 'ws'
-import {randomBytes} from 'node:crypto'
 import {createServer} from 'vite'
 import {spawn} from 'node:child_process'
 const origin='http://127.0.0.1:5219'
-const key=randomBytes(24).toString('hex')
 
-const docker=(...args)=>execFileSync('docker',args,{encoding:'utf8',timeout:30000,env:{...process.env,RIPTIDE_ACCESS:key}}).trim()
-const id=docker('run','--rm','-d','-p','127.0.0.1::19890','-e','PORT=19890','-e','RIPTIDE_ACCESS','-e','RIPTIDE_ORIGIN='+origin,'riptide-kern:phase57')
+const docker=(...args)=>execFileSync('docker',args,{encoding:'utf8',timeout:30000}).trim()
+const id=docker('run','--rm','-d','-p','127.0.0.1::19890','-e','PORT=19890','-e','RIPTIDE_ORIGIN='+origin,'riptide-kern:phase57')
 const sockets=[]
 async function until(predicate){
   const deadline=Date.now()+10000
@@ -39,7 +37,6 @@ try{
       client[m.type]=m
     }
     await once(ws,'open',{signal:AbortSignal.timeout(5000)})
-    client.send({type:'access',key})
     client.send(first)
     await until(()=>client.state||client.error)
     assert.equal(client.error,undefined)
@@ -49,11 +46,7 @@ try{
   const wrong=new WebSocket(url,{origin:'https://wrong.invalid'})
   const [response]=await once(wrong,'error',{signal:AbortSignal.timeout(4000)})
   assert.match(response.message,/403/)
-  const denied=new WebSocket(url,{origin})
-  await once(denied,'open')
-  denied.send(JSON.stringify({type:'access',key:'not-the-test-key'}))
-  assert.equal(JSON.parse((await once(denied,'message',{signal:AbortSignal.timeout(4000)}))[0]).type,'denied')
-  console.log('Fremde Origin und falsches Passwort abgewiesen')
+  console.log('Fremde Origin abgewiesen')
   const a=await connect({type:'create',name:'A'})
   const {code}=a.state
   const b=await connect({type:'join',code,name:'B'})
@@ -116,7 +109,7 @@ try{
     try{
       await vite.listen()
       const child=spawn(process.execPath,['check-party.mjs'],{stdio:'inherit',
-        env:{...process.env,RIPTIDE_ACCESS:key,SHOOTER_TEST_URL:origin+'/'}})
+        env:{...process.env,SHOOTER_TEST_URL:origin+'/'}})
       const [code]=await once(child,'exit')
       assert.equal(code,0)
     }finally{await vite.close()}

@@ -410,7 +410,6 @@ fn leave(rooms: &mut Rooms, code: &str, id: &str) {
 }
 fn request(rooms: &mut Rooms, party: &mut Option<String>, id: &str, tx: &Tx, v: Value) -> Outcome {
     match v["type"].as_str() {
-        Some("access") => {}
         Some("ping") => {
             let _ = tx.try_send(json!({"type":"pong","at":v["at"]}).to_string());
         }
@@ -614,11 +613,7 @@ async fn upgrade(
     }
     ws.max_frame_size(4096)
         .max_message_size(4096)
-        .on_upgrade(move |mut s| async move {
-            if gate.admit(&mut s).await {
-                session(s, rooms).await
-            }
-        })
+        .on_upgrade(move |s| session(s, rooms))
 }
 #[tokio::main]
 async fn main() {
@@ -633,12 +628,7 @@ async fn main() {
         }
     });
     let host = std::env::var("BIND_HOST").unwrap_or_else(|_| "127.0.0.1".into());
-    let gate = gate::Gate::new(
-        &host,
-        std::env::var("RIPTIDE_ACCESS").ok(),
-        std::env::var("RIPTIDE_ORIGIN").ok(),
-    )
-    .expect("Duellzugang");
+    let gate = gate::Gate::new(&host, std::env::var("RIPTIDE_ORIGIN").ok()).expect("Duellzugang");
     let app = Router::new()
         .route("/health", get(|| async { "ok" }))
         .route("/party-ws", get(upgrade))

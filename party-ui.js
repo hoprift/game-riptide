@@ -41,7 +41,6 @@ export function createPartyUI({send,leave,equipment}){
       <div class="pt-fields">
         ${map}
         <label>Spielername<input id="party-name" maxlength="16" placeholder="Dein Name" autocomplete="nickname" autofocus></label>
-        <label>Testpasswort<input id="party-access" type="password" maxlength="128" placeholder="Nur für geschlossene Tests" autocomplete="off"></label>
         <label>Party-Code<input id="party-code" placeholder="Optional" autocomplete="off" spellcheck="false"></label>
         <div id="party-status" role="status"></div>
       </div>
@@ -147,8 +146,7 @@ export function createPartyUI({send,leave,equipment}){
     try{localStorage.setItem('riptide.name',name.value.trim())}catch{}
     pending=true
     entry()
-    send({type,name:name.value.trim(),...(type==='join'?{code:code.value}:{})},$('party-access').value)
-    $('party-access').value=''
+    send({type,name:name.value.trim(),...(type==='join'?{code:code.value}:{})})
   }
   $('party').onclick=()=>open()
   $('party-close').onclick=close
@@ -302,7 +300,6 @@ export function createPartyUI({send,leave,equipment}){
     if(entering)rematch.focus({preventScroll:true})
   }
   function clear(){
-    $('party-access').value=''
     equipment.closeParty()
     resetDamage()
     pending=false
