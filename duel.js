@@ -129,5 +129,5 @@ export async function createArena(sound,map='frostwerk'){
   }
   // dispose: frees the map (Forma world, runtime effects, its collision boxes); the game keeps both arenas loaded.
   const dispose=()=>animateYard.dispose?.()
-  return {get formaWorld(){return animateYard.world},get scenery(){return animateYard.world.root},map,minZ:animateYard.minZ??-21,scene,boxes,opponents,find,visibility,materialAt,targets,discs:[],spawn,receive,update,removeOpponent,dispose}
+  return {renderWorld:animateYard.renderWorld,get scenery(){return animateYard.world.root},map,minZ:animateYard.minZ??-21,scene,boxes,opponents,find,visibility,materialAt,targets,discs:[],spawn,receive,update,removeOpponent,dispose}
 }

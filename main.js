@@ -56,7 +56,7 @@ const fill=new T.DirectionalLight(0xfff4db,2.1)
 fill.position.set(-2,4,1)
 hands.add(fill,new T.HemisphereLight(0xeafaff,0xd7b5a3,1.8))
 const graphics=createGraphics(renderer,hands)
-const {sun,boxes,discs,stations,visibility,world:rangeWorld}=await createMap(scene)
+const {sun,boxes,discs,stations,visibility,world:rangeWorld,renderWorld}=await createMap(scene)
 const sunOffset=sun.position.z-sun.target.position.z
 let player=createMovement(boxes)
 const avatar=createAvatar(), sound=createAudio(),hud=createHUD()
@@ -172,7 +172,7 @@ const equipment=createEquipment(loadout,settings,config=>{
 },resumeGame)
 configure(settings.value)
 options.onclick=()=>settings.open()
-const solo={formaWorld:rangeWorld,scenery:rangeWorld.root,scene,boxes,visibility,targets,discs}
+const solo={renderWorld,scenery:rangeWorld.root,scene,boxes,visibility,targets,discs}
 let world=solo,arena,loading
 const thirdPerson=()=>world===solo?third:party.state?.third===true
 const arenas={}
@@ -635,7 +635,7 @@ function animate(dt,drawFrame){
   hitEffects.update(dt,camera)
   chips.update(dt,scale,camera.position)
   if(!drawFrame)return
-  world.formaWorld?.update(camera,time)
+  world.renderWorld?.(camera,time)
   const focal=innerHeight/(2*Math.tan(camera.fov*Math.PI/360))
   scoreboard.update(world===solo?null:party.state,kills)
   const radius=Math.tan(angle)*focal
