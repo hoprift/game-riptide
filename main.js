@@ -148,12 +148,23 @@ const settings=createSettings(configure,()=>{
   const trigger=started?options:document.querySelector('#options')
   trigger.focus()
 })
-const lobby=createLobby(renderer,resumeGame,()=>settings.open(),toggleDance)
+const lobby=createLobby(renderer,resumeGame,()=>settings.open(),()=>{
+  if(canEmote())wheel.open(null)
+})
+const wheelPanel=document.querySelector('#emote-wheel')
+wheelPanel.addEventListener('click',event=>{
+  if(!wheel.picking)return
+  const item=event.target.closest('.ew-item')
+  const center=event.target.closest('.ew-center')
+  wheel.cancel()
+  if(item)chooseEmote(Number(item.dataset.emote))
+  else if(center&&danceStart!==null)toggleDance()
+})
 const emoteButton=document.querySelector('#emote')
 let buttonTimer
 emoteButton.addEventListener('pointerdown',event=>{
   if(event.button!==0||!canEmote()||wheel.active)return
-  // A click remains a dance shortcut. Holding opens the same wheel as T.
+  // Hold and drag remains available alongside click-to-pick.
   const pointer=event.pointerId
   emoteButton.setPointerCapture(pointer)
   buttonTimer=setTimeout(()=>{
@@ -437,7 +448,8 @@ function input(code,down,e){
   }
   const action=settings.action(code)
   if(wheel.active){
-    if(action==='KeyT'){
+    if(wheel.picking&&e.type.startsWith('mouse'))return
+    if(action==='KeyT'&&!wheel.picking){
       e.preventDefault()
       if(!down){
         const id=wheel.release()

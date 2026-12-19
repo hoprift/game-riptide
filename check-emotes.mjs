@@ -9,7 +9,7 @@ try{
   await p.route('**/main.js*',async r=>{
     const response=await r.fetch()
     await r.fulfill({response,body:await response.text()+'\n'+`
-      window.check={get third(){return third},get shown(){return avatar.root.visible},get inspecting(){return inspectStart!==null},
+      window.check={get emoteId(){return emoteId},get third(){return third},get shown(){return avatar.root.visible},get inspecting(){return inspectStart!==null},
         get drawn(){return loadout.draw===1},get ammo(){return loadout.ammo},get dance(){return danceStart!=null},
         center(){yaw=pitch=0;recoil.reset()},
         testDry(){
@@ -25,10 +25,16 @@ try{
   const shot=name=>p.screenshot({path:'progress/'+name+'.jpg',quality:94})
   await p.goto('http://127.0.0.1:5218/')
   await p.click('#emote')
-  await p.waitForSelector('#emote[aria-pressed=true]')
+  for(const id of [1,2,3,4,0]){
+    await p.click('[data-emote="'+id+'"] text')
+    await p.waitForSelector('#emote[aria-pressed=true]')
+    assert.equal(await p.evaluate(()=>check.emoteId),id)
+    if(id!==0)await p.click('#emote')
+  }
   await p.waitForTimeout(500)
   await shot('104-Emote')
   await p.click('#emote')
+  await p.click('.ew-center')
   await p.click('#options')
   await p.click('[data-tab="4"]')
   await p.locator('[name=volShots]').press('ArrowLeft')

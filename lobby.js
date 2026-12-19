@@ -10,7 +10,7 @@ function controls(onPlay,onSettings){
   el.id='lobby'
   el.innerHTML=`
     <header><h1>RIPTIDE</h1>
-      <button class="ui-button ui-secondary" id="emote" title="Klicken zum Tanzen · Halten für das Emote-Rad" aria-label="Emote" aria-pressed="false">${svg('<circle cx="13" cy="4" r="2"/><path d="m3 8 6 2 6-2 5-5M12 9l-2 6-6 6m6-6 6 1 4 5"/>',22)}<span>Emote</span></button>
+      <button class="ui-button ui-secondary" id="emote" title="Emote-Rad öffnen" aria-label="Emote" aria-pressed="false">${svg('<circle cx="13" cy="4" r="2"/><path d="m3 8 6 2 6-2 5-5M12 9l-2 6-6 6m6-6 6 1 4 5"/>',22)}<span>Emotes</span></button>
       <button class="ui-button ui-secondary ui-icon" id="options" aria-label="Einstellungen" title="Einstellungen">${svg('<path d="m9.5 3 .55-1h3.9l.55 1 .35 1.65 1.65.95 2.45-.77 1.98 3.42-1.82 1.8v3.9l1.82 1.8-1.98 3.42-2.45-.77-1.65.95-.85 2.65h-4l-.85-2.65-1.65-.95-2.45.77-1.98-3.42 1.82-1.8v-3.9l-1.82-1.8 1.98-3.42 2.45.77 1.65-.95Z"/><circle cx="12" cy="12" r="3.3"/>',25)}</button>
     </header>
     <nav aria-label="Modusauswahl">

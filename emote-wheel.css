@@ -13,7 +13,8 @@
 #emote-wheel .ew-selected>path{fill:var(--ui-mint);stroke:#cefff5}
 #emote-wheel .ew-title{font:var(--ui-display);font-size:21px}
 #emote-wheel .ew-key{font:700 13px var(--ui-font);color:var(--ui-muted)}
-#emote-wheel .ew-dot{fill:var(--ui-orange);stroke:var(--ui-ink);stroke-width:2}
+#emote-wheel[data-picker] :is(.ew-item,.ew-center){cursor:pointer}
+#emote-wheel .ew-dot{pointer-events:none;fill:var(--ui-orange);stroke:var(--ui-ink);stroke-width:2}
 #emote-wheel span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(prefers-reduced-motion:no-preference){
   #emote-wheel:not([hidden]) svg{animation:wheel-in .12s ease-out}

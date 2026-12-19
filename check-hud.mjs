@@ -47,10 +47,12 @@ try{
   ws.onopen=()=>{send({type:'join',name:'Mika',code});send({type:'latency',ms:37});send({type:'ready',ready:true})}
   await p.waitForSelector('#lobby[data-party-size="2"]')
   await p.click('#emote')
+  await p.click('[data-emote="1"] text')
   send({type:'emote',on:true})
   await p.waitForTimeout(600)
   await p.screenshot({path:'progress/108-Party.jpg',quality:94})
   await p.click('#emote')
+  await p.click('.ew-center')
   for(let i=0;i<20&&dances.length<2;i++)await p.waitForTimeout(100)
   assert.deepEqual(dances,[true,false])
   console.log('Party emote relay OK')

@@ -21,7 +21,7 @@ function item(name,i){
   const point=(r,a)=>[Math.sin(a)*r,-Math.cos(a)*r].join(' ')
   const wedge=(r,sign)=>point(r,sign*(sector/2-2/r))
   const path='M'+wedge(216,-1)+' A216 216 0 0 1 '+wedge(216,1)+' L'+wedge(77,1)+' A77 77 0 0 0 '+wedge(77,-1)+' Z'
-  return '<g class="ew-item"><path d="'+path+'" transform="rotate('+angle*180/Math.PI+')"/>'+
+  return '<g class="ew-item" data-emote="'+i+'"><path d="'+path+'" transform="rotate('+angle*180/Math.PI+')"/>'+
     '<g transform="translate('+point(147,angle)+')"><g transform="translate(0 -11)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none">'+
     '<circle cx="'+x+'" cy="'+y+'" r="6" fill="currentColor"/><path d="'+limbs+'" stroke-width="7"/>'+
     '<path d="'+torso+'" stroke-width="13"/><path d="'+accent+'" stroke-width="2.4"/></g>'+
@@ -34,8 +34,8 @@ export function createEmoteWheel(){
   panel.hidden=true
   panel.innerHTML='<svg aria-hidden="true" viewBox="-224 -224 448 448">'+
     EMOTES.map(item).join('')+
-    '<circle r="73" fill="var(--ui-ink)"/><text class="ew-title" y="-6">EMOTES</text>'+
-    '<text class="ew-key" y="19"/><circle class="ew-dot" r="5"/></svg>'+
+    '<g class="ew-center"><circle r="73" fill="var(--ui-ink)"/><text class="ew-title" y="-6">EMOTES</text>'+
+    '<text class="ew-key" y="19"/></g><circle class="ew-dot" r="5"/></svg>'+
     '<span role="status" aria-live="polite"></span>'
   document.body.append(panel)
   const svg=panel.querySelector('svg'),items=panel.querySelectorAll('.ew-item')
@@ -47,13 +47,16 @@ export function createEmoteWheel(){
     selected=index
     if(index!==null)items[index].classList.add('ew-selected')
     title.textContent=index===null?'EMOTES':EMOTES[index].toUpperCase()
-    hint.textContent=index===null?'Maus bewegen':key+' loslassen'
+    if(key===null){
+      hint.textContent=index!==null?'Anklicken':document.body.classList.contains('emoting')?'Stoppen':'Auswählen'
+    }else hint.textContent=index===null?'Maus bewegen':key+' loslassen'
     status.textContent=title.textContent+' · '+hint.textContent
     dot.style.visibility=index===null?'hidden':'visible'
   }
   function open(label='T'){
     if(!panel.hidden)return
-    key=label.length>7?'Taste':label
+    key=label===null?null:label.length>7?'Taste':label
+    if(key===null)panel.setAttribute('data-picker','')
     panel.hidden=false
     x=y=0
     select(null)
@@ -74,12 +77,13 @@ export function createEmoteWheel(){
     if(!Number.isFinite(distance)){x=y=0;select(null);return}
     const limit=box.width*.34
     if(distance>limit){x*=limit/distance;y*=limit/distance}
-    const next=emoteAt(x,y,locked?Math.min(32,box.width*.1):box.width*75/448)
+    const next=key===null&&distance>box.width*216/448?null:emoteAt(x,y,locked?Math.min(32,box.width*.1):box.width*75/448)
     if(next!==selected)select(next)
     if(next!==null)dot.setAttribute('transform','translate('+x*68/Math.hypot(x,y)+' '+y*68/Math.hypot(x,y)+')')
   }
   function cancel(){
     panel.hidden=true
+    if(key===null)panel.removeAttribute('data-picker')
     status.textContent=''
     if(selected!==null)items[selected].classList.remove('ew-selected')
     selected=null
@@ -89,5 +93,5 @@ export function createEmoteWheel(){
     cancel()
     return choice
   }
-  return {open,move,release,cancel,get active(){return !panel.hidden}}
+  return {open,move,release,cancel,get picking(){return !panel.hidden&&key===null},get active(){return !panel.hidden}}
 }
