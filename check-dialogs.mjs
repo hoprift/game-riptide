@@ -60,19 +60,33 @@ try{
     await press('b')
     await page.waitForSelector('#equipment[open]')
     assert.equal(await page.locator('#equipment img').count(),0)
-    assert.equal(await page.locator('.eq-profile').evaluateAll(nodes=>nodes.filter(n=>getComputedStyle(n).maskImage!=='none').length),5)
+    assert.equal(await page.locator('.eq-profile').evaluateAll(nodes=>nodes.filter(n=>getComputedStyle(n).maskImage!=='none').length),12)
     assert.equal(await page.locator('#equipment [aria-pressed=true]').count(),2)
     if(close==='Escape'){
       await page.mouse.move(20,20)
       await page.waitForTimeout(300)
       assert.equal(await page.locator('#equipment footer, [data-apply]').count(),0)
       await shot('76-Kaufmenue')
+      await page.hover('#equipment [data-model="7"]')
+      assert.equal(await page.textContent('.eq-heading strong'),'MK14')
+      await page.mouse.move(20,20)
+      assert.equal(await page.textContent('.eq-heading strong'),'AK-47')
+      for(const [width,height] of [[390,844],[844,390],[1200,750]]){
+        await page.setViewportSize({width,height})
+        assert.ok(await page.locator('#equipment').evaluate(el=>el.scrollWidth<=el.clientWidth),String(width))
+      }
     }
     await page.click('[data-model="3"]')
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage['riptide.pair.v1'])[0]),3)
-    if(close==='X')await page.click('[data-cancel]')
+    if(close==='Escape'){
+      await page.keyboard.down('Escape')
+      assert.ok(await page.isHidden('#equipment'))
+      assert.ok(await page.isHidden('#start'))
+      await page.keyboard.up('Escape')
+    }else if(close==='X')await page.click('[data-cancel]')
     else await press(close)
     await playing()
+    assert.ok(await page.isHidden('#start'))
     assert.equal(await page.locator('.rt-active span').getAttribute('aria-label'),'Sniper')
   }
   console.log('Instant purchases persist on Escape, X and B OK')

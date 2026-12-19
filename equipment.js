@@ -11,12 +11,12 @@ export function createEquipment(loadout,settings,apply,resume){
   dialog.setAttribute('aria-labelledby','eq-title')
   dialog.innerHTML=`
     <header class="ui-dialog-header">
+      <i aria-hidden="true"></i>
       <h2 class="ui-title" id="eq-title" tabindex="-1" autofocus>Kaufmenü</h2>
-      <button class="ui-button ui-ghost ui-icon" data-cancel aria-label="Schließen">
+      <button class="ui-button ui-ghost" data-cancel aria-label="Schließen">Esc
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>
       </button>
     </header>
-    <div class="eq-content">
     <div class="eq-rules" hidden>
       <div role="group" aria-label="Kaufregel">
         <button data-rule="fixed">Festes Set</button>
@@ -24,14 +24,21 @@ export function createEquipment(loadout,settings,apply,resume){
       </div>
       <p></p>
     </div>
+    <div class="eq-content">
+    <div class="eq-stage" aria-live="polite">
+      <div class="eq-heading"><span class="ui-label"></span><strong></strong></div>
+      <div class="eq-orbit"><div class="eq-weapon"></div></div>
+      <div class="eq-status"></div>
+      <dl></dl>
+    </div>
     ${choices.map((list,slot)=>`
       <section aria-labelledby="eq-group-${slot}">
-        <h3 id="eq-group-${slot}" class="ui-label">Slot 0${slot+1} <span>${slot?'Sekundärwaffe':'Primärwaffe'}</span></h3>
+        <h3 id="eq-group-${slot}" class="ui-label"><b>0${slot+1}</b> ${slot?'Sekundärwaffe':'Primärwaffe'}</h3>
         <div class="eq-grid">${list.map(i=>`
           <button data-model="${i}" data-position="${slot}">
             <span class="eq-profile" aria-hidden="true"></span>
-            <strong>${catalog[i].name}</strong>
-            <small>${catalog[i].max} Schuss</small>
+            <span><strong>${catalog[i].name}</strong>
+            <small>${catalog[i].max} Schuss</small></span>
           </button>`).join('')}</div>
       </section>`).join('')}
     </div>`
@@ -39,6 +46,34 @@ export function createEquipment(loadout,settings,apply,resume){
 
   const cards=[...dialog.querySelectorAll('[data-model]')]
   const rules=dialog.querySelector('.eq-rules')
+  const stage=dialog.querySelector('.eq-stage')
+  const weapon=stage.querySelector('.eq-weapon')
+  const status=stage.querySelector('.eq-status')
+  let preview
+  function inspect(card){
+    if(card!==preview){
+      preview=card
+      const item=catalog[card.dataset.model]
+      stage.querySelector('.ui-label').textContent=item.type
+      stage.querySelector('strong').textContent=item.name
+      weapon.style.backgroundImage=card.style.getPropertyValue('--profile')
+      stage.querySelector('dl').innerHTML=[
+        ['Schaden',item.pulses?item.pulses+' × '+item.body:item.body],
+        ['Magazin',item.max],
+        ['Nachladen',item.reload.toLocaleString('de-DE')+' s']
+      ].map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        weapon.animate([{opacity:0,translate:'-7% 4%',scale:'.92'},{opacity:1,translate:'0 0',scale:'1'}],{duration:210,easing:'ease-out'})
+    }
+    status.textContent=card.getAttribute('aria-pressed')==='true'?'✓ Ausgerüstet':card.disabled?'Vorschau':'Zum Ausrüsten klicken'
+  }
+  for(const card of cards){
+    card.onpointerenter=card.onfocus=()=>inspect(card)
+    card.onpointerleave=()=>{
+      const selected=card.closest('section').querySelector('[aria-pressed=true]')
+      if(selected)inspect(selected)
+    }
+  }
   let room,send,personal
   dialog.useFixed=pair=>{
     personal=[0,1].map(loadout.modelAt)
@@ -67,9 +102,10 @@ export function createEquipment(loadout,settings,apply,resume){
     for(const card of cards){
       const {model,position}=card.dataset
       card.disabled=Boolean(guest)
-      const selected=room?(!room.free&&room.loadout[position]===Number(model)):loadout.modelAt(position)===Number(model)
+      const selected=room?(!room.free&&room.loadout[position]===Number(model)):loadout.modelAt(Number(position))===Number(model)
       card.setAttribute('aria-pressed',String(selected))
     }
+    inspect(preview??cards.find(card=>card.getAttribute('aria-pressed')==='true')??cards[0])
   }
   dialog.showParty=(state,transmit)=>{
     send=transmit
@@ -79,6 +115,7 @@ export function createEquipment(loadout,settings,apply,resume){
   dialog.closeParty=()=>{if(room){dialog.close();room=send=null}}
   dialog.showLoadout=state=>{
     room=state
+    preview=null
     for(const card of cards){
       const i=card.dataset.model
       card.style.setProperty('--profile','url("/live/look-'+i+'-'+settings.value.variants[i]+'.png")')
@@ -86,17 +123,18 @@ export function createEquipment(loadout,settings,apply,resume){
     render()
     dialog.showModal()
   }
-  dialog.dismiss=()=>{
+  dialog.dismiss=(escape=false)=>{
     if(!dialog.open)return
     if(room)return dialog.closeParty()
     dialog.close()
-    resume()
+    resume(escape)
   }
   dialog.oncancel=e=>{e.preventDefault();dialog.dismiss()}
   dialog.onclick=e=>{
     const button=e.target.closest('button')
     if(!button)return
     if(button.hasAttribute('data-cancel'))return dialog.dismiss()
+    if(button.hasAttribute('data-model'))inspect(button)
     if(room){
       if(room.host!==room.you)return
       const pair=[...room.loadout]
@@ -110,7 +148,7 @@ export function createEquipment(loadout,settings,apply,resume){
     }
     if(button.hasAttribute('data-model')){
       const {position,model}=button.dataset
-      if(loadout.modelAt(position)===Number(model))return
+      if(loadout.modelAt(Number(position))===Number(model))return
       const pair=[0,1].map(loadout.modelAt)
       pair[position]=Number(model)
       if(!loadout.equip(pair))return

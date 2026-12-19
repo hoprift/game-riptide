@@ -161,13 +161,19 @@ document.addEventListener('click',event=>{
   const control=event.target.closest('button:enabled')
   if(control&&(!control.hasAttribute('data-model')||!started))sound.play('ui')
 },true)
+let recaptureOnEscapeUp=false
 const equipment=createEquipment(loadout,settings,config=>{
   sound.play('purchase')
   volley.cancel()
   fire=cooldown=aim=0
   recoil.reset()
   configure(config)
-},resumeGame)
+},escape=>{
+  if(!escape)return resumeGame()
+  // Recapturing on Escape keydown can immediately release the new lock.
+  recaptureOnEscapeUp=true
+  setPlaying(true)
+})
 configure(settings.value)
 options.onclick=()=>settings.open()
 const solo={renderWorld,scenery:rangeWorld.root,scene,boxes,visibility,targets,discs}
@@ -325,6 +331,7 @@ async function resumeGame(){
 }
 document.addEventListener('pointerlockchange',()=>setPlaying(document.pointerLockElement===canvas))
 function setPlaying(playing){
+  if(!playing)recaptureOnEscapeUp=false
   if(!playing)scoreboard.show(false)
   if(!playing)inspectStart=null
   if(playing)sound.lobbyMusic(false)
@@ -359,6 +366,16 @@ function pauseGame(){
 }
 addEventListener('blur',()=>{if(active)pauseGame()})
 function input(code,down,e){
+  if(code==='Escape'&&!down&&recaptureOnEscapeUp){
+    recaptureOnEscapeUp=false
+    if(active&&!document.pointerLockElement)resumeGame()
+    return
+  }
+  if(code==='Escape'&&equipment.open){
+    e.preventDefault()
+    if(down&&!e.repeat)equipment.dismiss(true)
+    return
+  }
   const action=settings.action(code)
   if(action==='Tab'&&started&&active&&!settings.isOpen&&!equipment.open){
     e.preventDefault()
