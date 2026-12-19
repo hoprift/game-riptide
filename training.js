@@ -1,3 +1,4 @@
+import * as formaMotion from './forma-motion/presentation.js'
 import {uploadInstances} from './feedback.js'
 import {presentationClock} from '@kern/runtime'
 import {shooter_training} from './kern.js'
@@ -147,8 +148,7 @@ export function updateTargets(targets,dt,time,player,burst,constrained=false,det
       else if(d2>(14*detail)**2)t.renderNear=false
       bot.root.rotation.y=data[n+4]
       if(animate||data[n+5]){
-        badge.rotation.y=time*2
-        badge.position.y=2.07+.05*Math.sin(time*4+i)
+        formaMotion.targetBadge(badge,time,i)
       }
     }
     n+=6

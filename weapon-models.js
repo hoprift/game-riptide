@@ -2,7 +2,7 @@ import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {palettes} from './variants.js'
 const ink=0x20232a,rubber=0x343941,steel=0x525a63
-const smooth=T.MathUtils.smoothstep
+import {magazine,cylinder,barrels} from './forma-media/reload.js'
 function group(parent,x=0,y=0,z=0){
   const g=new T.Group()
   parent.add(g)
@@ -49,11 +49,7 @@ function famas(root,olive=palettes[10][0]){
   const m=parts(mag)
   m.profile(ink,8,[[-5,1],[-4,-12],[6,-12],[5,1]])
   m.block(rubber,1,-12,11,2,9)
-  return t=>{
-    const f=smooth(t,1.94,2.38)-smooth(t,2.43,2.76)
-    mag.position.y=1-19*f
-    mag.rotation.z=f*.25
-  }
+  return magazine(mag)
 }
 function magnum(root,wood=palettes[11][0]){
   const {block,profile,tube}=parts(root)
@@ -78,12 +74,7 @@ function magnum(root,wood=palettes[11][0]){
     d.tube(rubber,-.6,5.55*Math.cos(a),1.08,7,5.55*Math.sin(a))
     d.tube(0xb29a73,6,3.8*Math.cos(a),1.3,.4,3.8*Math.sin(a))
   }
-  return (t,rotation)=>{
-    const f=smooth(t,1.89,2.1)-smooth(t,3.18,3.36)
-    drum.position.z=12*f
-    drum.position.y=8-5*f
-    drum.rotation.x=(rotation??(smooth(t,.4,.46)+smooth(t,1.14,1.2))*Math.PI/3)+Math.PI*2*smooth(t,2.96,3.22)
-  }
+  return cylinder(drum)
 }
 function double(root,wood=palettes[12][0]){
   const {profile,block}=parts(root)
@@ -110,16 +101,6 @@ function double(root,wood=palettes[12][0]){
     shell.name='shell'+shells.length
     shells.push(shell)
   }
-  return t=>{
-    hinge.rotation.z=.58*(smooth(t,1.64,1.94)-smooth(t,2.94,3.18))
-    shells.forEach((s,i)=>{
-      const u=t-1.95-i*.078
-      const insert=smooth(t,2.22+i*.27,2.36+i*.27)
-      s.visible=t>1.8&&t<3.12&&(u<.22||insert>0)
-      s.position.x=insert?12*(1-insert):Math.max(0,u)*72
-      s.position.y=4.7+(insert?0:Math.max(0,u)**2*-110)
-      s.rotation.z=insert?0:Math.max(0,u)*6
-    })
-  }
+  return barrels(hinge,shells)
 }
 export {famas,magnum,double}

@@ -1,2 +1,8 @@
 # Forma world packs are verified byte for byte (manifest.json hashes): never convert line endings.
 public/worlds/** -text
+
+# Forma audio and animation export, pinned byte for byte
+forma-media/** -text
+
+# Forma audio and animation export, pinned byte for byte
+forma-motion/** -text

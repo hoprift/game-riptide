@@ -1,3 +1,4 @@
+import * as formaMotion from './forma-motion/presentation.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {createAvatar} from './avatar.js'
@@ -234,23 +235,11 @@ export function createLobby(renderer,onPlay,onSettings,onEmote){
     sky.material.uniforms.ratio.value=camera.aspect
     sky.material.uniforms.clock.value=t
     hero.update({dt,emoteTime})
-    if(emoteTime==null)idle()
+    if(emoteTime==null)formaMotion.idle(t,chest,head,arms,down)
     renderer.clear()
     renderer.render(scene,camera)
   }
-  function idle(){
-    const breathe=Math.sin(t*2.15)
-    chest.position.y+=.006*breathe
-    chest.rotation.y=.014+.02*breathe
-    head.rotation.y=.36+.12*Math.sin(t*.75)
-    for(const {s,a,b,p} of arms){
-      a.rotation.set(-.19+.03*breathe,0,s*.27)
-      b.position.copy(down).applyQuaternion(a.quaternion).add(a.position)
-      b.rotation.set(.47+.04*breathe,0,s*.03)
-      p.position.copy(down).applyQuaternion(b.quaternion).add(b.position)
-      p.rotation.set(0,0,s*.1)
-    }
-  }
+
   return {render,guestDance,show(){el.hidden=false},hide(){guestStart=null;el.querySelector('#lb-modes').close();el.hidden=true}}
 }
 

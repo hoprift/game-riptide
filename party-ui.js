@@ -1,3 +1,4 @@
+import * as formaMotion from './forma-motion/presentation.js'
 import {game as session} from './hoprift-session.js'
 import './party-ui.css'
 import {catalog} from './gameplay.js'
@@ -9,7 +10,7 @@ const map='<div class="pt-map"><small class="ui-label">Frostwerk · Momiji · Si
 // Clockwise bearing in the local player's view. Refresh the same arc on repeated hits.
 function flash(element,duration,hold){
   for(const a of element.getAnimations())a.cancel()
-  element.animate([{opacity:1},{opacity:1,offset:hold},{opacity:0}],{duration,easing:'ease-out'})
+  formaMotion.damage(element,duration,hold)
 }
 
 export function showDamage(angle,{damage,shieldDamage,shieldBroken}={}){
@@ -241,7 +242,7 @@ export function createPartyUI({send,leave,equipment}){
     element.textContent=value
     if(!animate||reduced.matches)return
     element.getAnimations().forEach(a=>a.cancel())
-    element.animate([{scale:'1.2'},{scale:'.96',offset:.65},{scale:'1'}],{duration:245,easing:'ease-out'})
+    formaMotion.score(element)
   }
   function showMatch(me){
     const {phase,winner,remaining}=state

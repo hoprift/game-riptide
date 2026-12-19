@@ -68,7 +68,7 @@ test('Local shots reuse the selected WAVs after decoding and retain synthesis wh
     const index=Number(id)
     const {starts,buffers}=play('shot',index)
     assert.deepEqual(starts,[0])
-    assert.deepEqual(buffers[0],readFileSync(new URL('./sounds/'+file+'.wav',import.meta.url)))
+    assert.deepEqual(buffers[0],readFileSync(new URL('./forma-media/sounds/'+file+'.wav',import.meta.url)))
     assert.equal(play('shot',index).buffers[0],buffers[0])
   }
 })

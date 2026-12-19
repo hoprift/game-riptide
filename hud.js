@@ -1,3 +1,4 @@
+import * as formaMotion from './forma-motion/presentation.js'
 import './hud.css'
 import {catalog} from './gameplay.js'
 import {drawCrosshair} from './settings.js'
@@ -100,16 +101,11 @@ export function createHUD() {
     warning.style.translate=reticle.style.translate=marker.style.translate=dx.toFixed(2)+'px '+dy.toFixed(2)+'px'
     reticle.style.setProperty('--spread',spread.toFixed(1)+'px')
   }
-  const short = {duration:185,easing:'ease-out'}
   function shot() {
     if(reduced.matches)return
-    reticle.animate([{transform:'scale(1.48)'},{transform:'scale(1)'}],short)
+    formaMotion.shot(reticle)
   }
   const burst=get('.rt-burst'),killWave=get('.rt-kill-wave'),echo=get('.rt-medal span'),medal=get('.rt-medal svg')
-  // Keep the hold and fade even when players opt out of movement.
-  function show(el,frames,duration){
-    return el.animate(reduced.matches?frames.map(({opacity,offset})=>({opacity,offset})):frames,{duration})
-  }
   const chain=get('.rt-chain')
   let markerAnimation,lastKill=-Infinity,streak=0,priority=0,lastHit=-Infinity
   function resetFeedback(){
@@ -128,27 +124,13 @@ export function createHUD() {
       marker.classList.toggle('rt-final',killed)
       killWave.getAnimations().forEach(a=>a.cancel())
       if(killed&&!reduced.matches){
-        killWave.animate([
-          {opacity:0,scale:'.58'},
-          {opacity:.94,scale:'.86',offset:.17},
-          {opacity:.48,scale:'1.22',offset:.48},
-          {opacity:0,scale:'1.58'}
-        ],{duration:285,easing:'ease-out'})
+        formaMotion.kill(killWave)
       }
       markerAnimation?.cancel()
-      markerAnimation=show(marker,[
-        {opacity:1,transform:'scale(1.42)'},
-        {opacity:1,transform:'scale(.91)',offset:.18},
-        {opacity:1,transform:'scale(1)',offset:.36},
-        {opacity:0,transform:'scale(1.13)'}
-      ],killed?410:head?310:205)
+      markerAnimation=formaMotion.marker(reduced,marker,killed,head)
       if(!reduced.matches&&(killed||head)){
         burst.getAnimations().forEach(a=>a.cancel())
-        burst.animate([
-          {opacity:0,scale:'.52'},
-          {opacity:1,scale:'.87',offset:.27},
-          {opacity:0,scale:killed?'1.55':'1.12'}
-        ],{duration:killed?350:215})
+        formaMotion.burst(burst,killed)
       }
     }
     if (!killed) return
@@ -160,18 +142,9 @@ export function createHUD() {
     set('reason',head?'KOPFTREFFER':reason)
     bull.getAnimations().forEach(a=>a.cancel())
     reward.getAnimations({subtree:true}).forEach(animation=>animation.cancel())
-    show(reward,[
-      {opacity:0,transform:'scale(.88) translateY(10px)'},
-      {opacity:1,transform:'scale(1.05)',offset:.08},
-      {opacity:1,transform:'scale(1)',offset:.14},
-      {opacity:1,transform:'scale(1)',offset:.78},
-      {opacity:0,transform:'translateY(-18px)'}
-    ],1200)
+    formaMotion.reward(reduced,reward)
     if(reduced.matches)return streak
-    echo.animate([{opacity:1,scale:'.96'},{opacity:0,scale:'1.85'}],{duration:395,easing:'ease-out'})
-    if(streak>1)chain.animate([{scale:'1.7',rotate:'-9deg'},{scale:'1',rotate:'0deg'}],{duration:290,easing:'ease-out'})
-    medal.animate([{transform:'rotate(-30deg) scale(1.6)'},{transform:'none'}],short)
-    fields.count.animate([{transform:'scale(1.7)',color:'var(--orange)'},{transform:'none'}],{duration:350,easing:'ease-out'})
+    formaMotion.medal(echo,streak,chain,medal,fields)
     return streak
   }
   function discHit(distance,center){
@@ -180,7 +153,7 @@ export function createHUD() {
     bull.textContent=(center?'VOLLTREFFER':'TREFFER')+'  ·  '+Math.round(distance)+' m'
     bull.hidden=false
     bull.getAnimations().forEach(a=>a.cancel())
-    show(bull,[{opacity:1,translate:'0 6px'},{opacity:1,translate:'0 0',offset:.65},{opacity:0,translate:'0 -6px'}],1100)
+    formaMotion.disc(reduced,bull)
   }
   function flyby({angle,strength}){
     const streak=document.createElement('i')
@@ -190,12 +163,7 @@ export function createHUD() {
     streak.style.width=edge*.51+'px'
     panel.append(streak)
     const peak=.42+.58*strength
-    const animation=show(streak,[
-      {opacity:0,transform:'translateX(26%) scaleX(.24)'},
-      {opacity:peak,offset:.24,transform:'translateX(57%) scaleX(.86)'},
-      {opacity:peak*.8,offset:.52,transform:'translateX(104%)'},
-      {opacity:0,transform:'translateX(178%) scaleX(.55)'}
-    ],175)
+    const animation=formaMotion.flyby(reduced,streak,peak)
     animation.onfinish=()=>streak.remove()
   }
   return {update,hit,shot,flyby,configure,discHit,resetFeedback}

@@ -1,3 +1,4 @@
+import * as formaMotion from './forma-motion/presentation.js'
 import {game} from './hoprift-session.js'
 import {catalog,choices} from './gameplay.js'
 import './equipment.css'
@@ -63,7 +64,7 @@ export function createEquipment(loadout,settings,apply,resume){
         ['Nachladen',item.reload.toLocaleString('de-DE')+' s']
       ].map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-        weapon.animate([{opacity:0,translate:'-7% 4%',scale:'.92'},{opacity:1,translate:'0 0',scale:'1'}],{duration:210,easing:'ease-out'})
+        formaMotion.weaponEntry(weapon)
     }
     status.textContent=card.getAttribute('aria-pressed')==='true'?'✓ Ausgerüstet':card.disabled?'Vorschau':'Zum Ausrüsten klicken'
   }
