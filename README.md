@@ -21,6 +21,15 @@ Create a party in Hoprift Social, invite your friends, select Riptide and choose
 
 In 1v1 and FFA the host picks a map or lets the server draw one at random for each match. The first player or team to win two, three or five rounds takes the match. Spawn positions rotate after every round.
 
+## Movement and replay controls
+
+- Sprint with **Shift + W**. Equip the knife (**3**) for a 15% sprint bonus. Press **C** while sprinting to slide, then **Space** early in the slide to carry speed into the jump. Steer with **A/D** in midair.
+- Sprint and jump at low cover to vault. Taller eligible surfaces still use the slower climb.
+- Hold **Q** or **E** while stationary to step left or right. Release to return. Manual movement, a jump, a large turn or a blocker can interrupt the return.
+- Breaking an enemy shield triggers cyan fragments and a distinct sound. Impacts respond to wood, metal, concrete and snow. Landing feedback depends on impact strength and surface. The camera motion setting also controls landing animation.
+- Killcam reconstructs up to three seconds from local and network poses. **Space** skips playback or cycles through living FFA players. In 2v2 you follow your teammate until the round ends, then see the replay.
+- The recap counts actual damage including shields. Remaining enemy HP and shields appear after the round ends. Update both the Rust server and the client for matching movement and reconnect statistics.
+
 ## Creating maps and props in Forma
 
 Build all new maps and props in **Forma**. Keep static placements, colliders, lighting and environment settings in the Forma world. Use the Game Bridge to sync exports and pin revisions. All five maps now load from exported packages under [public/worlds](public/worlds). Cala Sol uses the package ID `hafen`.

@@ -71,7 +71,7 @@ export function createParty({stock,prepare,round,syncPlayers,exit,pose,hit,phase
         break
       }
       case 'pose':if(playing()&&message.round===state.round)pose(message);break
-      case 'hit':if(playing())hit(message,state);break
+      case 'hit':if(playing()){ui.hit(message,state.you);hit(message,state)}break
       case 'pong':{
         const ms=Math.round(link.pong(performance.now()-message.at,message.controls,message.packedInputs))
         latency=ms

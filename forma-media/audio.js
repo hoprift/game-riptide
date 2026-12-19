@@ -1,3 +1,4 @@
+import {renderContact,contactRate} from './contact-sounds.js'
 import {renderFeedback,feedbackRate} from './feedback-sounds.js'
 import {renderHandling,reloadBeats} from './handling-sounds.js'
 import {renderCue,rate} from './weapon-sounds.js'
@@ -36,6 +37,21 @@ export function createAudio() {
   let ctx, master, mix, effects, noise, muted = false, foot = 1, distantFoot = 1
   const lastContact = [-1, -1]
   const cues=new Map()
+  const contacts=new Map()
+  function contact(event,surface,bus,gain,pan=0){
+    if(!(gain>0))return
+    const key=event+surface
+    if(!contacts.has(key))contacts.set(key,monoBuffer(renderContact(event,surface),contactRate))
+    const source=ctx.createBufferSource(),amp=ctx.createGain(),panner=ctx.createStereoPanner()
+    source.buffer=contacts.get(key)
+    if(source.playbackRate && event!=='shieldBreak')source.playbackRate.value=.945+.11*Math.random()
+    amp.gain.value=gain
+    panner.pan.value=Math.max(-1,Math.min(1,pan))
+    source.connect(amp)
+    amp.connect(panner)
+    panner.connect(bus)
+    source.start(ctx.currentTime)
+  }
   let handling, hits, kill
   function monoBuffer(samples,sampleRate=rate){
     const buffer=ctx.createBuffer(1,samples.length,sampleRate)
@@ -436,14 +452,10 @@ export function createAudio() {
         tone(.095, 1580 * human, 1590 * human, .13, .052)
         break
       }
-      case 'impact': {
-        const {pitch,pan,gain}=index
-        if(!(gain>0))return
-        bus=channels.volShots
-        rush(.01,pitch,240,.098,gain*.22,pan)
-        if(pitch>2000)tone(.008,pitch,pitch*.68,.13,gain*.09,'sine',pan)
-        break
-      }
+      case 'shieldBreak':
+        return contact(name,'',channels.volFeedback,.83)
+      case 'impact':
+        return contact(name,index.surface,channels.volShots,index.gain*.63,index.pan)
       case 'remoteShot': {
         // A single directional crack and a damped return, independent of local burst timing.
         const {weapon,distance,pan}=index
@@ -657,19 +669,8 @@ export function createAudio() {
         tone(0, 91*human, 158, 0.23, 0.083)
         break
       case 'land': {
-        const weight=.52+.58*(index.strength??.75)
-        const side=foot*.21
-        rush(0,760*human,125,.28,.59*weight,side)
-        tone(0,134*human,44,.23,.24*weight)
-        rush(.046*human,615,130,.18,.36*weight,-side)
-        if(index.surface==='metal'){
-          tone(.003,378*human,366*human,.29,.066*weight)
-          rush(.017,3720,1100,.082,.28*weight,-side)
-        }else if(index.surface==='snow'){
-          for(let i=0;i<5;i++)
-            rush(.012+i*.024,1800+Math.random()*1800,330,.093,.149*weight,i%2?side:-side,.009)
-        }else rush(.045,2700*human,530,.19,.16*weight,-side)
-        break
+        const weight=.24+.66*Math.max(0,Math.min(1,index.strength??.75))
+        return contact(name,index.surface,channels.volSelf,weight,foot*.09)
       }
       case 'slide':
         rush(0, 730, 155, 0.9, 0.48, -0.28, 0.047)

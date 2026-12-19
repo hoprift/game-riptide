@@ -1,13 +1,14 @@
 {
   "format": "forma.media-pack/1",
-  "key": "riptide@2",
-  "source": "Riptide v1 plus Kill-A-Soft and Kill-Mix for lethal headshots",
+  "key": "riptide@3",
+  "source": "Riptide v2 plus synthesized attacker shield break, material impacts and landing sounds",
   "files": {
-    "audio.js": "194381c626107c61682ccdfffa69d11eab919fdaa994b396e1847d0cea3f242b",
+    "audio.js": "debff93e6d3344867d8731230ae3f6bb4cd5c8684c5280256f56bab29fff68ec",
     "avatar-motion.js": "53b42d55d9ac956ca52b095cf4d6339440eb2bb5894b9e50d880e63ec6183608",
     "bayonet-animation.js": "a9ea32c60499e87da53ac96cde2b5c9da74eb97f3fb1c2dd260334dc2c963a5d",
     "bayonet.js": "ced2d47bcdf55da1dfb4461f2c9f1653f197ddb40ca4fb03f22896ce28f7a7af",
     "camera-motion.js": "8e1a6ed4b9405deb00ba0fd8a897bce1979bfc5bbe412d035cedaa7778fea454",
+    "contact-sounds.js": "353d9577c9b55abf0ff864fbb8707b2ff5d602c3b60476858d57d6752ba54ac0",
     "emote.js": "53188ae07a20d3fad62847745f62d1a5abb8afc3834dc23f2a289fded861007b",
     "fall.js": "03a54d64668abee299eeaba6e2422fafff156718704fc2cee1a94e1f6ce3f324",
     "feedback-sounds.js": "41d063477948b3e46be1c2b09b859046e6ee3b1016d0a09f6e3a83fd9ea285ab",

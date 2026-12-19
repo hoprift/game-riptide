@@ -58,3 +58,53 @@ test('Landing dips once and settles consistently across frame rates',()=>{
     assert.ok(Math.abs(height)<.00001)
   }
 })
+import {createQuickPeek} from './camera-feel.js'
+import {createMovement} from './movement.js'
+import {Box3,Vector3} from 'three'
+
+test('Peek moves through predicted inputs and returns after release',()=>{
+  for(const hz of [20,30,60,144]){
+    for(const key of ['KeyQ','KeyE']){
+      const player=createMovement([]),peek=createQuickPeek(),keys=new Set([key,'Mouse0'])
+      function move(){
+        const input=peek.update(1/hz,keys,player,0)
+        assert.ok(input.has('Mouse0'))
+        player.update(1/hz,input,0)
+      }
+      for(let i=0;i<hz;i++)move()
+      const distance=player.position.x*(key==='KeyQ'?-1:1)
+      assert.ok(distance>.75&&distance<1.1,String(distance))
+      keys.delete(key)
+      for(let i=0;i<hz;i++)move()
+      assert.ok(Math.abs(player.position.x)<.15,String(player.position.x))
+    }
+  }
+})
+
+test('Peek respects obstructions and manual movement cancels the return',()=>{
+  const player=createMovement([new Box3(new Vector3(.65,0,17),new Vector3(1,2,19))])
+  const peek=createQuickPeek(),keys=new Set(['KeyE'])
+  for(let i=0;i<60;i++)player.update(1/60,peek.update(1/60,keys,player,0),0)
+  assert.ok(player.position.x>0&&player.position.x<.4)
+  keys.add('KeyW')
+  assert.equal(peek.update(.02,keys,player,0),keys)
+  keys.clear()
+  assert.equal(peek.update(.02,keys,player,0),keys)
+})
+
+test('Landing animation compresses, rebounds, settles and respects motion settings',()=>{
+  const feel=createCameraFeel(),hands={position:{},rotation:{}}
+  function step(land,intensity=1){
+    feel.update(.05,{player:{...player,land},yaw:0,intensity})
+    feel.applyHands(hands)
+    return hands.position.y
+  }
+  step(0)
+  assert.ok(step(1)<0)
+  for(let i=0;i<3;i++)step(0)
+  assert.ok(step(0)>0)
+  for(let i=0;i<5;i++)step(0)
+  assert.ok(Math.abs(step(0))<1e-8)
+  assert.ok(step(1)<0)
+  assert.ok(!step(.8,0))
+})

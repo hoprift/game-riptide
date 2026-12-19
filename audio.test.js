@@ -145,3 +145,17 @@ test('FAMAS, Magnum and Double Barrel play finite stereo cues and remote reports
     assert.equal(energy(r)>energy(l),right)
   }
 })
+
+test('Shield shatter, bullet materials and boot landings use distinct cached buffers',t=>{
+  const play=setup(t)
+  const [shatter]=play('shieldBreak').buffers
+  assert.ok(shatter)
+  assert.equal(play('shieldBreak').buffers[0],shatter)
+  const materials=['wood','metal','concrete','snow'].map(surface=>{
+    const cue=play('impact',{surface,gain:.9,pan:-.42})
+    assert.deepEqual(cue.pans,[-.42])
+    return cue.buffers[0]
+  })
+  const boots=['stone','metal','snow'].map(surface=>play('land',{surface,strength:.8}).buffers[0])
+  assert.equal(new Set([shatter,...materials,...boots]).size,8)
+})

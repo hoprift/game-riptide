@@ -1,6 +1,9 @@
+import {createRecap} from './death-recap.js'
+export {showReplay} from './death-recap.js'
 import * as formaMotion from './forma-motion/presentation.js'
 import {game as session} from './hoprift-session.js'
 import './party-ui.css'
+import './death-recap.css'
 import {catalog} from './gameplay.js'
 
 const $=id=>document.getElementById(id)
@@ -64,7 +67,7 @@ export function createPartyUI({send,leave,equipment}){
           ${icon('M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z')}<b id="duel-hp"></b><div><i id="duel-bar"></i></div>
         </div>
       </div>
-      <div id="duel-result">
+      <div id="duel-view" hidden><span></span><b></b><small></small></div><div id="duel-result">
         <strong class="ui-title" id="duel-outcome" role="status"></strong>
         <small class="ui-label" id="duel-caption"></small>
         <div id="duel-replay" hidden>
@@ -128,6 +131,7 @@ export function createPartyUI({send,leave,equipment}){
   const dialog=$('party-entry')
   const ready=$('party-ready'),start=$('party-start')
   const room=$('party-room'),hud=$('duel-hud'),note=$('party-note'),status=$('party-status')
+  const recap=createRecap(hud)
   let state=null,pending=false
   function close(){
     dialog.close()
@@ -315,11 +319,14 @@ export function createPartyUI({send,leave,equipment}){
       if(session.party.match.size>2&&state.mode==='1v1')send({type:'mode',mode:'ffa'})
       else session.party.match.ready(state.code)
     }
+    hud.classList.toggle('pt-cycle',state.mode==='ffa'&&state.players.filter(p=>p.hp>0).length>1)
+    recap.update(state)
     if(inRoom)showRoom(me)
     else showMatch(me)
     if(entering)rematch.focus({preventScroll:true})
   }
   function clear(failure){
+    recap.reset()
     session.party.close(failure)
     equipment.closeParty()
     resetDamage()
@@ -366,5 +373,5 @@ export function createPartyUI({send,leave,equipment}){
     note.textContent=$('duel-ping').textContent='Verbinde erneut …'
     start.disabled=true
   }
-  return {update,clear,ping,error,reconnecting}
+  return {update,clear,ping,error,reconnecting,hit:recap.hit}
 }

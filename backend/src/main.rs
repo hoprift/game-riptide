@@ -47,6 +47,8 @@ struct Player {
     score: u8,
     kills: u8,
     deaths: u8,
+    dealt: u16,
+    killer: Option<String>,
     start: [f64; 3],
     preference: Option<usize>,
     team: usize,
@@ -59,6 +61,8 @@ impl Player {
         self.rematch = false;
         self.hp = 100;
         self.shield = 100;
+        self.dealt = 0;
+        self.killer = None;
         self.authority = Authority::spawn([0.; 3], Instant::now());
     }
     fn send(&self, v: &Value) {
@@ -140,7 +144,7 @@ impl Room {
         let players: Vec<_> = self
             .players
             .iter()
-            .map(|p| json!({"preference":p.preference,"team":p.team,"start":p.start,"kills":p.kills,"deaths":p.deaths,"id":p.id,"name":p.name,"ping":p.ping,"connected":p.expires.is_none(),"ready":p.ready,"rematch":p.rematch,"hp":p.hp,"shield":p.shield,"score":p.score}))
+            .map(|p| json!({"preference":p.preference,"team":p.team,"start":p.start,"kills":p.kills,"deaths":p.deaths,"dealt":p.dealt,"received":200-p.hp-p.shield,"killer":p.killer,"id":p.id,"name":p.name,"ping":p.ping,"connected":p.expires.is_none(),"ready":p.ready,"rematch":p.rematch,"hp":p.hp,"shield":p.shield,"score":p.score}))
             .collect();
         for p in &self.players {
             p.send(&json!({"type":"state","mode":self.mode.name(),"token":p.token,"third":self.third,"loadout":self.loadout,"free":self.free,"choice":if self.mode==Mode::Teams {self.map}else{self.choice},"map":self.map,"you":p.id,"host":host.id,"code":code,"players":players,"phase":self.phase,"round":self.round,"goal":self.goal,"winner":self.winner,"remaining":self.seconds*1000}));
@@ -328,8 +332,10 @@ impl Room {
                 });
                 if killed {
                     opponent.deaths += 1;
+                    opponent.killer = Some(id.to_owned());
                     self.players[i].kills += 1;
                 }
+                self.players[i].dealt += absorbed + hp_damage;
                 for p in &self.players {
                     p.send(&hit)
                 }
@@ -627,6 +633,8 @@ fn request_in(
                 score: 0,
                 kills: 0,
                 deaths: 0,
+                dealt: 0,
+                killer: None,
                 start: [0.; 3],
                 preference: None,
                 team: room.players.len(),

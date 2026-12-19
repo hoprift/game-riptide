@@ -1,7 +1,7 @@
 import {game as session} from './hoprift-session.js'
 import {createParty} from './party.js'
 import {createElimination} from './elimination.js'
-import {showDamage} from './party-ui.js'
+import {showDamage,showReplay} from './party-ui.js'
 import {createHitEffects} from './hit-effects.js'
 import {roomResponse,surfaceEffect,soundPath} from '@kern/runtime'
 import {impactCloud} from './feedback.js'
@@ -10,7 +10,7 @@ import {createLobby} from './lobby.js'
 import {createMap} from './map.js'
 import {createHolograms,updateTargets,updateDiscs,hitDisc,hitTarget} from './training.js'
 import {createMovement} from './movement.js'
-import {createCameraFeel,lookDelta} from './camera-feel.js'
+import {createCameraFeel,createQuickPeek,lookDelta} from './camera-feel.js'
 import {createAvatar} from './avatar.js'
 import {createWeapon} from './arsenal.js'
 import {createAudio,createDuelCues} from './audio.js'
@@ -115,7 +115,7 @@ function danceTime(){
   stopDance()
 }
 let yaw=0,pitch=0,aim=0,kills=0,time=0,fire=0,cooldown=0
-const cameraFeel=createCameraFeel()
+const cameraFeel=createCameraFeel(),peek=createQuickPeek()
 let foot=0,steps=0
 const recoil=createRecoil()
 const sight=new V(0,0,-1)
@@ -187,7 +187,7 @@ const party=createParty({
   emote:lobby.guestDance,
   async prepare(){
     if(arena)return
-    loading??=import('./duel.js').then(m=>Promise.all(['frostwerk','momiji','sirocco','nordkai'].map(map=>m.createArena(sound,map))))
+    loading??=import('./duel.js').then(m=>Promise.all(['frostwerk','momiji','sirocco','nordkai'].map(map=>m.createArena(sound,map,hands))))
     try{
       for(const level of await loading)arenas[level.map]=level
       arena=arenas.frostwerk
@@ -200,16 +200,31 @@ const party=createParty({
   exit:backToLobby,
   pose(data){
     if(!arena.receive(data)||!active||!party.live||!data.miss||catalog[data.index].melee)return
+    remoteImpact(data)
     const pass=nearMiss(data.miss,eye,camera.quaternion)
     if(pass)hud.flyby(pass)
   },
   hit(data,state){
+    if(data.killed){
+      arena.killed(data,state)
+      if(data.target===state.you){
+        keys.clear()
+        requested=false
+        stopDance()
+        peek.reset()
+        if(equipment.open)equipment.close()
+      }
+    }
     if(data.by===state.you){
       const enemy=arena.find(data.target)
       const feet=enemy.bot.root.position
       const point=impacts.get(data.sequence)??feet.clone().add(new V(0,enemy.height*.7,0))
       impacts.delete(data.sequence)
       hitEffects.impact(point,data.killed,data.head,data.damage,feet,enemy.height)
+      if(data.shieldBroken){
+        hitEffects.shieldBreak(point)
+        sound.play('shieldBreak')
+      }
       const streak=hud.hit(data.killed,data.head,state.mode.toUpperCase())
       sound.play(data.killed?'kill':'hit',{head:data.head,streak,duel:true})
       if(data.killed){
@@ -227,7 +242,7 @@ const party=createParty({
   phase(state){
     duelCues(state,false,performance.now())
     sound.round(state)
-    if(state.phase!=='live'){keys.clear();requested=false;stopDance()}
+    if(state.phase!=='live'){keys.clear();requested=false;stopDance();peek.reset()}
     if(state.phase==='break'||state.phase==='finished'){
       if(settings.isOpen)settings.close()
       if(equipment.open)equipment.close()
@@ -310,6 +325,8 @@ function resetPlayer(next){
   for(const plate of discs)plate.wait=0
   yaw=pitch=aim=kills=time=fire=cooldown=foot=steps=nextImpact=0
   cameraFeel.reset()
+  peek.reset()
+  showReplay(null)
   recoil.reset()
   for(const t of targets){t.hp=100;t.wait=0;t.bot.root.visible=true}
   chips.reset()
@@ -333,7 +350,7 @@ document.addEventListener('pointerlockchange',()=>setPlaying(document.pointerLoc
 function setPlaying(playing){
   if(!playing)recaptureOnEscapeUp=false
   if(!playing)scoreboard.show(false)
-  if(!playing)inspectStart=null
+  if(!playing){inspectStart=null;peek.reset()}
   if(playing)sound.lobbyMusic(false)
   if(party.state?.phase==='finished'){
     playing=false
@@ -377,10 +394,18 @@ function input(code,down,e){
     return
   }
   const action=settings.action(code)
-  if(action==='Tab'&&started&&active&&!settings.isOpen&&!equipment.open){
+  if(action==='Tab'&&started&&active&&!settings.isOpen&&!equipment.open&&!(world!==solo&&arena.watching&&code==='Space')){
     e.preventDefault()
     if(!e.repeat)scoreboard.show(down)
     return
+  }
+  if(world!==solo&&arena.watching&&!settings.isOpen&&!equipment.open&&start.hidden){
+    if(code==='Space'||action==='Space'){
+      e.preventDefault()
+      if(down&&!e.repeat)arena.nextViewer()
+      return
+    }
+    if(code!=='Escape'&&action!=='KeyM')return
   }
   if(party.state?.phase==='finished'){
     if(code==='Escape'&&down&&!e.repeat&&!document.body.classList.contains('finishing')){
@@ -465,7 +490,7 @@ addEventListener('wheel',e=>{
   input(code,false,e)
 },{passive:false})
 addEventListener('pointermove',e=>{
-  if(!active||document.pointerLockElement!==canvas||e.pointerType!=='mouse'||party.state?.phase==='break')return
+  if(!active||(world!==solo&&arena.watching)||document.pointerLockElement!==canvas||e.pointerType!=='mouse'||party.state?.phase==='break')return
   const {x,y}=lookDelta(e)
   const sensitivity=.002*settings.value.sensitivity*(1-.38*aim)
   yaw-=x*sensitivity
@@ -502,6 +527,33 @@ function shoot(angle){
     return [...ray.origin.toArray(),...paths].map(v=>Math.round(v*1000)/1000)
   }
 }
+function surfaceImpact(pathRay,point,distance){
+  const snow=point.y<.08&&surfaceAt(point)==='snow'
+  const finish=hitEffects.surface(world.scenery,pathRay,point,snow?'snow':undefined,world.boxes)
+  if(time<nextImpact)return
+  const path=soundPath(distance,(point.x-eye.x)*Math.cos(yaw)-(point.z-eye.z)*Math.sin(yaw),0,48)
+  sound.play('impact',{surface:finish,pitch:surfaceEffect(finish).pitch,...path})
+  nextImpact=time+.055
+}
+// Remote miss coordinates are cosmetic hints. Only draw a mark if our own
+// scenery query agrees with the endpoint, never on a player or in open air.
+const remoteRay=new T.Ray(),remotePoint=new V()
+function remoteImpact({miss,x,y,z}){
+  if(!Array.isArray(miss)||miss.length!==6||!miss.every(Number.isFinite))return
+  remoteRay.origin.fromArray(miss)
+  if(Math.hypot(miss[0]-x,miss[1]-y,miss[2]-z)>5)return
+  remotePoint.fromArray(miss,3)
+  const distance=eye.distanceTo(remotePoint)
+  if(distance>=48)return
+  remoteRay.direction.subVectors(remotePoint,remoteRay.origin)
+  const length=remoteRay.direction.length()
+  if(length<.01||length>=125)return
+  remoteRay.direction.normalize()
+  const contact=world.visibility.obstacle(remoteRay,length+.3)
+  if(Math.abs(contact-length)>.12)return
+  remoteRay.at(contact,remotePoint)
+  surfaceImpact(remoteRay,remotePoint,distance)
+}
 function pulse(index,angle,paths){
   aimRay()
   if(angle)scatter(ray.direction,angle)
@@ -520,16 +572,7 @@ function pulse(index,angle,paths){
   }
   if(!victim){
     if(!blocked)paths?.push(impact.x,impact.y,impact.z)
-    if(distance<48){
-      const finish=impact.y<.08&&surfaceAt(impact)==='snow'?'snow':world.materialAt?.(ray,impact)??'concrete'
-      const style=surfaceEffect(finish)
-      burst(impact,style.count,style.color,finish)
-      if(time>=nextImpact){
-        const path=soundPath(distance,(impact.x-eye.x)*Math.cos(yaw)-(impact.z-eye.z)*Math.sin(yaw),0,48)
-        sound.play('impact',{pitch:style.pitch,...path})
-        nextImpact=time+.055
-      }
-    }
+    if(distance<48)surfaceImpact(ray,impact,distance)
     return
   }
   const head=!catalog[index].melee&&headHit
@@ -566,7 +609,8 @@ function animate(dt,drawFrame){
   const indoor=world===solo?player.position.z<-28:world.map==='frostwerk'&&inLab(player.position)
   sound.environment({zone:world===solo||world.map==='sirocco'||world.map==='nordkai'?'coast':world.map==='momiji'?'mountain':'arctic',active,indoor,yaw,response:roomResponse(indoor)})
   duelCues(party.state, active && !document.hidden, performance.now())
-  if(live&&(active||equipment.open))party.predict(player,dt,keys,yaw,event=>{
+  player.knife=!!catalog[loadout.index].melee
+  if(live&&(active||equipment.open))party.predict(player,dt,peek.update(dt,keys,player,yaw,active),yaw,event=>{
     if(event!=='step')return sound.play(event,{surface:surfaceAt(player.position),strength:player.land})
     if(player.silent)return
     steps++
@@ -641,7 +685,14 @@ function animate(dt,drawFrame){
   pose.rightShot=loadout.ammo%2===1
   pose.dt=dt;pose.time=time
   if(outside)avatar.update(pose)
-  if(world!==solo)arena.update(dt,time,{...motion,miss,steps,surface:surfaceAt(p),index,yaw,x:p.x,y:p.y,z:p.z},party)
+  if(world!==solo)arena.update(dt,time,{...motion,crouch,miss,steps,surface:surfaceAt(p),index,yaw,x:p.x,y:p.y,z:p.z},party,camera)
+  const watching=world!==solo&&arena.watching
+  if(world!==solo)showReplay(watching)
+  if(watching){
+    avatar.root.visible=false
+    camera.updateProjectionMatrix()
+    projectedFov=camera.fov
+  }
   mounted.select(weapons[loadout.slot],outside)
   {
     const {fp,tp}=weapons[loadout.slot]
@@ -649,6 +700,7 @@ function animate(dt,drawFrame){
     else{
       if(inspectStart!==null&&(mantle||reload||!live||elimination.down||(!catalog[index].melee&&performance.now()-inspectStart>=2800)))inspectStart=null
       fp.update(pose,inspectStart===null?0:(performance.now()-inspectStart)/1000)
+      cameraFeel.applyHands(hands)
     }
   }
   camera.updateMatrixWorld()
@@ -668,7 +720,8 @@ function animate(dt,drawFrame){
   const elapsed=renderTime
   renderTime=0
   graphics.draw(world,camera,elapsed,indoor,reduceFX?.matches?0:catalog[index].melee?0:fire,aim)
-  if(!outside&&!elimination.down&&!scoped&&emoteTime==null){
+  if(watching)arena.drawViewer(renderer,view,bayonetView)
+  else if(!outside&&!elimination.down&&!scoped&&emoteTime==null){
     renderer.clearDepth()
     renderer.render(hands,catalog[index].melee?bayonetView:view)
   }

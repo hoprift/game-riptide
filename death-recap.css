@@ -1,0 +1,50 @@
+.watching #duel-result,.watching #elimination:not([hidden]),.watching .duel-health,
+.watching #rt-hud,.watching #mouse-hint,.watching #duel-impact,.watching #duel-flash{display:none}
+.watching #duel-hud.pt-finished{background:transparent}
+#death-recap,#duel-view{
+  position:absolute;bottom:var(--pad);background:#061726ee;
+  border:1px solid var(--ui-line);border-radius:var(--ui-radius);
+  box-shadow:0 6px 22px #02122040;overflow:hidden;
+  font-variant-numeric:tabular-nums;box-sizing:border-box;
+}
+#death-recap{
+  left:var(--pad);width:min(300px,calc(100vw - 2 * var(--pad)));
+  font-size:12px;color:var(--ui-muted);padding:12px 16px;
+}
+#duel-hud:has(.pt-countdown:not([hidden])) #death-recap{bottom:calc(var(--pad) + 60px)}
+#duel-hud:has(#death-recap:not([hidden])):not(:has(.pt-countdown:not([hidden]))) .duel-health{display:none}
+.summary-label,#duel-view b,.summary-rivals span{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;
+  color:var(--ui-text);font-size:14px;
+}
+.summary-damage{display:grid;grid-template-columns:1fr 1fr;margin-top:8px}
+.summary-damage div+div{padding-left:14px;border-left:1px solid var(--ui-line)}
+.summary-damage b{display:block;color:var(--ui-mint);font:var(--ui-display);font-size:25px;margin-bottom:3px}
+.summary-damage div+div b{color:var(--ui-orange)}
+.summary-rivals>div{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--ui-line)}
+.summary-rivals b{color:var(--ui-mint)}
+.summary-rivals b+b{color:var(--shield)}
+#duel-view{
+  right:var(--pad);padding:12px 16px;
+  max-width:min(310px,42vw);--accent:var(--ui-mint);
+}
+#duel-view span{color:var(--accent);font:800 11px var(--ui-font);text-transform:uppercase;letter-spacing:.14em}
+#duel-view b{font:var(--ui-display);font-size:22px;margin:4px 0}
+#duel-view small{color:var(--ui-muted)}
+#duel-view[data-mode=killcam]{--accent:var(--ui-orange)}
+#duel-view[data-mode=killcam]::after{
+  content:"";position:absolute;inset:auto 0 0;height:3px;background:var(--accent);
+  transform:scaleX(var(--played));transform-origin:left;
+}
+@media(max-width:620px){
+  #duel-view{bottom:auto;top:calc(var(--pad) + 42px);max-width:70vw}
+  #death-recap{padding:9px 12px}
+}
+body:not(.watching) #duel-hud.pt-finished:not([hidden]){
+  display:flex;flex-direction:column;justify-content:safe center;align-items:center;gap:12px;
+  overflow:auto;padding-block:12px;
+}
+body:not(.watching) .pt-finished #duel-result,body:not(.watching) .pt-finished #death-recap{
+  position:static;translate:none;flex:none;
+}
+body:not(.watching) .pt-finished #death-recap{width:min(440px,94vw);max-width:440px}

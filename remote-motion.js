@@ -3,7 +3,7 @@ import {catalog} from './gameplay.js'
 
 // WebSocket preserves order, but adjacent updates can arrive together. Sample
 // on the sender's timeline a little over one network frame behind the newest.
-const channels=['x','y','z','pitch','speed','aim','forward','strafe','vertical','land']
+const channels=['crouch','x','y','z','pitch','speed','aim','forward','strafe','vertical','land']
 const rounded=[...channels,'yaw','reload','mantle','fire']
 export function createMotionBuffer(){
   const clock=playbackClock(55,4)

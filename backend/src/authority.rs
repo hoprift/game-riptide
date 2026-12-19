@@ -1,5 +1,6 @@
 use super::*;
-use engine_core::shooter_motion::shooter_motion;
+#[path = "traversal.rs"]
+mod traversal;
 use engine_core::shooter_weapon::{damage_at, shooter_weapon};
 use std::collections::VecDeque;
 
@@ -252,7 +253,7 @@ impl Authority {
                 self.seq = seq;
                 return None;
             }
-            if !shooter_motion(&mut p, &self.movement_boxes) {
+            if !traversal::traverse(&mut p, &self.movement_boxes, BALANCE[index]["melee"] == true) {
                 return None;
             }
         }

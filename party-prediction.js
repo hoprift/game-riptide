@@ -1,3 +1,4 @@
+import {knife} from './gameplay.js'
 import {correctionWeight} from '@kern/runtime'
 // Input batches and their acknowledgments use the same sequence within a round.
 // Replaying movement must not replay sounds or other one-shot effects.
@@ -49,7 +50,8 @@ export function createPrediction(){
   }
   function send(pose,transmit){
     if(outstanding.length>=16||!transmit({...pose,seq:seq+1,inputs:batch}))return false
-    outstanding.push({seq:++seq,inputs:batch})
+    // The wire protocol carries a single equipped weapon per input batch.
+    outstanding.push({seq:++seq,inputs:batch,knife:pose.index===knife})
     discard()
     return true
   }
@@ -61,7 +63,7 @@ export function createPrediction(){
     if(!player){snapshot=motion;return true}
     const before=player.position.toArray()
     player.restore(motion)
-    for(const entry of outstanding)for(const input of entry.inputs)player.step(input)
+    for(const entry of outstanding)for(const input of entry.inputs)player.step(input,undefined,entry.knife)
     for(const input of batch)player.step(input)
     // Only the rendered view eases small corrections. Never interpolate a respawn.
     drift[0]+=before[0]-player.position.x

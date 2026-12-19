@@ -5,7 +5,8 @@ import './settings.css'
 const groups = {
   Bewegung:{
     KeyW:'Vorwärts', KeyS:'Rückwärts', KeyA:'Nach links', KeyD:'Nach rechts',
-    ShiftLeft:'Sprinten', Space:'Springen', KeyC:'Ducken / Rutschen', KeyG:'Lautlos gehen'
+    ShiftLeft:'Sprinten', Space:'Springen', KeyC:'Ducken / Rutschen', KeyG:'Lautlos gehen',
+    KeyQ:'Quick Peek links', KeyE:'Quick Peek rechts'
   },
   Waffen:{
     Mouse0:'Schießen', Mouse2:'Zielen', KeyR:'Nachladen', KeyI:'Waffe ansehen',
@@ -15,7 +16,7 @@ const groups = {
   Allgemein:{Tab:'Spielerliste', KeyV:'Perspektive', KeyT:'Emote', KeyM:'Ton umschalten'}
 }
 const codes = Object.values(groups).flatMap(Object.keys)
-const held = new Set(['Tab','KeyW','KeyS','KeyA','KeyD','ShiftLeft','KeyC','KeyG','Mouse2','Space'])
+const held = new Set(['Tab','KeyW','KeyS','KeyA','KeyD','ShiftLeft','KeyC','KeyG','KeyQ','KeyE','Mouse2','Space'])
 const labels = {
   ShiftLeft:'Shift',ShiftRight:'Shift R',ControlLeft:'Strg',ControlRight:'Strg R',Space:'Leertaste',
   AltLeft:'Alt',AltRight:'Alt Gr',CapsLock:'Feststell',Backspace:'Zurück',Enter:'Enter',

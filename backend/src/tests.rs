@@ -162,6 +162,8 @@ fn shield_absorbs_then_breaks_once_and_syncs_both_players() {
             assert_eq!(state["players"][0]["shield"], 100);
             assert_eq!(state["players"][1]["shield"], shield);
             assert_eq!(state["players"][1]["hp"], hp);
+            assert_eq!(state["players"][0]["dealt"], 200 - hp - shield);
+            assert_eq!(state["players"][1]["received"], 200 - hp - shield);
         }
     }
 }
@@ -183,12 +185,15 @@ fn capped_damage_and_return() {
     assert_eq!(hit["shieldBroken"], false);
     assert_eq!(hit["shieldDamage"], 0);
     assert_eq!(hit["sequence"], 7);
+    assert_eq!(r.players[0].killer.as_deref(), Some("b"));
+    assert_eq!(r.players[1].dealt, 13);
     assert_eq!(r.phase, "finished");
     r.handle(&code, "a", &json!({"type":"rematch","ready":true}), now)
         .unwrap();
     r.handle(&code, "b", &json!({"type":"return"}), now)
         .unwrap();
     assert!(r.players.iter().all(|p| !p.rematch));
+    assert!(r.players.iter().all(|p| p.killer.is_none() && p.dealt == 0));
     assert_eq!(r.phase, "lobby");
     assert!(
         r.players
