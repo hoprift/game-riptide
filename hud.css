@@ -145,6 +145,8 @@ body:not(.duel) #duel-ping,#duel-ping:empty{display:none}
 #rt-hud .rt-medal svg {rotate:-45deg;width:20px;height:20px}
 .rt-reward strong {font-size:17px;letter-spacing:.2px}
 .rt-reward small {display:block;color:var(--accent);margin-top:4px}
+.rt-reward.rt-special .rt-medal {background:#ff655f;color:#240f16}
+.rt-reward.rt-special small {font-size:11px;letter-spacing:.55px;color:white;max-width:180px;line-height:1.25}
 .rt-chain {font:var(--ui-action);color:var(--accent);font-size:22px}
 .rt-stock {
   right:var(--edge);

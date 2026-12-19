@@ -1,3 +1,4 @@
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {palettes} from './variants.js'
@@ -62,7 +63,9 @@ function magnum(root,wood=palettes[11][0]){
   profile(rubber,8,[[-17,13],[-17,4],[-14,2],[4,2],[7,8],[4,13]])
   block(ink,-4,13.4,16,2,6)
   block(ink,2,15,4,2,6)
-  block(steel,7,11,3,6,3).rotation.z=-.58
+  const hammer=block(steel,7,11,3,6,3)
+  hammer.name='hammer'
+  hammer.rotation.z=-.58
   profile(ink,4,[[-12,3],[-10,-3],[-1,-3],[-1,-1],[-8,-1],[-9,3]])
   const drum=group(root,-10,8)
   drum.name='cylinder'
@@ -104,3 +107,62 @@ function double(root,wood=palettes[12][0]){
   return barrels(hinge,shells)
 }
 export {famas,magnum,double}
+
+const metal=new T.MeshStandardMaterial({vertexColors:true,metalness:.32,roughness:.36})
+const hardware=new Map()
+// Port location in receiver space, carrier stroke and charging handle side.
+// Keep the handle separate from the stationary rail and optic.
+const receivers={
+  1:[5.3,10,-10,8.2,1], 2:[6.9,10,-12,7,-1], 3:[5.3,11,-8,10,1],
+  4:[7.3,10,-11,9,0], 6:[5.5,10,-10,5.5,0], 7:[5.5,11,-9,8,1],
+  10:[5.5,8,11,6,0]
+}
+
+function assembly(id){
+  if(hardware.has(id))return hardware.get(id)
+  const [x,y,z,stroke,side]=receivers[id]
+  function piece(color,cx,cy,cz,w,h,d){
+    const geometry=new RoundedBoxGeometry(w,h,d,1,.22)
+    geometry.translate(cx,cy,cz)
+    const rgb=new T.Color(color)
+    const colors=new Float32Array(geometry.attributes.position.count*3)
+    for(let i=0;i<colors.length;i+=3)rgb.toArray(colors,i)
+    return geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  }
+  const cheek=side||1
+  const channel=mergeGeometries([
+    piece(0x10151c,cheek*(x+.08),y,z+stroke/2,.56,4.2,stroke+9),
+    piece(0x414955,cheek*(x+.32),y-2,z+stroke/2,.52,.52,stroke+9.4)
+  ])
+  const moving=[
+    piece(0x87919b,cheek*(x+.53),y,z,.67,3.2,7.8),
+    piece(0x4c5560,cheek*(x+.86),y+.38,z-1.6,.24,1.3,2.7)
+  ]
+  const handle=[]
+  if(side){
+    const sniper=id===3
+    handle.push(piece(0x677381,side*(x+2.35),y,z+2,4,1.35,1.5))
+    handle.push(piece(0x242832,side*(x+4.4),y,z+2,2.2,sniper?4:2.2,sniper?3.5:2.7))
+  }
+  const lever=id===3?mergeGeometries(handle):null
+  if(lever)lever.translate(-6,-11,6)
+  const result={channel,lever,carrier:mergeGeometries(lever?moving:moving.concat(handle))}
+  hardware.set(id,result)
+  return result
+}
+
+export function attachBolt(root,id){
+  const {channel,carrier,lever}=assembly(id)
+  const slot=new T.Mesh(channel,metal),bolt=new T.Mesh(carrier,metal)
+  slot.name='boltChannel'
+  bolt.name='boltCarrier'
+  if(lever){
+    const handle=new T.Mesh(lever,metal)
+    handle.name='boltHandle'
+    handle.position.set(6,11,-6)
+    bolt.add(handle)
+  }
+  root.add(slot,bolt)
+  bolt.userData.stroke=receivers[id][3]
+  return bolt
+}

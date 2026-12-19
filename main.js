@@ -1,4 +1,6 @@
 import {game as session} from './hoprift-session.js'
+import {createVictory} from './victory.js'
+import './victory.css'
 import {createParty} from './party.js'
 import {createElimination} from './elimination.js'
 import {showDamage,showReplay} from './party-ui.js'
@@ -60,6 +62,7 @@ const {sun,boxes,discs,stations,visibility,world:rangeWorld,renderWorld}=await c
 const sunOffset=sun.position.z-sun.target.position.z
 let player=createMovement(boxes)
 const avatar=createAvatar(), sound=createAudio(),hud=createHUD()
+const victory=createVictory(hands)
 const duelCues=createDuelCues(sound.play)
 const scoreboard=createScoreboard()
 let nextImpact=0
@@ -99,7 +102,7 @@ const volley=createBurst()
 const loadout=createLoadout((name,index)=>{
   if(name!=='shot')volley.cancel()
   if(name==='reload'&&world!==solo)party.publish({type:'refill',index})
-  sound.play(name,index,catalog[index].reload,loadout.ammo)
+  sound.play(name,index,loadout.reloadSeconds,loadout.ammo)
 })
 let active=false,started=false,third=false,muted=false,requested=false
 let danceStart=null
@@ -225,7 +228,7 @@ const party=createParty({
         hitEffects.shieldBreak(point)
         sound.play('shieldBreak')
       }
-      const streak=hud.hit(data.killed,data.head,state.mode.toUpperCase())
+      const streak=hud.hit(data.killed,data.head,state.mode.toUpperCase(),data.cues)
       sound.play(data.killed?'kill':'hit',{head:data.head,streak,duel:true})
       if(data.killed){
         if(!reduceFX?.matches)burst(point,18,data.head?0xffbe53:0x5cf4ff)
@@ -313,6 +316,7 @@ function resetPlayer(next){
   inspectStart=null
   stopDance()
   elimination.reset()
+  victory.reset()
   impacts.clear()
   hitEffects.reset()
   hud.resetFeedback()
@@ -675,6 +679,7 @@ function animate(dt,drawFrame){
   requested=false
   motion.index=index
   motion.emoteTime=emoteTime;motion.draw=draw;motion.speed=speed;motion.fire=fire
+  motion.ammo=loadout.ammo;motion.reloadEmpty=loadout.reloadEmpty
   motion.aim=aim;motion.reload=reload;motion.slide=slide;motion.sneak=sneak
   motion.grounded=grounded;motion.vertical=v.y;motion.silent=silent;motion.mantle=mantle
   motion.land=land;motion.pitch=pitch+recoil.y
@@ -720,6 +725,7 @@ function animate(dt,drawFrame){
   const elapsed=renderTime
   renderTime=0
   graphics.draw(world,camera,elapsed,indoor,reduceFX?.matches?0:catalog[index].melee?0:fire,aim)
+  if(world!==solo&&victory.draw(renderer,party.state,watching,dt))return
   if(watching)arena.drawViewer(renderer,view,bayonetView)
   else if(!outside&&!elimination.down&&!scoped&&emoteTime==null){
     renderer.clearDepth()

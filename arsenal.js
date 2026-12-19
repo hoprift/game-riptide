@@ -1,3 +1,7 @@
+import {bindGunEffects} from './gun-effects.js'
+import {bindBolt} from './weapon-bolt.js'
+import {applyInspection} from './inspect.js'
+import {applyReloadPose} from './reload-pose.js'
 import {bindWeapons} from './forma-media/weapon-motion.js'
 import {gear} from './gear.js'
 import * as T from 'three'
@@ -68,9 +72,11 @@ function sculpt(id,fps,variant) {
       block(rubber,0,-10,-17.5,9.5,2.5,12)
     }else if(id===8||id===9){
       profile(rubber,8,[[tip,8],[tip+2,4],[-14,4],[-10,1],[4,1],[8,6],[8,8]])
-      if(fps)layer='action'
+      layer='action'
       profile(color,9,[[tip,7],[tip,12],[tip+2,13],[6,13],[8,11],[8,7]])
-      block(ink,0,10,tip,6,4,2)
+      layer='shell'
+      block(ink,0,10,tip+4.9,6,4,12)
+      layer='action'
       block(ink,0,9,6,9.5,4,5)
       layer='shell'
       block(ink,0,2,-16,7,6,8,1)
@@ -80,9 +86,11 @@ function sculpt(id,fps,variant) {
       block(id===8?rubber:ink,0,-10,2,8,3,10)
     }else if(short){
       profile(rubber,8,[[-31,8],[-29,4],[-14,4],[-10,1],[4,1],[9,7]])
-      if(fps)layer='action'
+      layer='action'
       profile(color,9,[[-34,8],[-31,14],[5,14],[9,11],[9,8]])
-      block(ink,0,10,-32.8,7.3,5,3.8,.9)
+      layer='shell'
+      block(ink,0,10,-28.7,7.3,5,12,.9)
+      layer='action'
       block(steel,0,14,-9,5,2,23,.72)
       block(ink,0,10,7.8,9.55,5.3,6,.68)
       block(rubber,0,10,10.8,6,3,1,.42)
@@ -131,7 +139,7 @@ function sculpt(id,fps,variant) {
       }else{
         profile(steel,12,[[-54,6],[-54,13],[-22,13],[-16,9],[-18,5]])
         block(ink,0,9,-52,13,11,5,1.45)
-        if(fps)layer='action'
+        layer='action'
         profile(color,16,[[-45,6],[-43,1],[-28,1],[-24,4],[-24,9],[-45,9]])
         block(ink,0,5,-44,16.7,9,5,.9)
         layer='shell'
@@ -144,7 +152,7 @@ function sculpt(id,fps,variant) {
         }
       }
     }
-    layer=short&&fps?'action':'shell'
+    layer=short?'action':'shell'
     if(id!==3 && id!==2 && id!==6 && id!==7){
       for(const s of [-1,1])block(ink,s*(side-1.6),14.7,short?4:8,2,4,5,.6)
     }
@@ -198,4 +206,19 @@ function sculpt(id,fps,variant) {
   return {model,tip}
 }
 
-export const createWeapon=bindWeapons(sculpt)
+const buildWeapon=bindWeapons(sculpt)
+export const createWeapon=bindGunEffects((index,firstPerson,variant)=>{
+  const weapon=buildWeapon(index,firstPerson,variant)
+  if(index===5)return weapon
+  const poseWeapon=weapon.update
+  const updateBolt=bindBolt(weapon.root,index,firstPerson)
+  weapon.update=(pose={},inspect=0)=>{
+    poseWeapon(pose,inspect)
+    if(firstPerson){
+      if(inspect>0)applyInspection(weapon.root,index,inspect)
+      applyReloadPose(weapon.root,pose,index)
+    }
+    updateBolt(pose)
+  }
+  return weapon
+})

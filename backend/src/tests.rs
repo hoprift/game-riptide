@@ -36,6 +36,23 @@ fn pair() -> (Rooms, String, mpsc::Receiver<String>) {
 }
 
 #[test]
+fn announcer_requires_a_won_one_vs_two_and_a_three_second_double() {
+    let now = Instant::now();
+    let mut streak = RoundStreak::default();
+    assert_eq!(streak.kill(now, true, false), (false, false));
+    assert_eq!(
+        streak.kill(now + Duration::from_secs(3), false, true),
+        (true, true)
+    );
+    let mut streak = RoundStreak::default();
+    assert_eq!(streak.kill(now, false, false), (false, false));
+    assert_eq!(
+        streak.kill(now + Duration::from_millis(3001), false, true),
+        (false, false)
+    );
+}
+
+#[test]
 fn ready_and_host_transfer() {
     let (mut rooms, code, _rx) = pair();
     let r = rooms.get_mut(&code).unwrap();
@@ -182,6 +199,12 @@ fn capped_damage_and_return() {
     r.handle(&code, "b", &shot(1, 0, 7, true), now).unwrap();
     let hit: Value = serde_json::from_str(&rx.try_recv().unwrap()).unwrap();
     assert_eq!(hit["damage"], 13);
+    assert_eq!(
+        hit["cues"],
+        json!({
+            "noScope":false,"lastBullet":false,"doubleKill":false,"clutch":false
+        })
+    );
     assert_eq!(hit["shieldBroken"], false);
     assert_eq!(hit["shieldDamage"], 0);
     assert_eq!(hit["sequence"], 7);

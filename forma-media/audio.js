@@ -306,7 +306,7 @@ export function createAudio() {
     play('round',{phase})
   }
 
-  function play(name, index = 0, reloadSeconds=1, ammo=1) {
+  function play(name, index = 0, reloadSeconds=1, ammo=name==='reload'?0:1) {
     if (!ctx || muted || (active === false && !['purchase','ui','round'].includes(name))) return
     const now = ctx.currentTime
     // A switch can cancel an in-progress animation. Fade its queued cues as well.
@@ -323,6 +323,7 @@ export function createAudio() {
     if(name==='switch')return playBuffer(handling.draw,bus,now)
     if(name==='reload'){
       reloadBeats[index]?.forEach((beat,i)=>{
+        if(i===2&&ammo>0&&index!==11&&index!==12)return
         // The closing sample includes 22 ms of travel before the latch hits.
         const delay=beat*reloadSeconds-(i===2?.022:0)
         playBuffer(handling.reload[i],bus,now+Math.max(0,delay))

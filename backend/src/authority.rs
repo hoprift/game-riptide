@@ -330,6 +330,8 @@ impl Authority {
         ] {
             data.insert(k.into(), json!(val));
         }
+        let capacity = BALANCE[index]["max"].as_u64().unwrap();
+        data.insert("reloadEmpty".into(), json!(capacity > 0 && self.used[index] == capacity));
         if matches!(index, 8 | 12) {
             // Cosmetic only. The pose arrives before the corresponding shot.
             let next_right = self.used[index].is_multiple_of(2);
@@ -372,10 +374,20 @@ impl Authority {
             && self.motion[12] == 0.
             && now >= self.drawn
         {
-            self.reload =
-                Some(now + Duration::from_secs_f64(BALANCE[index]["reload"].as_f64().unwrap()));
+            let item = &BALANCE[index];
+            let partial = self.used[index] < item["max"].as_u64().unwrap();
+            let seconds = item["reload"].as_f64().unwrap() * if partial { 0.8 } else { 1. };
+            self.reload = Some(now + Duration::from_secs_f64(seconds));
         }
     }
+    // Called after the accepted trigger, not once per pellet.
+    pub fn shot_cues(&self, index: usize) -> (bool, bool) {
+        let no_scope = matches!(index, 3 | 7) && self.aim < 0.1;
+        let item = &BALANCE[index];
+        let last = item["melee"] != true && item["max"].as_u64() == Some(self.used[index]);
+        (no_scope, last)
+    }
+
     pub fn stock(&self, now: Instant) -> Value {
         let index = self.held;
         let left = self
@@ -603,6 +615,22 @@ mod tests {
         assert_eq!(a.delay, 200);
     }
     #[test]
+    fn reload_deadlines_follow_server_stock() {
+        let now = Instant::now();
+        for (used, millis) in [(1, 1320), (30, 1650)] {
+            let mut a = Authority::spawn([0.; 3], now);
+            a.held = 1;
+            a.used[1] = used;
+            a.refill(1, now);
+            let end = now + Duration::from_millis(millis);
+            assert_eq!(a.reload, Some(end));
+            assert!(!a.expend(end - Duration::from_millis(1), 1));
+            assert!(a.expend(end, 1));
+            assert_eq!(a.used[1], 1);
+        }
+    }
+
+    #[test]
     fn one_pump_trigger_and_interrupted_reload() {
         let now = Instant::now();
         let mut a = Authority::spawn([0., 0., 17.], now);
@@ -626,6 +654,18 @@ mod tests {
         a.settle(now + Duration::from_secs(3));
         assert_eq!(a.used[4], 1);
     }
+    #[test]
+    fn shot_cues_use_authoritative_focus_and_ammo() {
+        let mut a = Authority::spawn([0.; 3], Instant::now());
+        assert_eq!(a.shot_cues(3), (true, false));
+        assert_eq!(a.shot_cues(7), (true, false));
+        assert_eq!(a.shot_cues(1), (false, false));
+        assert_eq!(a.shot_cues(5), (false, false));
+        a.aim = 0.9;
+        a.used[3] = BALANCE[3]["max"].as_u64().unwrap();
+        assert_eq!(a.shot_cues(3), (false, true));
+    }
+
     #[test]
     fn new_weapons_track_stock_and_cadence() {
         for (index, capacity) in [

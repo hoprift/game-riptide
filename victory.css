@@ -1,0 +1,11 @@
+body.victory:not(.watching) #duel-hud.pt-finished:not([hidden]){
+  padding-left:48vw;
+  background:linear-gradient(0deg,#031522e0,transparent 30%),linear-gradient(90deg,transparent 28%,#061726c9 80%);
+}
+@media(max-width:879px){
+  body.victory:not(.watching) #duel-hud.pt-finished:not([hidden]){
+    padding-left:0;
+    padding-top:38dvh;
+    background:linear-gradient(180deg,transparent 22%,#061726bb 60%);
+  }
+}

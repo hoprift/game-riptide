@@ -42,6 +42,12 @@ function setup(t,decodeAudioData){
   return play
 }
 
+test('Tactical magazine swaps skip the closing action',t=>{
+  const play=setup(t)
+  assert.equal(play('reload',1,1.32,12).starts.length,2)
+  assert.equal(play('reload',1,1.65,0).starts.length,3)
+})
+
 test('Rapid hits use four cached impacts and kills never stack extra chimes',t=>{
   const play=setup(t)
   const hits=Array.from({length:5},()=>{

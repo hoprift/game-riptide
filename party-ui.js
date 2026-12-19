@@ -1,3 +1,5 @@
+import {createKillFeed} from './killfeed.js'
+import './killfeed.css'
 import {createRecap} from './death-recap.js'
 export {showReplay} from './death-recap.js'
 import * as formaMotion from './forma-motion/presentation.js'
@@ -132,6 +134,7 @@ export function createPartyUI({send,leave,equipment}){
   const ready=$('party-ready'),start=$('party-start')
   const room=$('party-room'),hud=$('duel-hud'),note=$('party-note'),status=$('party-status')
   const recap=createRecap(hud)
+  const feed=createKillFeed(hud)
   let state=null,pending=false
   function close(){
     dialog.close()
@@ -307,6 +310,7 @@ export function createPartyUI({send,leave,equipment}){
   function update(next){
     const entering=next.phase==='finished'&&state?.phase!=='finished'
     if(next.phase!=='live'||state?.round!==next.round)resetDamage()
+    if(next.phase==='lobby'||next.phase==='countdown'||state?.round!==next.round)feed.reset()
     session.party.match?.joined?.(next.token)
     state=next
     pending=false
@@ -327,6 +331,7 @@ export function createPartyUI({send,leave,equipment}){
   }
   function clear(failure){
     recap.reset()
+    feed.reset()
     session.party.close(failure)
     equipment.closeParty()
     resetDamage()
@@ -373,5 +378,9 @@ export function createPartyUI({send,leave,equipment}){
     note.textContent=$('duel-ping').textContent='Verbinde erneut …'
     start.disabled=true
   }
-  return {update,clear,ping,error,reconnecting,hit:recap.hit}
+  function hit(data,you){
+    recap.hit(data,you)
+    feed.hit(data,state)
+  }
+  return {update,clear,ping,error,reconnecting,hit}
 }

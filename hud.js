@@ -113,7 +113,7 @@ export function createHUD() {
     streak=priority=0
     for(const el of [marker,reward,bull,fields.count])el.getAnimations({subtree:true}).forEach(a=>a.cancel())
   }
-  function hit(killed,head,reason='HOLOGRAMM') {
+  function hit(killed,head,reason='HOLOGRAMM',cues) {
     const now=performance.now()
     const rank=Number(killed)*2+Number(head)
     // Keep the strongest confirmation when multiple contacts arrive together.
@@ -139,7 +139,12 @@ export function createHUD() {
     chain.hidden=streak<2
     if(streak>1)chain.textContent='×'+streak
     reward.classList.toggle('rt-critical',head)
-    set('reason',head?'KOPFTREFFER':reason)
+    const special=cues&&[
+      cues.clutch&&'CLUTCH',cues.doubleKill&&'DOUBLE KILL',
+      cues.noScope&&'NO SCOPE',cues.lastBullet&&'LAST BULLET'
+    ].filter(Boolean).join(' · ')
+    reward.classList.toggle('rt-special',!!special)
+    set('reason',special||(head?'KOPFTREFFER':reason))
     bull.getAnimations().forEach(a=>a.cancel())
     reward.getAnimations({subtree:true}).forEach(animation=>animation.cancel())
     formaMotion.reward(reduced,reward)

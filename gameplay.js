@@ -33,6 +33,8 @@ export function createRecoil(){
   }
 }
 
+// The server applies the same factor using its own remaining stock.
+const reloadDuration=(index,ammo)=>catalog[index].reload*(ammo>0?.8:1)
 const events=['','switch','reload','shot','slash']
 export function createLoadout(event=()=>{}){
   const p=new Float64Array(9+catalog.length*5)
@@ -44,6 +46,7 @@ export function createLoadout(event=()=>{}){
   function command(op){
     if(!shooter_weapon(op,p))return false
     const code=p[8]
+    if(code===2)p[12+5*modelAt(p[0])]=reloadDuration(modelAt(p[0]),ammoAt(p[0]))
     if(code)event(events[code],modelAt(p[0]))
     // An empty trigger can request a reload without firing.
     return op!==9||code!==2
@@ -55,12 +58,16 @@ export function createLoadout(event=()=>{}){
     get max(){return catalog[modelAt(p[0])].max},
     get draw(){return p[4]},
     get reload(){return p[5]},
+    get reloadEmpty(){return p[5]>0&&ammoAt(p[0])===0},
+    get reloadSeconds(){return reloadDuration(modelAt(p[0]),ammoAt(p[0]))},
     modelAt,ammoAt,
     syncStock({index,ammo,remaining}){
       if(index!==modelAt(p[0])||!Number.isInteger(ammo)||ammo<0||ammo>catalog[index].max||
-         !Number.isFinite(remaining)||remaining<0||remaining>catalog[index].reload)return false
+         !Number.isFinite(remaining)||remaining<0||(remaining>0&&ammo===catalog[index].max)||remaining>reloadDuration(index,ammo)+1e-9)return false
       p[13+5*index]=ammo
-      p[5]=remaining?Math.max(Number.EPSILON,1-remaining/catalog[index].reload):0
+      const seconds=reloadDuration(index,ammo)
+      p[12+5*index]=seconds
+      p[5]=remaining?Math.max(Number.EPSILON,1-remaining/seconds):0
       return true
     },
     restart(){apply(5,p)},

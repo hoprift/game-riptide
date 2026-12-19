@@ -138,7 +138,7 @@ test('Falloff, close range, permanent third slot and draw timing',()=>{
 
 test('server magazine corrections are bounded and apply only to the held weapon',()=>{
   const kit=createLoadout(),index=kit.index
-  const ammo=kit.max-1,remaining=catalog[index].reload/2
+  const ammo=kit.max-1,remaining=catalog[index].reload*.8/2
   assert.ok(kit.syncStock({index,ammo,remaining}))
   assert.equal(kit.ammo,ammo)
   assert.equal(kit.reload,.5)
@@ -168,4 +168,30 @@ test('FAMAS queues two follow-ups and stops on empty or cancel',()=>{
   assert.equal(volley.pending,false)
   volley.fired(item,0)
   assert.equal(volley.pending,false)
+})
+
+test('partial magazines skip closing travel and empty ones use full reload time',()=>{
+  for(const index of choices.flat()){
+    const kit=createLoadout()
+    const primary=catalog[index].slot===1
+    kit.equip(primary?[index,0]:[1,index])
+    kit.switchTo(primary?0:1)
+    kit.update(2)
+    for(const empty of [false,true]){
+      const rounds=empty?kit.max:1
+      for(let i=0;i<rounds;i++)assert.ok(kit.shoot())
+      assert.ok(kit.refill())
+      const seconds=catalog[index].reload*(empty?1:.8)
+      assert.equal(kit.reloadSeconds,seconds)
+      assert.equal(kit.reloadEmpty,empty)
+      kit.update(seconds-.01)
+      assert.equal(kit.shoot(),false)
+      assert.ok(kit.syncStock({index,ammo:kit.ammo,remaining:seconds/2}))
+      assert.equal(kit.reload,.5)
+      kit.update(seconds/2)
+      assert.equal(kit.reload,0)
+      assert.equal(kit.ammo,kit.max)
+      assert.equal(kit.reloadEmpty,false)
+    }
+  }
 })

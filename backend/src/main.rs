@@ -34,6 +34,26 @@ fn token() -> String {
     format!("{:032x}", rand::random::<u128>())
 }
 
+#[derive(Default)]
+struct RoundStreak {
+    last_kill: Option<Instant>,
+    one_vs_two: bool,
+}
+
+impl RoundStreak {
+    fn kill(&mut self, now: Instant, outnumbered: bool, won: bool) -> (bool, bool) {
+        self.one_vs_two |= outnumbered;
+        let double = self
+            .last_kill
+            .take()
+            .is_some_and(|last| now.duration_since(last) <= Duration::from_secs(3));
+        if !double {
+            self.last_kill = Some(now);
+        }
+        (double, self.one_vs_two && won)
+    }
+}
+
 struct Player {
     account: Option<String>,
     ping: Option<u64>,
@@ -49,6 +69,7 @@ struct Player {
     deaths: u8,
     dealt: u16,
     killer: Option<String>,
+    streak: RoundStreak,
     start: [f64; 3],
     preference: Option<usize>,
     team: usize,
@@ -63,6 +84,7 @@ impl Player {
         self.shield = 100;
         self.dealt = 0;
         self.killer = None;
+        self.streak = RoundStreak::default();
         self.authority = Authority::spawn([0.; 3], Instant::now());
     }
     fn send(&self, v: &Value) {
@@ -316,6 +338,14 @@ impl Room {
             if hits.is_empty() {
                 return Ok(());
             }
+            let (no_scope, last_bullet) = sender.authority.shot_cues(index);
+            let team = sender.team;
+            let mut enemies = targets.len();
+            let alone = self.mode == Mode::Teams
+                && !self
+                    .players
+                    .iter()
+                    .any(|p| p.team == team && p.id != id && p.hp > 0);
             for (j, head, points) in hits {
                 let opponent = &mut self.players[j];
                 let absorbed = opponent.shield.min(points);
@@ -323,7 +353,7 @@ impl Room {
                 let hp_damage = opponent.hp.min(points - absorbed);
                 opponent.hp -= hp_damage;
                 let killed = opponent.hp == 0;
-                let hit = json!({
+                let mut hit = json!({
                     "type":"hit", "target":opponent.id, "by":id, "head":head, "killed":killed,
                     "damage":absorbed + hp_damage, "shieldDamage":absorbed,
                     "shieldBroken":absorbed > 0 && opponent.shield == 0,
@@ -333,14 +363,23 @@ impl Room {
                 if killed {
                     opponent.deaths += 1;
                     opponent.killer = Some(id.to_owned());
-                    self.players[i].kills += 1;
+                    let shooter = &mut self.players[i];
+                    shooter.kills += 1;
+                    let (double, clutch) =
+                        shooter
+                            .streak
+                            .kill(now, alone && enemies == 2, enemies == 1);
+                    enemies -= 1;
+                    hit["cues"] = json!({
+                        "noScope": no_scope, "lastBullet": last_bullet,
+                        "doubleKill": double, "clutch": clutch,
+                    });
                 }
                 self.players[i].dealt += absorbed + hp_damage;
                 for p in &self.players {
                     p.send(&hit)
                 }
             }
-            let team = self.players[i].team;
             if self.players.iter().all(|p| p.hp == 0 || p.team == team) {
                 for p in &mut self.players {
                     if p.team == team {
@@ -635,6 +674,7 @@ fn request_in(
                 deaths: 0,
                 dealt: 0,
                 killer: None,
+                streak: RoundStreak::default(),
                 start: [0.; 3],
                 preference: None,
                 team: room.players.len(),
