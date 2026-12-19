@@ -13,7 +13,7 @@ Practice against holograms in Cala Sol or invite friends to a private match thro
 | Shooting Range | 1 | [Cala Sol](HAFEN.md) |
 | Duel | 2 | [Frostwerk](FROSTWERK.md), [Momiji](MOMIJI.md), [Pelagos](PELAGOS.md) |
 | Free-for-all | 2–4 | Frostwerk, Momiji, Pelagos |
-| 2v2 | 4 | [Sirocco](SIROCCO.md), [Nordkai](NORDKAI.md) |
+| 2v2 | 4 | [Sirocco](SIROCCO.md), [Nordkai](NORDKAI.md), [Zephyr](ZEPHYR.md) |
 
 Click the map card next to **Play** in the lobby. Choose **Shooting Range** to explore Cala Sol’s market hall, where 20 training holograms respawn as you play. Head to the gallery on the right for six moving targets. The HUD tracks those hits separately.
 

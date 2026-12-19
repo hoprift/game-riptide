@@ -630,6 +630,24 @@ fn team_maps_are_exclusive_and_restore_previous_selection() {
 }
 
 #[test]
+fn zephyr_is_host_selectable_only_in_teams() {
+    let (mut rooms, code, _rx) = pair();
+    let r = rooms.get_mut(&code).unwrap();
+    let now = Instant::now();
+    let map = json!({"type":"map","map":"zephyr"});
+    let mode = |m: &str| json!({"type":"mode","mode":m});
+    assert!(r.handle(&code, "a", &map, now).is_err());
+    r.handle(&code, "a", &mode("2v2"), now).unwrap();
+    assert!(r.handle(&code, "b", &map, now).is_err());
+    r.handle(&code, "a", &map, now).unwrap();
+    assert_eq!(r.map, "zephyr");
+    r.handle(&code, "a", &mode("ffa"), now).unwrap();
+    assert!(r.handle(&code, "a", &map, now).is_err());
+    r.handle(&code, "a", &mode("2v2"), now).unwrap();
+    assert_eq!(r.map, "zephyr");
+}
+
+#[test]
 fn lobby_emotes_relay_valid_ids_and_support_legacy_dance() {
     let (mut rooms, code, mut rx) = pair();
     let room = rooms.get_mut(&code).unwrap();

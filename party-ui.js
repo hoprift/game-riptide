@@ -10,7 +10,7 @@ import {catalog} from './gameplay.js'
 
 const $=id=>document.getElementById(id)
 const icon=path=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>'
-const map='<div class="pt-map"><small class="ui-label">Frostwerk · Momiji · Pelagos · Sirocco · Nordkai</small><strong class="ui-title">1v1 · 2v2 · FFA</strong></div>'
+const map='<div class="pt-map"><small class="ui-label">Frostwerk · Momiji · Pelagos · Sirocco · Nordkai · Zephyr</small><strong class="ui-title">1v1 · 2v2 · FFA</strong></div>'
 
 // Clockwise bearing in the local player's view. Refresh the same arc on repeated hits.
 function flash(element,duration,hold){
@@ -102,6 +102,7 @@ export function createPartyUI({send,leave,equipment}){
           <div id="party-team-maps" class="pt-maps" role="group" aria-label="2v2-Karte" hidden>
             <button class="pt-map" data-arena="sirocco">Sirocco</button>
             <button class="pt-map" data-arena="nordkai">Nordkai</button>
+            <button class="pt-map" data-arena="zephyr">Zephyr</button>
           </div>
           <div id="party-small-maps" class="pt-maps" role="group" aria-label="Karte">
             <button class="pt-map" data-arena="frostwerk">Frostwerk</button>
@@ -290,7 +291,7 @@ export function createPartyUI({send,leave,equipment}){
     }
     result.classList.toggle('pt-win',win)
     tick($('duel-outcome'),phase==='countdown'?count:end?(win?'Sieg':'Niederlage'):(win?'Rundensieg':'Runde verloren'),phase==='countdown')
-    const level={momiji:'Momiji',pelagos:'Pelagos',frostwerk:'Frostwerk',sirocco:'Sirocco',nordkai:'Nordkai'}[state.map]
+    const level={momiji:'Momiji',pelagos:'Pelagos',frostwerk:'Frostwerk',sirocco:'Sirocco',nordkai:'Nordkai',zephyr:'Zephyr'}[state.map]
     $('duel-caption').hidden=phase==='countdown'
     $('duel-caption').textContent=end?level+' · '+me.score+' : '+other.score:'Nächste Runde in '+count+' s'
     if(teams&&phase==='countdown'){

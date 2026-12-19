@@ -29,7 +29,7 @@ async function arena(map,create) {
     assert.deepEqual({id,revision},pin.world,map+' differs from forma.config.json')
     assert.ok(boxes.length>0 && boxes.every(Number.isFinite))
     const spawns = animate.world.markers.filter(m=>m.kind==='spawn').map(m=>m.position).sort((a,b)=>b[2]-a[2])
-    if(map==='sirocco'||map==='nordkai'){
+    if(map==='sirocco'||map==='nordkai'||map==='zephyr'){
       assert.equal(spawns.length,4)
       assert.equal(new Set(spawns.map(p=>p.join())).size,4)
       assert.ok(Number.isFinite(animate.minZ))

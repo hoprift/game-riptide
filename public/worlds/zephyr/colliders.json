@@ -1,0 +1,1964 @@
+{
+ "units": "m",
+ "up": "y",
+ "note": "c = centre, s = full size (box, cylinder), yaw around +y, tilt around local x before yaw (radians). convex: points in world space. heightfield/trimesh: terrain (see terrain/manifest.json).",
+ "colliders": [
+  {
+   "id": "deck",
+   "src": "deck",
+   "shape": "box",
+   "c": [
+    0,
+    -1,
+    -21
+   ],
+   "s": [
+    32,
+    2,
+    84
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "rail--1",
+   "src": "rail--1",
+   "shape": "box",
+   "c": [
+    -16.36,
+    7,
+    -21
+   ],
+   "s": [
+    0.72,
+    14,
+    84
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "gallery--1",
+   "src": "gallery--1",
+   "shape": "box",
+   "c": [
+    -11,
+    2.79,
+    -21
+   ],
+   "s": [
+    4,
+    0.42,
+    22
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-178",
+   "src": "stair-178",
+   "shape": "box",
+   "c": [
+    -11,
+    0.125,
+    -38.9
+   ],
+   "s": [
+    4,
+    0.25,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-181",
+   "src": "stair-181",
+   "shape": "box",
+   "c": [
+    -11,
+    0.25,
+    -38.3
+   ],
+   "s": [
+    4,
+    0.5,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-184",
+   "src": "stair-184",
+   "shape": "box",
+   "c": [
+    -11,
+    0.375,
+    -37.7
+   ],
+   "s": [
+    4,
+    0.75,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-187",
+   "src": "stair-187",
+   "shape": "box",
+   "c": [
+    -11,
+    0.5,
+    -37.099999999999994
+   ],
+   "s": [
+    4,
+    1,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-190",
+   "src": "stair-190",
+   "shape": "box",
+   "c": [
+    -11,
+    0.625,
+    -36.5
+   ],
+   "s": [
+    4,
+    1.25,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-193",
+   "src": "stair-193",
+   "shape": "box",
+   "c": [
+    -11,
+    0.75,
+    -35.9
+   ],
+   "s": [
+    4,
+    1.5,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-196",
+   "src": "stair-196",
+   "shape": "box",
+   "c": [
+    -11,
+    0.875,
+    -35.3
+   ],
+   "s": [
+    4,
+    1.75,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-199",
+   "src": "stair-199",
+   "shape": "box",
+   "c": [
+    -11,
+    1,
+    -34.7
+   ],
+   "s": [
+    4,
+    2,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-202",
+   "src": "stair-202",
+   "shape": "box",
+   "c": [
+    -11,
+    1.125,
+    -34.099999999999994
+   ],
+   "s": [
+    4,
+    2.25,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-205",
+   "src": "stair-205",
+   "shape": "box",
+   "c": [
+    -11,
+    1.25,
+    -33.5
+   ],
+   "s": [
+    4,
+    2.5,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-208",
+   "src": "stair-208",
+   "shape": "box",
+   "c": [
+    -11,
+    1.375,
+    -32.9
+   ],
+   "s": [
+    4,
+    2.75,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-211",
+   "src": "stair-211",
+   "shape": "box",
+   "c": [
+    -11,
+    1.5,
+    -32.3
+   ],
+   "s": [
+    4,
+    3,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "pilaster-222",
+   "src": "pilaster-222",
+   "shape": "box",
+   "c": [
+    -11,
+    1.29,
+    -30.97
+   ],
+   "s": [
+    4,
+    2.58,
+    2.06
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "parapet-228",
+   "src": "parapet-228",
+   "shape": "box",
+   "c": [
+    -9.25,
+    3.52,
+    -26.8
+   ],
+   "s": [
+    0.5,
+    1.04,
+    4.1
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-233",
+   "src": "stair-233",
+   "shape": "box",
+   "c": [
+    -11,
+    0.125,
+    -3.1000000000000014
+   ],
+   "s": [
+    4,
+    0.25,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-236",
+   "src": "stair-236",
+   "shape": "box",
+   "c": [
+    -11,
+    0.25,
+    -3.700000000000003
+   ],
+   "s": [
+    4,
+    0.5,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-239",
+   "src": "stair-239",
+   "shape": "box",
+   "c": [
+    -11,
+    0.375,
+    -4.300000000000001
+   ],
+   "s": [
+    4,
+    0.75,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-242",
+   "src": "stair-242",
+   "shape": "box",
+   "c": [
+    -11,
+    0.5,
+    -4.900000000000002
+   ],
+   "s": [
+    4,
+    1,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-245",
+   "src": "stair-245",
+   "shape": "box",
+   "c": [
+    -11,
+    0.625,
+    -5.500000000000002
+   ],
+   "s": [
+    4,
+    1.25,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-248",
+   "src": "stair-248",
+   "shape": "box",
+   "c": [
+    -11,
+    0.75,
+    -6.100000000000001
+   ],
+   "s": [
+    4,
+    1.5,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-251",
+   "src": "stair-251",
+   "shape": "box",
+   "c": [
+    -11,
+    0.875,
+    -6.700000000000001
+   ],
+   "s": [
+    4,
+    1.75,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-254",
+   "src": "stair-254",
+   "shape": "box",
+   "c": [
+    -11,
+    1,
+    -7.300000000000001
+   ],
+   "s": [
+    4,
+    2,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-257",
+   "src": "stair-257",
+   "shape": "box",
+   "c": [
+    -11,
+    1.125,
+    -7.900000000000002
+   ],
+   "s": [
+    4,
+    2.25,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-260",
+   "src": "stair-260",
+   "shape": "box",
+   "c": [
+    -11,
+    1.25,
+    -8.5
+   ],
+   "s": [
+    4,
+    2.5,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-263",
+   "src": "stair-263",
+   "shape": "box",
+   "c": [
+    -11,
+    1.375,
+    -9.100000000000001
+   ],
+   "s": [
+    4,
+    2.75,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-266",
+   "src": "stair-266",
+   "shape": "box",
+   "c": [
+    -11,
+    1.5,
+    -9.700000000000001
+   ],
+   "s": [
+    4,
+    3,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "pilaster-277",
+   "src": "pilaster-277",
+   "shape": "box",
+   "c": [
+    -11,
+    1.29,
+    -11.03
+   ],
+   "s": [
+    4,
+    2.58,
+    2.06
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "parapet-283",
+   "src": "parapet-283",
+   "shape": "box",
+   "c": [
+    -9.25,
+    3.52,
+    -17.4
+   ],
+   "s": [
+    0.5,
+    1.04,
+    4.1
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "rail-1",
+   "src": "rail-1",
+   "shape": "box",
+   "c": [
+    16.36,
+    7,
+    -21
+   ],
+   "s": [
+    0.72,
+    14,
+    84
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "gallery-1",
+   "src": "gallery-1",
+   "shape": "box",
+   "c": [
+    11,
+    2.79,
+    -21
+   ],
+   "s": [
+    4,
+    0.42,
+    22
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-353",
+   "src": "stair-353",
+   "shape": "box",
+   "c": [
+    11,
+    0.125,
+    -38.9
+   ],
+   "s": [
+    4,
+    0.25,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-356",
+   "src": "stair-356",
+   "shape": "box",
+   "c": [
+    11,
+    0.25,
+    -38.3
+   ],
+   "s": [
+    4,
+    0.5,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-359",
+   "src": "stair-359",
+   "shape": "box",
+   "c": [
+    11,
+    0.375,
+    -37.7
+   ],
+   "s": [
+    4,
+    0.75,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-362",
+   "src": "stair-362",
+   "shape": "box",
+   "c": [
+    11,
+    0.5,
+    -37.099999999999994
+   ],
+   "s": [
+    4,
+    1,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-365",
+   "src": "stair-365",
+   "shape": "box",
+   "c": [
+    11,
+    0.625,
+    -36.5
+   ],
+   "s": [
+    4,
+    1.25,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-368",
+   "src": "stair-368",
+   "shape": "box",
+   "c": [
+    11,
+    0.75,
+    -35.9
+   ],
+   "s": [
+    4,
+    1.5,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-371",
+   "src": "stair-371",
+   "shape": "box",
+   "c": [
+    11,
+    0.875,
+    -35.3
+   ],
+   "s": [
+    4,
+    1.75,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-374",
+   "src": "stair-374",
+   "shape": "box",
+   "c": [
+    11,
+    1,
+    -34.7
+   ],
+   "s": [
+    4,
+    2,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-377",
+   "src": "stair-377",
+   "shape": "box",
+   "c": [
+    11,
+    1.125,
+    -34.099999999999994
+   ],
+   "s": [
+    4,
+    2.25,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-380",
+   "src": "stair-380",
+   "shape": "box",
+   "c": [
+    11,
+    1.25,
+    -33.5
+   ],
+   "s": [
+    4,
+    2.5,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-383",
+   "src": "stair-383",
+   "shape": "box",
+   "c": [
+    11,
+    1.375,
+    -32.9
+   ],
+   "s": [
+    4,
+    2.75,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-386",
+   "src": "stair-386",
+   "shape": "box",
+   "c": [
+    11,
+    1.5,
+    -32.3
+   ],
+   "s": [
+    4,
+    3,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "pilaster-397",
+   "src": "pilaster-397",
+   "shape": "box",
+   "c": [
+    11,
+    1.29,
+    -30.97
+   ],
+   "s": [
+    4,
+    2.58,
+    2.06
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "parapet-403",
+   "src": "parapet-403",
+   "shape": "box",
+   "c": [
+    9.25,
+    3.52,
+    -24.6
+   ],
+   "s": [
+    0.5,
+    1.04,
+    4.1
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-408",
+   "src": "stair-408",
+   "shape": "box",
+   "c": [
+    11,
+    0.125,
+    -3.1000000000000014
+   ],
+   "s": [
+    4,
+    0.25,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-411",
+   "src": "stair-411",
+   "shape": "box",
+   "c": [
+    11,
+    0.25,
+    -3.700000000000003
+   ],
+   "s": [
+    4,
+    0.5,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-414",
+   "src": "stair-414",
+   "shape": "box",
+   "c": [
+    11,
+    0.375,
+    -4.300000000000001
+   ],
+   "s": [
+    4,
+    0.75,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-417",
+   "src": "stair-417",
+   "shape": "box",
+   "c": [
+    11,
+    0.5,
+    -4.900000000000002
+   ],
+   "s": [
+    4,
+    1,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-420",
+   "src": "stair-420",
+   "shape": "box",
+   "c": [
+    11,
+    0.625,
+    -5.500000000000002
+   ],
+   "s": [
+    4,
+    1.25,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-423",
+   "src": "stair-423",
+   "shape": "box",
+   "c": [
+    11,
+    0.75,
+    -6.100000000000001
+   ],
+   "s": [
+    4,
+    1.5,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-426",
+   "src": "stair-426",
+   "shape": "box",
+   "c": [
+    11,
+    0.875,
+    -6.700000000000001
+   ],
+   "s": [
+    4,
+    1.75,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-429",
+   "src": "stair-429",
+   "shape": "box",
+   "c": [
+    11,
+    1,
+    -7.300000000000001
+   ],
+   "s": [
+    4,
+    2,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-432",
+   "src": "stair-432",
+   "shape": "box",
+   "c": [
+    11,
+    1.125,
+    -7.900000000000002
+   ],
+   "s": [
+    4,
+    2.25,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-435",
+   "src": "stair-435",
+   "shape": "box",
+   "c": [
+    11,
+    1.25,
+    -8.5
+   ],
+   "s": [
+    4,
+    2.5,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-438",
+   "src": "stair-438",
+   "shape": "box",
+   "c": [
+    11,
+    1.375,
+    -9.100000000000001
+   ],
+   "s": [
+    4,
+    2.75,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "stair-441",
+   "src": "stair-441",
+   "shape": "box",
+   "c": [
+    11,
+    1.5,
+    -9.700000000000001
+   ],
+   "s": [
+    4,
+    3,
+    0.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "pilaster-452",
+   "src": "pilaster-452",
+   "shape": "box",
+   "c": [
+    11,
+    1.29,
+    -11.03
+   ],
+   "s": [
+    4,
+    2.58,
+    2.06
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "parapet-458",
+   "src": "parapet-458",
+   "shape": "box",
+   "c": [
+    9.25,
+    3.52,
+    -15.2
+   ],
+   "s": [
+    0.5,
+    1.04,
+    4.1
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "gate-a",
+   "src": "gate-a",
+   "shape": "box",
+   "c": [
+    0,
+    7,
+    21.5
+   ],
+   "s": [
+    32,
+    14,
+    1
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "booth-563",
+   "src": "booth-563",
+   "shape": "box",
+   "c": [
+    -3.65,
+    1.79,
+    9
+   ],
+   "s": [
+    6,
+    3.58,
+    3.4
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "cargo-588",
+   "src": "cargo-588",
+   "shape": "box",
+   "c": [
+    -8.1,
+    0.535,
+    9
+   ],
+   "s": [
+    2.5,
+    1.07,
+    2.1
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "bags-box-595",
+   "src": "bags-box-595",
+   "shape": "box",
+   "c": [
+    -13.7,
+    1.265,
+    12
+   ],
+   "s": [
+    1.8,
+    2.53,
+    1.01
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "cargo-595",
+   "src": "cargo-595",
+   "shape": "box",
+   "c": [
+    -13.4,
+    1.045,
+    2.1000000000000014
+   ],
+   "s": [
+    3.7,
+    2.09,
+    2.3
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "booth-602",
+   "src": "booth-602",
+   "shape": "box",
+   "c": [
+    3.65,
+    1.79,
+    6
+   ],
+   "s": [
+    6,
+    3.58,
+    3.4
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "cargo-627",
+   "src": "cargo-627",
+   "shape": "box",
+   "c": [
+    8.1,
+    0.535,
+    6
+   ],
+   "s": [
+    2.5,
+    1.07,
+    2.1
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "bags-box-634",
+   "src": "bags-box-634",
+   "shape": "box",
+   "c": [
+    13.7,
+    1.265,
+    12
+   ],
+   "s": [
+    1.8,
+    2.53,
+    1.01
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "cargo-634",
+   "src": "cargo-634",
+   "shape": "box",
+   "c": [
+    13.4,
+    1.045,
+    5
+   ],
+   "s": [
+    3.7,
+    2.09,
+    2.3
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "tram-641",
+   "src": "tram-641",
+   "shape": "box",
+   "c": [
+    4.35,
+    1.8,
+    -5.699999999999999
+   ],
+   "s": [
+    3.8,
+    3.6,
+    8
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "cargo-695",
+   "src": "cargo-695",
+   "shape": "box",
+   "c": [
+    -4.9,
+    1.17,
+    -2.5
+   ],
+   "s": [
+    4.4,
+    2.34,
+    2.45
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "cargo-702",
+   "src": "cargo-702",
+   "shape": "box",
+   "c": [
+    -6.13,
+    0.54,
+    -5.08
+   ],
+   "s": [
+    1.83,
+    1.08,
+    2.24
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "cargo-709",
+   "src": "cargo-709",
+   "shape": "box",
+   "c": [
+    -2.38,
+    0.54,
+    -12.85
+   ],
+   "s": [
+    4.32,
+    1.08,
+    1.63
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "column-a",
+   "src": "column-a",
+   "shape": "box",
+   "c": [
+    5.82,
+    3.925,
+    -16.8
+   ],
+   "s": [
+    2.6,
+    7.85,
+    2.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "gate-b",
+   "src": "gate-b",
+   "shape": "box",
+   "c": [
+    0,
+    7,
+    -63.5
+   ],
+   "s": [
+    32,
+    14,
+    1
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "booth-850",
+   "src": "booth-850",
+   "shape": "box",
+   "c": [
+    3.65,
+    1.79,
+    -51
+   ],
+   "s": [
+    6,
+    3.58,
+    3.4
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "cargo-875",
+   "src": "cargo-875",
+   "shape": "box",
+   "c": [
+    8.1,
+    0.535,
+    -51
+   ],
+   "s": [
+    2.5,
+    1.07,
+    2.1
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "bags-box-882",
+   "src": "bags-box-882",
+   "shape": "box",
+   "c": [
+    13.7,
+    1.265,
+    -54
+   ],
+   "s": [
+    1.8,
+    2.53,
+    1.01
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "cargo-882",
+   "src": "cargo-882",
+   "shape": "box",
+   "c": [
+    13.4,
+    1.045,
+    -44.1
+   ],
+   "s": [
+    3.7,
+    2.09,
+    2.3
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "booth-889",
+   "src": "booth-889",
+   "shape": "box",
+   "c": [
+    -3.65,
+    1.79,
+    -48
+   ],
+   "s": [
+    6,
+    3.58,
+    3.4
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "cargo-914",
+   "src": "cargo-914",
+   "shape": "box",
+   "c": [
+    -8.1,
+    0.535,
+    -48
+   ],
+   "s": [
+    2.5,
+    1.07,
+    2.1
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "bags-box-921",
+   "src": "bags-box-921",
+   "shape": "box",
+   "c": [
+    -13.7,
+    1.265,
+    -54
+   ],
+   "s": [
+    1.8,
+    2.53,
+    1.01
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "cargo-921",
+   "src": "cargo-921",
+   "shape": "box",
+   "c": [
+    -13.4,
+    1.045,
+    -47
+   ],
+   "s": [
+    3.7,
+    2.09,
+    2.3
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "tram-928",
+   "src": "tram-928",
+   "shape": "box",
+   "c": [
+    -4.35,
+    1.8,
+    -36.3
+   ],
+   "s": [
+    3.8,
+    3.6,
+    8
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "cargo-982",
+   "src": "cargo-982",
+   "shape": "box",
+   "c": [
+    4.9,
+    1.17,
+    -39.5
+   ],
+   "s": [
+    4.4,
+    2.34,
+    2.45
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "cargo-989",
+   "src": "cargo-989",
+   "shape": "box",
+   "c": [
+    6.13,
+    0.54,
+    -36.92
+   ],
+   "s": [
+    1.83,
+    1.08,
+    2.24
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "cargo-996",
+   "src": "cargo-996",
+   "shape": "box",
+   "c": [
+    2.38,
+    0.54,
+    -29.15
+   ],
+   "s": [
+    4.32,
+    1.08,
+    1.63
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "column-b",
+   "src": "column-b",
+   "shape": "box",
+   "c": [
+    -5.82,
+    3.925,
+    -25.2
+   ],
+   "s": [
+    2.6,
+    7.85,
+    2.6
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "brace-1235",
+   "src": "brace-1235",
+   "shape": "box",
+   "c": [
+    -12.64,
+    1.29,
+    -25.2
+   ],
+   "s": [
+    0.53,
+    2.58,
+    0.72
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "edge-1278",
+   "src": "edge-1278",
+   "shape": "box",
+   "c": [
+    -12.9,
+    3.55,
+    -27.42
+   ],
+   "s": [
+    0.15,
+    1.1,
+    9.1
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "brace-1349",
+   "src": "brace-1349",
+   "shape": "box",
+   "c": [
+    12.64,
+    1.29,
+    -25.2
+   ],
+   "s": [
+    0.53,
+    2.58,
+    0.72
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "edge-1392",
+   "src": "edge-1392",
+   "shape": "box",
+   "c": [
+    12.9,
+    3.55,
+    -27.42
+   ],
+   "s": [
+    0.15,
+    1.1,
+    9.1
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "garden-1443",
+   "src": "garden-1443",
+   "shape": "box",
+   "c": [
+    -15.25,
+    0.59,
+    -31
+   ],
+   "s": [
+    1.46,
+    1.18,
+    4.4
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "garden-1461",
+   "src": "garden-1461",
+   "shape": "box",
+   "c": [
+    15.25,
+    0.59,
+    -31
+   ],
+   "s": [
+    1.46,
+    1.18,
+    4.4
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "brace-1605",
+   "src": "brace-1605",
+   "shape": "box",
+   "c": [
+    -12.64,
+    1.29,
+    -16.8
+   ],
+   "s": [
+    0.53,
+    2.58,
+    0.72
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "edge-1648",
+   "src": "edge-1648",
+   "shape": "box",
+   "c": [
+    -12.9,
+    3.55,
+    -14.58
+   ],
+   "s": [
+    0.15,
+    1.1,
+    9.1
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "brace-1715",
+   "src": "brace-1715",
+   "shape": "box",
+   "c": [
+    12.64,
+    1.29,
+    -16.8
+   ],
+   "s": [
+    0.53,
+    2.58,
+    0.72
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "edge-1758",
+   "src": "edge-1758",
+   "shape": "box",
+   "c": [
+    12.9,
+    3.55,
+    -14.58
+   ],
+   "s": [
+    0.15,
+    1.1,
+    9.1
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "garden-1809",
+   "src": "garden-1809",
+   "shape": "box",
+   "c": [
+    -15.25,
+    0.59,
+    -11
+   ],
+   "s": [
+    1.46,
+    1.18,
+    4.4
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "garden-1827",
+   "src": "garden-1827",
+   "shape": "box",
+   "c": [
+    15.25,
+    0.59,
+    -11
+   ],
+   "s": [
+    1.46,
+    1.18,
+    4.4
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "timetable-1929",
+   "src": "timetable-1929",
+   "shape": "box",
+   "c": [
+    0.55,
+    1.4,
+    -43.3
+   ],
+   "s": [
+    2.7,
+    2.8,
+    0.66
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  },
+  {
+   "id": "timetable-2014",
+   "src": "timetable-2014",
+   "shape": "box",
+   "c": [
+    -0.55,
+    1.4,
+    1.3000000000000007
+   ],
+   "s": [
+    2.7,
+    2.8,
+    0.66
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0,
+   "manual": true
+  }
+ ]
+}

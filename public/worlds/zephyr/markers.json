@@ -1,0 +1,71 @@
+{
+ "units": "m",
+ "markers": [
+  {
+   "id": "wind",
+   "kind": "emitter",
+   "position": [
+    0,
+    15,
+    -21
+   ],
+   "yaw": 0,
+   "data": {
+    "speed": 1,
+    "life": true
+   }
+  },
+  {
+   "id": "spawn-a2",
+   "kind": "spawn",
+   "position": [
+    -3,
+    0,
+    16
+   ],
+   "yaw": 0,
+   "tags": [
+    "side-a"
+   ]
+  },
+  {
+   "id": "spawn-a1",
+   "kind": "spawn",
+   "position": [
+    3,
+    0,
+    16
+   ],
+   "yaw": 0,
+   "tags": [
+    "side-a"
+   ]
+  },
+  {
+   "id": "spawn-b2",
+   "kind": "spawn",
+   "position": [
+    3,
+    0,
+    -58
+   ],
+   "yaw": 3.141592653589793,
+   "tags": [
+    "side-b"
+   ]
+  },
+  {
+   "id": "spawn-b1",
+   "kind": "spawn",
+   "position": [
+    -3,
+    0,
+    -58
+   ],
+   "yaw": 3.141592653589793,
+   "tags": [
+    "side-b"
+   ]
+  }
+ ]
+}

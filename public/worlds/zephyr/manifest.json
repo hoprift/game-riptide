@@ -1,0 +1,123 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "sh-zephyr",
+  "name": "Zephyr",
+  "revision": 7
+ },
+ "target": {
+  "project": "riptide-shooter",
+  "map": "zephyr"
+ },
+ "source": {
+  "world": "sh-zephyr",
+  "revision": 7,
+  "worldHash": "ee6c5fb30f4df0d902376310b222e4dbb1f40ae844d0301faea65485e206757b"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices",
+  "batching": {
+   "mode": "auto",
+   "worldDrawCalls": 22,
+   "blockBuckets": 3,
+   "blockChunks": 4,
+   "instancedBatches": 0,
+   "instances": 0,
+   "mergedBatches": 1,
+   "mergedMeshes": 57,
+   "singleMeshes": 17,
+   "dynamic": 17
+  }
+ },
+ "bounds": {
+  "min": [
+   -179.9368133544922,
+   -25,
+   -199.03131103515625
+  ],
+  "max": [
+   179.9368133544922,
+   45.53734588623047,
+   157.03131103515625
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "ee6c5fb30f4df0d902376310b222e4dbb1f40ae844d0301faea65485e206757b",
+  "world.glb": "e6c90e38da64f2aac664c27050cf9b12f90c1a7372e0a5359b52528431b3d5b3",
+  "props.glb": "e0ffe53732be48743b8dce96367265d9500a7a0b13bf2e7b6d13e165cbb04e01",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ddc41918cf3d6d168177071e6eb7d3fe6ee7e24a5bd430107f647f53e6cea7e5",
+  "colliders.json": "527e3cc73fe1ad36f7c049340cc8a8d8e6bcd6a75b0894bc4008962acde33a87",
+  "markers.json": "990ad820c046194b387d2bd2121830c89ed1353121eb2adc292cdab358823335",
+  "lights.json": "b03fe97814206982f43c90ca63e66b6f4f72c07e91afafa6fdb78d40c91d9c09",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 56767,
+  "drawCalls": 23,
+  "solids": 2353,
+  "colliders": 103,
+  "lights": 0,
+  "levels": [
+   0
+  ],
+  "materials": 3,
+  "libraryProps": 4
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "b59e4d12-9f18-4051-a159-4d94564d3aa7",
+    "approved": 1,
+    "revision": 1,
+    "key": "b59e4d12-9f18-4051-a159-4d94564d3aa7@1",
+    "name": "Lobby Luggage Trolley",
+    "instances": 4,
+    "lods": [
+     644,
+     346,
+     140
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 103,
+  "manual": 103,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

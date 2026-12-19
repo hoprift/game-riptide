@@ -229,9 +229,10 @@ body:has(#duel-hud:not([hidden]) .pt-countdown:not([hidden])) #scoreboard{
 #party-players [data-team="?"]::before{color:var(--ui-muted)}
 #party-team button:disabled{opacity:.5}
 #party-team button[aria-pressed=true]{opacity:1}
-#party-team-maps{grid-template-columns:repeat(2,minmax(0,1fr))}
+#party-team-maps{grid-template-columns:repeat(3,minmax(0,1fr))}
 #party-team-maps [data-arena=sirocco]{background-image:linear-gradient(0deg,#061727dc,transparent),url('/sirocco.jpg')}
 #party-team-maps [data-arena=nordkai]{background-image:linear-gradient(0deg,#061727dc,transparent),url('/nordkai.jpg')}
+#party-team-maps [data-arena=zephyr]{background-image:linear-gradient(0deg,#061727dc,transparent),url('/zephyr.jpg')}
 
 @media(max-height:700px){
   #party-room{top:74px;bottom:14px;gap:8px}

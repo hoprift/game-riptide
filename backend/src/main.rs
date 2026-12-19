@@ -506,6 +506,7 @@ impl Room {
                     let map = match (teams, v["map"].as_str()) {
                         (true, Some("sirocco")) => "sirocco",
                         (true, Some("nordkai")) => "nordkai",
+                        (true, Some("zephyr")) => "zephyr",
                         (false, Some("frostwerk")) => "frostwerk",
                         (false, Some("momiji")) => "momiji",
                         (false, Some("pelagos")) => "pelagos",

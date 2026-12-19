@@ -199,6 +199,19 @@
       "modules": [
         "pelagos.js"
       ]
+    },
+    {
+      "id": "zephyr",
+      "name": "Zephyr",
+      "status": "migrated",
+      "world": {
+        "id": "sh-zephyr",
+        "revision": 7
+      },
+      "pack": "public/worlds/zephyr",
+      "modules": [
+        "zephyr.js"
+      ]
     }
   ],
   "qualityProfiles": {
@@ -262,6 +275,13 @@
       "category": "dynamic-effect",
       "target": "marker:tide",
       "reason": "The tide marker drives fin movement and drifting schools on dynamic Forma meshes, refracted light on station materials and a water gradient on the exported background."
+    },
+    {
+      "id": "zephyr-wind",
+      "map": "zephyr",
+      "category": "dynamic-effect",
+      "target": "marker:wind",
+      "reason": "The exported wind marker drives flight, wind animation and sky lighting in zephyr-wind.js."
     }
   ],
   "compliance": {

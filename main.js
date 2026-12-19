@@ -239,7 +239,7 @@ const party=createParty({
   emote:lobby.guestDance,
   async prepare(){
     if(arena)return
-    loading??=import('./duel.js').then(m=>Promise.all(['frostwerk','momiji','sirocco','nordkai','pelagos'].map(map=>m.createArena(sound,map,hands))))
+    loading??=import('./duel.js').then(m=>Promise.all(['frostwerk','momiji','sirocco','nordkai','pelagos','zephyr'].map(map=>m.createArena(sound,map,hands))))
     try{
       for(const level of await loading)arenas[level.map]=level
       arena=arenas.frostwerk
@@ -673,7 +673,7 @@ function animate(dt,drawFrame){
   time+=dt
   const live=world===solo||party.live
   const indoor=world===solo?player.position.z<-28:world.map==='pelagos'||world.map==='frostwerk'&&inLab(player.position)
-  sound.environment({zone:world===solo||world.map==='sirocco'||world.map==='nordkai'?'coast':world.map==='momiji'?'mountain':'arctic',active,indoor,yaw,response:roomResponse(indoor)})
+  sound.environment({zone:world===solo||world.map==='sirocco'||world.map==='nordkai'?'coast':world.map==='momiji'||world.map==='zephyr'?'mountain':'arctic',active,indoor,yaw,response:roomResponse(indoor)})
   duelCues(party.state, active && !document.hidden, performance.now())
   player.knife=!!catalog[loadout.index].melee
   if(live&&(active||equipment.open))party.predict(player,dt,peek.update(dt,keys,player,yaw,active),yaw,event=>{
