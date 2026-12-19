@@ -301,6 +301,7 @@ export function createPartyUI({send,leave,equipment}){
   function update(next){
     const entering=next.phase==='finished'&&state?.phase!=='finished'
     if(next.phase!=='live'||state?.round!==next.round)resetDamage()
+    hopriftMatch?.joined?.(next.token)
     state=next
     pending=false
     dialog.close()
@@ -316,8 +317,9 @@ export function createPartyUI({send,leave,equipment}){
     else showMatch(me)
     if(entering)rematch.focus({preventScroll:true})
   }
-  function clear(){
-    hopriftMatch?.end()
+  function clear(failure){
+    if(failure && hopriftMatch?.failed)hopriftMatch.failed()
+    else hopriftMatch?.end()
     hopriftMatch=null
     equipment.closeParty()
     resetDamage()
@@ -334,7 +336,11 @@ export function createPartyUI({send,leave,equipment}){
     $('duel-ping').textContent=ms==null?'':Math.round(ms)+' ms'
   }
   function error(message){
-    if(!state){hopriftMatch?.end();hopriftMatch=null}
+    if(!state){
+      if(hopriftMatch?.failed)hopriftMatch.failed()
+      else hopriftMatch?.end()
+      hopriftMatch=null
+    }
     pending=false
     if(!state){
       if(!dialog.open)dialog.showModal()
@@ -352,6 +358,7 @@ export function createPartyUI({send,leave,equipment}){
         pending=true
         status.textContent='Verbindung wird hergestellt …'
         dialog.showModal()
+        if(match.resumeToken)return send({type:'resume',code:match.room,token:match.resumeToken})
         send(match.host?{type:'create',name:match.name}:{type:'join',name:match.name,code:match.room})
       },
       resize(size){

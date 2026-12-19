@@ -36,7 +36,7 @@ export function createParty({stock,prepare,round,syncPlayers,exit,pose,hit,phase
     socket=state=null
     old?.close()
     if(wasPlaying)exit()
-    ui.clear()
+    ui.clear(error)
     if(error)ui.error(error)
   }
   function transmit(data){
@@ -85,12 +85,12 @@ export function createParty({stock,prepare,round,syncPlayers,exit,pose,hit,phase
         break
       }
       case 'left':reset();break
-      case 'error':if(deadline)reset(message.message);else ui.error(message.message);break
+      case 'error':if(!state||deadline)reset(message.message);else ui.error(message.message);break
     }
   }
   async function send(data){
     if(socket?.readyState===WebSocket.OPEN)return transmit(data)
-    if(!['create','join'].includes(data.type)||socket)return
+    if(!['create','join','resume'].includes(data.type)||socket)return
     const token=++attempt
     try{await prepare()}catch(error){
       console.error(error)
