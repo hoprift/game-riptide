@@ -49,13 +49,14 @@ export function createAudio() {
     source.start(at)
   }
   const shots = {}
+  const kills = {}
   let nextPump = 0
-  async function loadShot(index, url) {
+  async function loadSample(bank, index, url) {
     try {
       const response = await fetch(url)
-      if (response.ok) shots[index] = await ctx.decodeAudioData(await response.arrayBuffer())
+      if (response.ok) bank[index] = await ctx.decodeAudioData(await response.arrayBuffer())
     } catch {
-      // The synthesized shot remains available offline or if decoding fails.
+      // Synthesized sounds remain available while loading or if decoding fails.
     }
   }
   function playCue(index,event,ammo,bus,now){
@@ -124,7 +125,9 @@ export function createAudio() {
       if (!Audio) return
       ctx = new Audio({ latencyHint: 'interactive' })
       if (ctx.decodeAudioData) {
-        for (const [index,url] of Object.entries(shotUrls)) loadShot(index,url)
+        for (const [index,url] of Object.entries(shotUrls)) loadSample(shots,index,url)
+        loadSample(kills,'normal',new URL('./sounds/kill.wav',import.meta.url))
+        loadSample(kills,'head',new URL('./sounds/headshot.wav',import.meta.url))
       }
       const {draw,reload}=renderHandling()
       handling={draw:monoBuffer(draw),reload:reload.map(samples=>monoBuffer(samples))}
@@ -569,7 +572,7 @@ export function createAudio() {
         else effects.gain.cancelScheduledValues(now)
         effects.gain.setTargetAtTime(1-.59*(levels.volFeedback??1), now, 0.009)
         effects.gain.setTargetAtTime(1, now + 0.16, 0.081)
-        playBuffer(kill,bus,now)
+        playBuffer(kills[index?.head ? 'head' : 'normal'] ?? kill,bus,now)
         break
       }
       case 'step': {

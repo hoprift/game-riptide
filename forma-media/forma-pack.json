@@ -1,9 +1,9 @@
 {
   "format": "forma.media-pack/1",
-  "key": "riptide@1",
-  "source": "shooter@05d03071c9647031ce84ec60f9bc846146c7504b",
+  "key": "riptide@2",
+  "source": "Riptide v1 plus Kill-A-Soft and Kill-Mix for lethal headshots",
   "files": {
-    "audio.js": "01632f634e36380f4657ff07703578b3080d291ac9f79504a08d13a3db904b04",
+    "audio.js": "194381c626107c61682ccdfffa69d11eab919fdaa994b396e1847d0cea3f242b",
     "avatar-motion.js": "53b42d55d9ac956ca52b095cf4d6339440eb2bb5894b9e50d880e63ec6183608",
     "bayonet-animation.js": "a9ea32c60499e87da53ac96cde2b5c9da74eb97f3fb1c2dd260334dc2c963a5d",
     "bayonet.js": "ced2d47bcdf55da1dfb4461f2c9f1653f197ddb40ca4fb03f22896ce28f7a7af",
@@ -17,6 +17,8 @@
     "reload.js": "06863779b900365695d6e07ff0d7a811f25eb72f800141f971fda21e2f653325",
     "sounds/ak-47.wav": "ec833b7d8098ae099b332beb0486258bdc48083dff3615066cfa7b950ce620c6",
     "sounds/deagle.wav": "d006828da7f31e2ada8485feea009162c95f1fa02d85399ab1017975a5a87cdd",
+    "sounds/headshot.wav": "675ddb0910b75c5a555acb9d2b35d7d3a3fec31bf20000f1b4403f2d5505665a",
+    "sounds/kill.wav": "1a3c6e6647f34bb101affdeeb6c59775f881fe8e9a1bd6424977cf42234ab386",
     "sounds/mk14.wav": "fee23c0cc7a914f665a6894bb63780a8deb5eb18ac73af8ef097ad96196df7b9",
     "sounds/pump-v5.wav": "65f2ceae6376841541ef29d2f0ef8f1b7ff34a7f4136e061811827c8f36ac062",
     "sounds/scar.wav": "8d040cee92f28f9d3859ebc0cc1479f0af77440e504d6b4a69b8293759c1c50f",

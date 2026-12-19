@@ -59,6 +59,20 @@ test('Rapid hits use four cached impacts and kills never stack extra chimes',t=>
   assert.deepEqual(play('kill',{head:true,duel:true,streak:4}).buffers,[kill])
 })
 
+test('Solo and duel kills play only the selected normal or headshot sample',async t=>{
+  t.mock.method(globalThis,'fetch',async url=>({ok:true,arrayBuffer:async()=>readFileSync(url)}))
+  const play=setup(t,async wav=>wav)
+  await new Promise(resolve=>setImmediate(resolve))
+  for(const head of [false,true]){
+    const file=head?'headshot':'kill'
+    const {buffers}=play('kill',{head})
+    assert.deepEqual(buffers,[readFileSync(new URL('./forma-media/sounds/'+file+'.wav',import.meta.url))])
+    const duel=play('kill',{head,duel:true,streak:4})
+    assert.equal(duel.buffers.length,1)
+    assert.equal(duel.buffers[0],buffers[0])
+  }
+})
+
 test('Local shots reuse the selected WAVs after decoding and retain synthesis while loading',async t=>{
   t.mock.method(globalThis,'fetch',async url=>({ok:true,arrayBuffer:async()=>readFileSync(url)}))
   const play=setup(t,async wav=>wav)
