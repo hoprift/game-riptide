@@ -25,6 +25,27 @@ test('Forward stance tracks ground speed and running includes flight',()=>{
   }
 })
 
+test('Forward runs keep knees over their own foot track and elbows close to the torso',()=>{
+  for(const speed of [5.3,8.6]){
+    const {root,update}=createAvatar()
+    const limbs=[-1,1].map(s=>({
+      s,knee:root.getObjectByName('shin'+s),foot:root.getObjectByName('shoe'+s),
+      elbow:root.getObjectByName('lower'+s)
+    }))
+    for(let i=0;i<240;i++){
+      update({dt:1/120,speed})
+      if(i<120)continue
+      root.updateMatrixWorld()
+      for(const {s,knee,foot,elbow} of limbs){
+        const track=s*foot.matrixWorld.elements[12]
+        assert.ok(track>.075&&track<.11)
+        assert.ok(Math.abs(s*knee.matrixWorld.elements[12]-track)<.025)
+        assert.ok(Math.abs(elbow.matrixWorld.elements[12])<.31)
+      }
+    }
+  }
+})
+
 test('Sprint keeps the grip in front of the chest through the full arm swing',()=>{
   const {socket,update}=createAvatar()
   const samples=[]

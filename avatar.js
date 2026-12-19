@@ -164,9 +164,9 @@ const jogKeys=[
   [0,    .354,0,.06,   -2.94,0,-1.5],
   [.07,  .148,0,0,     -2.94,0,0],
   [.25, -.381,0,0,     -2.94,0,0],
-  [.32, -.535,.136,-.66,-1.3,2.4,-8],
-  [.4,  -.58,.31,-1.06,0,1.68, -3],
-  [.53, -.37,.393,-1.14, 3,0,2],
+  [.32, -.535,.136,-.83,-1.3,2.4,-8],
+  [.4,  -.58,.31,-1.19,0,1.68, -3],
+  [.53, -.41,.418,-1.14, 3,0,2],
   [.72,  .116,.235,-.32, 2.4,-.68,5],
   [.9,   .515,.113,.18, 0,-1.45,0],
   [1,    .354,0,.06,   -2.94,0,-1.5]
@@ -174,11 +174,11 @@ const jogKeys=[
 const sprintKeys=[
   [0,    .31,0,0,         -3.76,0,0],
   [.19, -.404,0,0,        -3.76,0,0],
-  [.25, -.59,.116,-.69,   -2,2.1,-8],
-  [.33, -.665,.30,-1.13,  0,2.45,-2],
-  [.5,  -.34,.565,-1.3,    2.8,0,1.3],
-  [.68,  .037,.435,-.68,   2,-.68,5],
-  [.81,  .39,.33,-.03,     2.6,-1.6,3],
+  [.25, -.59,.116,-.87,   -2,2.1,-9],
+  [.33, -.665,.30,-1.24,  0,2.45,-2],
+  [.5,  -.435,.50,-1.23,   2.8,0,1.3],
+  [.68,  .018,.407,-.75,   2.35,-.68,5],
+  [.81,  .36,.29,-.13,     2.6,-1.6,3],
   [.9,   .515,.166,.14,    0,-2.3,0],
   [1,    .31,0,0,         -3.76,0,0]
 ]
@@ -276,9 +276,9 @@ export function createAvatar(team=0,lowDetail=false) {
     const support=-Math.cos(phase-.16)*stride*(1-.65*low)*(1-.35*quiet)
     const armBeat=Math.sin(phase-.24)
     const reachBack=smooth(draw,0,.24)*(1-smooth(draw,.32,.82))*(1-climb)
-    const twist=-.22*armBeat*pump-.05*wave*stride*relaxed+.16*aim+.1*climb-.08*bank-.29*reachBack
+    const twist=-.11*armBeat*pump-.05*wave*stride*relaxed+.16*aim+.1*climb-.08*bank-.29*reachBack
     const lean=(.08*stride+.21*drive*(1-.65*aim))*longitudinal+.25*low+.14*air+.19*settle-.16*skid+.39*climb+.065*quiet
-    waist.position.x=.019*shift+support*(.026-.014*sprint)
+    waist.position.x=.019*shift+support*(.026-.017*jog)
     waist.position.y=.944-.47*skid-.53*low-.16*settle-.26*climb*pull+
       stride*(1-low)*(-.073-.017*jog+.026*bounce*(1-jog)*(1-.7*quiet)-(.036*jog+.013*sprint)*bounce)+
       .018*stride*low*bounce+.003*breath
@@ -290,7 +290,7 @@ export function createAvatar(team=0,lowDetail=false) {
     const lowerWeight=relaxed*(1-skid)*(1-air)*(1-.55*low)
     // Keep the forward reach, but shorten the backswing as the torso twists at sprint speed.
     const wristSwing=-.08+(.245-.15*sprint)*(1+armBeat)
-    socket.position.set(.106+.085*lowerWeight+.144*pump-.028*dip+.022*aim,
+    socket.position.set(.106+.085*lowerWeight+.075*pump-.028*dip+.022*aim,
       .054-.247*lowerWeight+.078*aim+.052*dip-.045*air+.085*armBeat*pump+.009*breath-.013*settle,
       -.326+.084*lowerWeight+wristSwing*pump+.035*dip)
     socket.rotation.set(-.58*lowerWeight+.39*pump+.26*dip+aim*lean,
@@ -320,11 +320,13 @@ export function createAvatar(team=0,lowDetail=false) {
       const travel=cycleDistance*(walk*walkPath[1]/1.6+trot*runPath[1]/2.94+drive*fastPath[1]/3.76)
       const lift=(walk*walkPath[2]+trot*runPath[2]+drive*fastPath[2])*(1-.38*low)*(1-.28*quiet)
       const toe=(walk*walkPath[3]+trot*runPath[3]+drive*fastPath[3])*(1-.48*low)*(1-.36*quiet)
-      const sideStep=travel*dx
+      // Narrow the track on forward runs without losing the full side step when strafing.
+      const track=jog*stride*Math.abs(longitudinal)
+      const sideStep=travel*dx*(1-.65*track)
       // Let the hips lead the advancing knee while the shoulders counter-rotate.
       thigh.position.z=-s*.036*wave*stride*longitudinal
       thigh.position.y=-s*.014*support
-      shoe.position.set(s*(.154+.037*low-.056*drive)+sideStep*(sideStep*s<0?.16:.68)-waist.position.x,.098-waist.position.y+lift,
+      shoe.position.set(s*(.154+.037*low-.063*track)+sideStep*(sideStep*s<0?.16:.68)-waist.position.x,.098-waist.position.y+lift,
         s*(.052*(1-stride)+.09*low)+travel*dz)
       const leadFoot=s===lead
       const tuck=smooth(vertical,-8,-1)
@@ -333,8 +335,8 @@ export function createAvatar(team=0,lowDetail=false) {
         leadFoot?-.18-.14*tuck:.1+.22*tuck+.1*rise),air)
       shoe.position.lerp(tucked.set(s*.18,(s>0?.121:.098)-waist.position.y,s>0?-.695:-.204),skid)
       shoe.position.lerp(tucked.set(s*.19,leadFoot?-.35-.18*pull:-.76,leadFoot?-.18-.27*pull:.32),climb)
-      shoe.rotation.set(toe*longitudinal-(leadFoot?.22:.78)*air+.36*skid*Number(s>0)-(leadFoot?.1:.71)*climb,-s*(.115-.09*drive),0,'XYZ')
-      solve(thigh,shin,shoe.position,.43,s*(.17+skid*.52+low*.37),.14,-1)
+      shoe.rotation.set(toe*longitudinal-(leadFoot?.22:.78)*air+.36*skid*Number(s>0)-(leadFoot?.1:.71)*climb,-s*(.115-.1*track),0,'XYZ')
+      solve(thigh,shin,shoe.position,.43,s*(.17-.15*track+skid*.52+low*.37),.14,-1)
       if(s>0||index===8){
         palm.position.copy(socket.position)
         if(s<0)palm.position.add(tucked.set(-.25,0,0).applyEuler(socket.rotation))
@@ -343,7 +345,7 @@ export function createAvatar(team=0,lowDetail=false) {
         // Keep the free hand clear of the bayonet during the swing.
         if(index===5)palm.position.set(-.215,.024,-.319)
         else palm.position.set(-.055,.01,-.16).applyEuler(socket.rotation).add(socket.position)
-        palm.position.lerp(tucked.set(-.285,-.13+.203*armBeat,-.18-.302*armBeat),pump)
+        palm.position.lerp(tucked.set(-.241,-.102+.211*armBeat,-.156-.315*armBeat),pump)
         palm.position.lerp(tucked.set(-.37,-.13,-.28),air*(1-aim))
         const reach=smooth(reload,.04,.32)*(1-smooth(reload,.67,.95))
         const sweep=smooth(reload,.32,.49)*(1-smooth(reload,.49,.67))
@@ -356,7 +358,8 @@ export function createAvatar(team=0,lowDetail=false) {
       }
       const shoulder=s>0?aim:0
       const elbow=s>0?reachBack*smooth(draw,.18,.36):0
-      solve(arm,lower,palm.position,.298,s*.54+.74*shoulder+.85*elbow,-1+.52*shoulder+.83*elbow,.44)
+      const swing=index===8?0:Math.min(1,pump*(s>0?1.8:1))*(1-release)
+      solve(arm,lower,palm.position,.298,s*(.54-.45*swing)+.74*shoulder+.85*elbow,-1+.52*shoulder+.83*elbow,.44+.52*swing)
     }
     const dance=emoteTime>0&&emoteTime<8?dancePose(emoteTime,waist,chest,head,sides,solve):0
     socket.visible=dance<.05&&draw>=.21
