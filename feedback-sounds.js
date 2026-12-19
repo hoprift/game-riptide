@@ -1,4 +1,4 @@
-// Render the preview sounds once, without the listening clips' leading silence.
+// Pre-render short, bright cues that stay audible over weapon transients.
 export const feedbackRate=48000
 const tau=2*Math.PI
 
@@ -13,9 +13,9 @@ function impact(seed,run,kill){
   const rate=feedbackRate
   const samples=new Float32Array(Math.round(rate*(kill ? .58 : .2)))
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/2147483648-1)
-  const speed=(1+.05*random())*(kill ? .86 : 1)
-  const damping=1+.16*run
-  const level=kill ? 1.12 : 1/(1+.095*run)
+  const speed=1+.025*random()+.025*run
+  const damping=1+.05*run
+  const level=kill ? 1.08 : 1/(1+.025*run)
 
   // Excite a damped resonator with noise, or use a pure tone for the body.
   function layer(delay,attack,decay,gain,hz,bandwidth=0){
@@ -25,7 +25,7 @@ function impact(seed,run,kill){
     const b=2*Math.cos(angle)*radius
     const scale=bandwidth ? Math.sqrt(4*Math.PI*bandwidth/rate)*Math.sin(angle) : 1
     let prev=0,older=0
-    for(let i=0;i<rate*decay*8;i++){
+    for(let i=0;i<rate*decay*8 && start+i<samples.length;i++){
       const t=i/rate
       const envelope=(1-Math.exp(-t/attack))*Math.exp(-t*damping/decay)
       const value=bandwidth ? b*prev-radius*radius*older+random() : Math.sin(angle*i)
@@ -34,21 +34,20 @@ function impact(seed,run,kill){
       samples[start+i]+=gain*envelope*value*scale*level
     }
   }
-  layer(0,.0007,.009,.21,1920,1850)
-  layer(.001,.0006,.014,.28,860,570)
-  layer(.002,.001,.02,.22,445,290)
-  layer(.004,.0016,.018,.17,324)
-  layer(.005,.002,.023,.24,184)
-  layer(.011,.001,.008,.15,1280,950)
-  layer(.014,.003,.022,.18,220,155)
+  // A dry snap followed by a metallic tick just past the shot's attack.
+  layer(0,.0004,.008,.32,4560,2100)
+  layer(.001,.0006,.014,.28,2180,820)
+  layer(.002,.001,.018,.2,820,390)
+  layer(.004,.0016,.018,.14,324)
+  layer(.012,.0006,.011,.24,3240,1100)
+  layer(.013,.001,.024,.24,1760)
+  layer(.013,.001,.016,.14,3690)
   if(kill){
-    layer(.015,.005,.056,.29,112)
-    layer(.021,.005,.04,.16,158,105)
-    layer(.056,.002,.015,.19,620,515)
-    layer(.058,.002,.024,.18,321,165)
-    layer(.06,.003,.045,.145,203)
-    layer(.063,.006,.064,.24,91)
-    layer(.063,.01,.054,.15,411,370)
+    layer(.015,.005,.045,.18,224)
+    layer(.056,.001,.016,.27,3520,1320)
+    layer(.058,.002,.024,.19,1420,420)
+    layer(.06,.003,.04,.13,406)
+    layer(.063,.003,.042,.15,2480)
   }
   function accent(t,hz,decay){
     if(t<0)return 0
@@ -57,8 +56,8 @@ function impact(seed,run,kill){
   }
   for(let i=0;i<samples.length;i++){
     const t=i/rate
-    const body=22000*Math.tanh(samples[i]*1.35)
-    samples[i]=(kill ? .96*body+2750*accent(t-.013,493.88,.052)+1660*accent(t-.047,587.33,.061) : body)/32768
+    const chime=kill ? .26*accent(t-.014,987.77,.052)+.32*accent(t-.058,1174.66,.067) : 0
+    samples[i]=.64*Math.tanh(1.55*(samples[i]+chime))
   }
   return samples
 }
