@@ -56,8 +56,8 @@ function impact(seed,run,kill){
   }
   for(let i=0;i<samples.length;i++){
     const t=i/rate
-    const chime=kill ? .26*accent(t-.014,987.77,.052)+.32*accent(t-.058,1174.66,.067) : 0
-    samples[i]=.64*Math.tanh(1.55*(samples[i]+chime))
+    const chime=kill ? .26*accent(t-.014,987.77,.052)+.26*accent(t-.058,1174.66,.058) : 0
+    samples[i]=.51*Math.tanh(1.55*(samples[i]+chime))
   }
   return samples
 }
