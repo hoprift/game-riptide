@@ -1,3 +1,4 @@
+import {renderHandling,reloadBeats} from './handling-sounds.js'
 import {renderCue,rate} from './weapon-sounds.js'
 const pumpUrl = new URL('./sounds/pump-v5.wav', import.meta.url)
 export function relativeSound(source,listener){
@@ -34,18 +35,18 @@ export function createDuelCues(play) {
 }
 
 // Indexed by the shared weapon ID. Shot = body, color, tail, power, bass, decay, snap.
-// Remote = crack frequency and return length. Phases follow the model's reload.
+// Remote = crack frequency and return length.
 const firearms = [
-  {shot:[146,3050,.56,1,64,.175,1620], remote:[1450,.38], phases:[.22,.43,.60,.75], pitch:1},
-  {shot:[174,1720,.31,.82,86,.09,2350], remote:[2020,.23], phases:[.24,.49,.64,.78], pitch:.73},
-  {shot:[220,2550,.36,.86,77,.118,3080], remote:[2480,.25], phases:[.26,.50,.68,.82], pitch:1.18},
-  {shot:[118,3800,.76,.94,51,.27,1120], remote:[1830,.55], phases:[.22,.5,.72,.86], pitch:1.34},
-  {shot:[104,1380,.53,1,56,.21,830], remote:[1130,.42], phases:[.19,.4,.64,.79], pitch:.66},
+  {shot:[146,3050,.56,1,64,.175,1620], remote:[1450,.38]},
+  {shot:[174,1720,.31,.82,86,.09,2350], remote:[2020,.23]},
+  {shot:[220,2550,.36,.86,77,.118,3080], remote:[2480,.25]},
+  {shot:[118,3800,.76,.94,51,.27,1120], remote:[1830,.55]},
+  {shot:[104,1380,.53,1,56,.21,830], remote:[1130,.42]},
   null, // Bayonet
-  {shot:[248,2240,.118,.72,106,.048,3650], remote:[2740,.11], phases:[.19,.41,.58,.74], pitch:1.46},
-  {shot:[132,3310,.49,.95,59,.165,1870], remote:[1680,.39], phases:[.23,.48,.68,.81], pitch:.82},
-  {shot:[213,3690,.21,.79,97,.081,2780], remote:[3090,.17], phases:[.19,.42,.63,.79], pitch:1.08},
-  {shot:[186,2930,.175,.81,88,.067,3270], remote:[2320,.14], phases:[.18,.4,.57,.72], pitch:1.26}
+  {shot:[248,2240,.118,.72,106,.048,3650], remote:[2740,.11]},
+  {shot:[132,3310,.49,.95,59,.165,1870], remote:[1680,.39]},
+  {shot:[213,3690,.21,.79,97,.081,2780], remote:[3090,.17]},
+  {shot:[186,2930,.175,.81,88,.067,3270], remote:[2320,.14]}
 ]
 
 // The dry signal carries positional cues. Only world sounds feed the room reflections.
@@ -53,6 +54,18 @@ export function createAudio() {
   let ctx, master, mix, effects, noise, muted = false, foot = 1, distantFoot = 1
   const lastContact = [-1, -1]
   const cues=new Map()
+  let handling
+  function handlingBuffer(samples){
+    const buffer=ctx.createBuffer(1,samples.length,rate)
+    buffer.getChannelData(0).set(samples)
+    return buffer
+  }
+  function playHandling(buffer,bus,at){
+    const source=ctx.createBufferSource()
+    source.buffer=buffer
+    source.connect(bus)
+    source.start(at)
+  }
   let pumpShots, nextPump = 0
   async function loadPump() {
     try {
@@ -128,6 +141,8 @@ export function createAudio() {
       if (!Audio) return
       ctx = new Audio({ latencyHint: 'interactive' })
       if (ctx.decodeAudioData) loadPump()
+      const {draw,reload}=renderHandling()
+      handling={draw:handlingBuffer(draw),reload:reload.map(handlingBuffer)}
       master = ctx.createGain()
       master.gain.value = muted ? 0 : 0.79
       master.connect(ctx.destination)
@@ -298,7 +313,16 @@ export function createAudio() {
     }
     let bus = name === 'reload' ? reloadBus : name === 'shot'||name==='remoteShot' ? channels.volShots :
       ['kill','hit','damage','purchase','ui','round','heartbeat','overtime'].includes(name) ? channels.volFeedback : channels.volSelf
-    if((name==='shot'||name==='switch'||name==='reload')&&index>=10){
+    if(name==='switch')return playHandling(handling.draw,bus,now)
+    if(name==='reload'){
+      reloadBeats[index]?.forEach((beat,i)=>{
+        // The closing sample includes 22 ms of travel before the latch hits.
+        const delay=beat*reloadSeconds-(i===2?.022:0)
+        playHandling(handling.reload[i],bus,now+Math.max(0,delay))
+      })
+      return
+    }
+    if(name==='shot'&&index>=10){
       playCue(index,name,ammo,bus,now)
       return
     }
@@ -689,34 +713,6 @@ export function createAudio() {
         rush(0, 730, 155, 0.9, 0.48, -0.28, 0.047)
         rush(0.03, 3600, 520, 0.87, 0.17, 0.37, 0.12)
         break
-      case 'reload':
-      case 'switch': {
-        if(index===5&&name==='switch'){
-          rush(0,620,2850,.25,.21,.1,.047)
-          rush(.13,3400,680,.19,.16,-.16,.025)
-          tone(.365,1810,1730,.15,.043)
-          rush(.413,990,215,.12,.28,.18)
-          break
-        }
-        const {pitch,phases} = firearms[index]
-        const beats = name === 'reload' ? phases.map(x => x * reloadSeconds) : [0, 0.088]
-        rush(0, 540, 2300, 0.26, 0.185, 0.28, 0.048)
-        beats.forEach((t, i) => {
-          const hz = [885, 490, 720, 340][i] * human * pitch
-          const pan = index===8 ? .42 : [.23,-.32,-.15,.22][i]
-          if(index===8){
-            tone(t+.042,hz*.92,hz*.32,.075,.15,'triangle',-pan)
-            rush(t+.042,hz*3.8,hz,.087,.38,-pan)
-          }
-          tone(t, hz, hz / 3, .081, .19, 'triangle', pan)
-          rush(t, hz * 4, hz, .095, .47, pan)
-          if (i===2) rush(t, 630, 3500, .19, .23, .14, .072)
-          if (i===3) {
-            tone(t, 190, 80, .19, .32)
-            tone(t+.035, hz*3, hz*3, .16, .079, 'sine', -.23)
-          }
-        })
-      }
     }
   }
 

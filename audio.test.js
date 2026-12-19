@@ -5,13 +5,13 @@ import {createAudio} from './audio.js'
 
 // Capture the scheduled Web Audio events without requiring a sound device.
 function setup(t){
-  const starts=[],frequencies=[],pans=[]
+  const starts=[],frequencies=[],pans=[],buffers=[]
   const finite=(...values)=>assert.ok(values.every(Number.isFinite))
   const connect=node=>node
   const param={setValueAtTime:finite,linearRampToValueAtTime:finite,
     exponentialRampToValueAtTime:finite,setTargetAtTime:finite}
   const frequency={...param,setValueAtTime(hz,at){finite(hz,at); frequencies.push(hz)}}
-  const source=()=>({connect,frequency,start(at){finite(at); starts.push(at)},stop:finite})
+  const source=()=>({connect,frequency,start(at){finite(at); starts.push(at); buffers.push(this.buffer)},stop:finite})
   class AudioContext {
     currentTime=0
     sampleRate=44100
@@ -29,21 +29,39 @@ function setup(t){
   const audio=createAudio()
   audio.unlock()
   return (...args)=>{
-    starts.length=frequencies.length=pans.length=0
+    starts.length=frequencies.length=pans.length=buffers.length=0
     audio.play(...args)
     assert.ok(starts.length>0)
-    return {starts:[...starts],signature:frequencies.join(','),pans:[...pans]}
+    return {starts:[...starts],signature:frequencies.join(','),pans:[...pans],buffers:[...buffers]}
   }
 }
 
-test('New firearms have distinct local, positional, draw and reload cues',t=>{
+test('All weapons share switch B and all firearms reuse three SCAR impacts',t=>{
   const play=setup(t)
-  for(const name of ['shot','remoteShot','switch','reload']){
+  const draw=play('switch',2)
+  const scar=play('reload',2,1.48)
+  assert.deepEqual(draw.starts,[0])
+  assert.deepEqual(scar.starts,[.26*1.48,.68*1.48,.86*1.48-.022])
+  assert.equal(new Set([...draw.buffers,...scar.buffers]).size,4)
+  for(let id=0;id<=12;id++){
+    const change=play('switch',id)
+    assert.deepEqual(change.starts,[0])
+    assert.equal(change.buffers[0],draw.buffers[0])
+    if(id===5)continue
+    const {starts,buffers}=play('reload',id,1.5)
+    assert.equal(starts.length,3)
+    assert.ok(0<starts[0] && starts[0]<starts[1] && starts[1]<starts[2] && starts[2]<1.5)
+    buffers.forEach((buffer,i)=>assert.equal(buffer,scar.buffers[i]))
+  }
+})
+
+test('New firearms have distinct local and positional shots',t=>{
+  const play=setup(t)
+  for(const name of ['shot','remoteShot']){
     const signatures=new Set()
     for(const weapon of [6,7,8,9]){
       const {starts,signature,pans}=play(name,name==='remoteShot'?{weapon,distance:10,pan:-.6}:weapon,1.5)
       if(name==='remoteShot')assert.ok(pans.every(p=>p<0))
-      if(name==='reload')assert.ok(starts.some(at=>at>1)&&Math.max(...starts)<1.5)
       signatures.add(signature)
     }
     assert.equal(signatures.size,4,name)
