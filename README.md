@@ -97,6 +97,16 @@ Deploy the client and party server from the same repository.
 
 Riptide is designed for private matches. The browser predicts movement and the server validates movement and hits. The server tracks rounds, health and scores in memory. Restarting it ends all active parties.
 
+## Optional Hoprift Ops readings
+
+Rebuild the Rust party server and launch it through Kern with ingestion enabled. The bridge sets `HOPRIFT_OPS=1` and reads `HOPRIFT_OPS ` followed by JSON on stdout every ten seconds. The sample counts rooms in countdown, live play or breaks, counts connected players and includes mean ping when available. It omits room codes and player identities. Only the bridge needs ingestion credentials.
+
+Completed duels include `duration_ms` in each player’s `HOPRIFT_RESULT` event when the first round start is known. This measures the whole match, including breaks. Use Kern’s result migration 0010 to retain the duration. Result reporting works independently of the readings switch.
+
+Production middleware forwards valid W3C trace context on session checks and progress requests. To enable visible browser frame samples, configure the server-side Vercel variables `OPS_INGEST_URL` (full HTTPS endpoint ending in `/api/ops/ingest`), `OPS_INGEST_TOKEN` (at least 32 characters) and `OPS_SERVER_ID` (the exact Ops heartbeat ID for this game instance). Leave the ID unset if the deployment cannot identify a single corresponding game server. Rebuild the client with the exported SDK and deploy the middleware together.
+
+An authenticated progress GET advertises sampling with `X-Hoprift-Frames: 1`. The client samples for two visible seconds every 30 seconds. The same-origin `/hoprift/metrics` handler checks the live game session and forwards only the server ID, FPS and timestamp. Confirm that the matching server in Ops receives frame readings. Clear `OPS_SERVER_ID` to disable forwarding.
+
 ## Development
 
 | Command | Purpose |

@@ -1,5 +1,5 @@
 import { next } from '@vercel/functions'
-import { progress } from './vendor/hoprift-sdk/server.js'
+import { progress, traceHeaders, frameTarget, forwardFrames } from './vendor/hoprift-sdk/server.js'
 
 const lobby = 'https://hoprift.ahsmus.com'
 const game = 'riptide'
@@ -22,10 +22,11 @@ function denied() {
     })
 }
 
-async function call(path, key, session, ticket) {
+async function call(path, key, session, ticket, request) {
     return fetch(api + path, {
         method: ticket ? 'POST' : 'GET',
         headers: {
+            ...(request && traceHeaders(request)),
             Authorization: 'Bearer ' + key,
             ...(session ? { 'X-Game-Session': session } : {}),
             ...(ticket ? { 'Content-Type': 'application/json' } : {}),
@@ -39,8 +40,8 @@ async function call(path, key, session, ticket) {
 
 // Only coalesce concurrent asset requests. Never retain a completed authorization.
 const pending = new Map()
-async function validate(key, session) {
-    const response = await call('progress', key, session)
+async function validate(key, session, request) {
+    const response = await call('progress', key, session, null, request)
     await response.body?.cancel()
     if (response.status === 401 || response.status === 403) return false
     if (response.status !== 200 || !response.headers.get('content-type')?.includes('application/json'))
@@ -74,12 +75,17 @@ export default async function middleware(request) {
         }
         const session = request.headers.get('cookie')?.match(/(?:^|;\s*)__Host-hoprift-game=([a-f0-9]{32})(?:;|$)/)?.[1]
         if (!session) return denied()
-        if (url.pathname === '/hoprift/progress') return await progress(request, api, key, session)
+        if (url.pathname === '/hoprift/session')
+            return await validate(key, session, request) ? reply(204, null) : denied()
+        if (url.pathname === '/hoprift/progress' || url.pathname === '/hoprift/metrics') {
+            const frames = frameTarget(process.env.OPS_INGEST_URL, process.env.OPS_INGEST_TOKEN, process.env.OPS_SERVER_ID)
+            if (url.pathname === '/hoprift/progress') return await progress(request, api, key, session, frames)
+            return await forwardFrames(request, frames, session, () => validate(key, session, request))
+        }
         if (!pending.has(session)) {
             pending.set(session, validate(key, session).finally(() => pending.delete(session)))
         }
         if (!await pending.get(session)) return denied()
-        if (url.pathname === '/hoprift/session') return reply(204, null)
         return next({ headers })
     } catch {
         return unavailable()

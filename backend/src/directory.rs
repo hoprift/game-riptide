@@ -50,6 +50,31 @@ impl Directory {
         unreachable!()
     }
 
+    // Export only aggregates. Never expose room codes or player identities.
+    pub fn readings(&self) -> serde_json::Value {
+        let (mut active, mut players, mut ping, mut samples) = (0, 0, 0_u64, 0_u64);
+        for shard in &self.groups {
+            let rooms = shard.lock().unwrap();
+            for room in rooms.values() {
+                if matches!(room.phase, "live" | "break" | "countdown") {
+                    active += 1;
+                }
+                for player in room.players.iter().filter(|p| p.expires.is_none()) {
+                    players += 1;
+                    if let Some(value) = player.ping {
+                        ping += value;
+                        samples += 1;
+                    }
+                }
+            }
+        }
+        let mut stats = serde_json::json!({"active":active,"clients":players});
+        if samples > 0 {
+            stats["ping"] = serde_json::json!(ping as f64 / samples as f64);
+        }
+        stats
+    }
+
     pub fn sweep(&self, now: Instant) {
         for group in &self.groups {
             let mut rooms = group.lock().unwrap();

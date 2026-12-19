@@ -44,3 +44,54 @@ test('require a live game session, including for static assets', async t => {
     assert.equal((await request('/', init)).status, 503)
 })
 
+test('authenticated session traces and opt-in frame forwarding', async t => {
+    const origin = 'https://shooter.ahsmus.com'
+    const session = 'c'.repeat(32)
+    const traceparent = '00-'+'1'.repeat(32)+'-'+'2'.repeat(16)+'-01'
+    const headers = {origin, cookie:'__Host-hoprift-game='+session, traceparent,
+        'X-Hoprift-SDK':'1', 'Content-Type':'application/json'}
+    const request = (path, init = {}) => middleware(new Request(origin+'/hoprift/'+path, {headers,...init}))
+    const post = (body, extra = {}) => request('metrics',{method:'POST',headers:{...headers,...extra},body})
+    const endpoint = 'https://ops.example/api/ops/ingest'
+    process.env.RIPTIDE_KEY = 'a'.repeat(32)
+    process.env.OPS_INGEST_URL = endpoint
+    process.env.OPS_INGEST_TOKEN = 'z'.repeat(32)
+    delete process.env.OPS_SERVER_ID
+    let valid = true
+    const sent = []
+    const backend = t.mock.method(globalThis,'fetch',async (url,options) => {
+        if (url === endpoint) {
+            sent.push(options)
+            return new Response(null,{status:202})
+        }
+        assert.ok(url.endsWith('/riptide/progress'))
+        assert.equal(options.headers['X-Game-Session'],session)
+        return valid ? Response.json({}) : new Response(null,{status:403})
+    })
+    assert.equal((await request('session')).status,204)
+    assert.equal(backend.mock.calls.at(-1).arguments[1].headers.traceparent,traceparent)
+    await request('session',{headers:{...headers,traceparent:'invalid'}})
+    assert.equal(backend.mock.calls.at(-1).arguments[1].headers.traceparent,undefined)
+    assert.equal((await request('progress')).headers.get('X-Hoprift-Frames'),null)
+    assert.equal((await post('{"fps":60}')).status,404)
+    process.env.OPS_SERVER_ID = 'riptide-eu'
+    assert.equal((await request('progress')).headers.get('X-Hoprift-Frames'),'1')
+    assert.equal((await post('{"fps":60}',{origin:'https://example.org'})).status,403)
+    assert.equal((await post('{"fps":60}',{'X-Hoprift-SDK':'0'})).status,403)
+    assert.equal((await post('{"fps":60}',{cookie:''})).status,401)
+    assert.equal((await post(' '.repeat(130))).status,413)
+    for (const body of ['null','{}','{"fps":1001}','{"fps":60,"serverId":"other"}'])
+        assert.equal((await post(body)).status,400)
+    valid = false
+    assert.equal((await post('{"fps":60}')).status,401)
+    assert.equal(sent.length,0)
+    valid = true
+    assert.equal((await post('{"fps":59.5}')).status,204)
+    assert.equal((await post('{"fps":55}')).status,429)
+    assert.equal(sent.length,1)
+    assert.equal(sent[0].redirect,'error')
+    assert.deepEqual(sent[0].headers,{Authorization:'Bearer '+'z'.repeat(32),'Content-Type':'application/json'})
+    const {frames:[{at}]} = JSON.parse(sent[0].body)
+    assert.ok(Number.isSafeInteger(at))
+    assert.deepEqual(JSON.parse(sent[0].body),{frames:[{serverId:'riptide-eu',fps:59.5,at}]})
+})

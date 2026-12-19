@@ -99,6 +99,7 @@ struct Room {
     goal: u8,
     round: u8,
     winner: Option<String>,
+    match_started: Option<Instant>,
     deadline: Option<Instant>,
     seconds: u64,
 }
@@ -117,17 +118,21 @@ impl Default for Room {
             goal: 3,
             round: 0,
             winner: None,
+            match_started: None,
             deadline: None,
             seconds: 0,
         }
     }
 }
 impl Room {
-    fn report_result(&self, winner: usize) {
+    fn report_result(&self, winner: usize, now: Instant) {
+        let duration_ms = self
+            .match_started
+            .map(|t| now.saturating_duration_since(t).as_millis() as u64);
         let match_id = token();
         for p in &self.players {
             if let Some(player) = &p.account {
-                let event = json!({"player":player,"match_id":match_id,"score":p.score,"won":p.team==winner});
+                let event = json!({"player":player,"match_id":match_id,"duration_ms":duration_ms,"score":p.score,"won":p.team==winner});
                 println!("HOPRIFT_RESULT {event}");
             }
         }
@@ -176,6 +181,9 @@ impl Room {
         }
     }
     fn countdown(&mut self, now: Instant) {
+        if self.round == 0 {
+            self.match_started = Some(now);
+        }
         if self.round == 0 && self.mode == Mode::Teams {
             self.assign_teams();
         }
@@ -344,7 +352,7 @@ impl Room {
                 self.winner = Some(id.to_owned());
                 if self.players[i].score >= self.goal {
                     self.phase("finished", 0, now);
-                    self.report_result(team);
+                    self.report_result(team, now);
                 } else {
                     self.phase("break", 3, now)
                 }
@@ -824,6 +832,17 @@ async fn upgrade(
 async fn main() {
     let rooms = Shared::default();
     let clock = rooms.clone();
+    if std::env::var("HOPRIFT_OPS").as_deref() == Ok("1") {
+        let directory = rooms.clone();
+        tokio::spawn(async move {
+            let mut tick = tokio::time::interval(Duration::from_secs(10));
+            tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+            loop {
+                tick.tick().await;
+                println!("HOPRIFT_OPS {}", directory.readings());
+            }
+        });
+    }
     tokio::spawn(async move {
         let mut interval = kern_multiplayer::interval(Duration::from_millis(50));
         loop {
