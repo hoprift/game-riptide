@@ -1,10 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {renderCue} from './weapon-sounds.js'
 import {createAudio} from './audio.js'
 
 // Capture the scheduled Web Audio events without requiring a sound device.
-function setup(t){
+function setup(t,decodeAudioData){
   const starts=[],frequencies=[],pans=[],buffers=[]
   const finite=(...values)=>assert.ok(values.every(Number.isFinite))
   const connect=node=>node
@@ -13,6 +14,7 @@ function setup(t){
   const frequency={...param,setValueAtTime(hz,at){finite(hz,at); frequencies.push(hz)}}
   const source=()=>({connect,frequency,start(at){finite(at); starts.push(at); buffers.push(this.buffer)},stop:finite})
   class AudioContext {
+    decodeAudioData=decodeAudioData
     currentTime=0
     sampleRate=44100
     createGain(){return {connect,gain:{...param}}}
@@ -35,6 +37,20 @@ function setup(t){
     return {starts:[...starts],signature:frequencies.join(','),pans:[...pans],buffers:[...buffers]}
   }
 }
+
+test('Local shots reuse the selected WAVs after decoding and retain synthesis while loading',async t=>{
+  t.mock.method(globalThis,'fetch',async url=>({ok:true,arrayBuffer:async()=>readFileSync(url)}))
+  const play=setup(t,async wav=>wav)
+  assert.ok(play('shot',1).starts.length>1)
+  await new Promise(resolve=>setImmediate(resolve))
+  for(const [id,file] of Object.entries({0:'deagle',1:'ak-47',2:'scar',3:'sniper',4:'pump-v5',7:'mk14'})){
+    const index=Number(id)
+    const {starts,buffers}=play('shot',index)
+    assert.deepEqual(starts,[0])
+    assert.deepEqual(buffers[0],readFileSync(new URL('./sounds/'+file+'.wav',import.meta.url)))
+    assert.equal(play('shot',index).buffers[0],buffers[0])
+  }
+})
 
 test('All weapons share switch B and all firearms reuse three SCAR impacts',t=>{
   const play=setup(t)

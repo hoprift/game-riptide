@@ -1,6 +1,13 @@
 import {renderHandling,reloadBeats} from './handling-sounds.js'
 import {renderCue,rate} from './weapon-sounds.js'
-const pumpUrl = new URL('./sounds/pump-v5.wav', import.meta.url)
+const shotUrls = {
+  0: new URL('./sounds/deagle.wav', import.meta.url),
+  1: new URL('./sounds/ak-47.wav', import.meta.url),
+  2: new URL('./sounds/scar.wav', import.meta.url),
+  3: new URL('./sounds/sniper.wav', import.meta.url),
+  4: new URL('./sounds/pump-v5.wav', import.meta.url),
+  7: new URL('./sounds/mk14.wav', import.meta.url)
+}
 export function relativeSound(source,listener){
   const dx=source.x-listener.x,dz=source.z-listener.z
   const distance=Math.hypot(dx,source.y-listener.y,dz)
@@ -66,11 +73,12 @@ export function createAudio() {
     source.connect(bus)
     source.start(at)
   }
-  let pumpShots, nextPump = 0
-  async function loadPump() {
+  const shots = {}
+  let nextPump = 0
+  async function loadShot(index, url) {
     try {
-      const response = await fetch(pumpUrl)
-      if (response.ok) pumpShots = await ctx.decodeAudioData(await response.arrayBuffer())
+      const response = await fetch(url)
+      if (response.ok) shots[index] = await ctx.decodeAudioData(await response.arrayBuffer())
     } catch {
       // The synthesized shot remains available offline or if decoding fails.
     }
@@ -140,7 +148,9 @@ export function createAudio() {
       const Audio = window.AudioContext || window.webkitAudioContext
       if (!Audio) return
       ctx = new Audio({ latencyHint: 'interactive' })
-      if (ctx.decodeAudioData) loadPump()
+      if (ctx.decodeAudioData) {
+        for (const [index,url] of Object.entries(shotUrls)) loadShot(index,url)
+      }
       const {draw,reload}=renderHandling()
       handling={draw:handlingBuffer(draw),reload:reload.map(handlingBuffer)}
       master = ctx.createGain()
@@ -476,13 +486,17 @@ export function createAudio() {
       case 'shot': {
         const burst = now - lastShot < .18
         lastShot = now
-        if (index === 4 && pumpShots) {
-          // Three one-second takes, each including the slide action.
+        if (shots[index]) {
           const source = ctx.createBufferSource()
-          source.buffer = pumpShots
+          source.buffer = shots[index]
           source.connect(bus)
-          source.start(now, nextPump, 1)
-          nextPump = (nextPump + 1) % 3
+          if (index === 4) {
+            // Three one-second takes, each including the slide action.
+            source.start(now, nextPump, 1)
+            nextPump = (nextPump + 1) % 3
+          } else {
+            source.start(now)
+          }
           break
         }
         const [body,color,tail,power,bass,decay,snap] = firearms[index].shot
