@@ -1,3 +1,5 @@
+import {gameSettings} from './hoprift-session.js'
+import {hotkeys,inputCode,keyLabel as labelFor} from './vendor/hoprift-sdk/game.js'
 import './settings.css'
 
 const groups = {
@@ -22,7 +24,7 @@ const labels = {
   PageUp:'Bild ↑', PageDown:'Bild ↓',Home:'Pos1',End:'Ende'
 }
 export function keyLabel(code){
-  return labels[code] || code.replace(/^(Key|Digit)/,'').replace(/^Numpad/,'Num ')
+  return labelFor(code,labels).replace(/^Numpad/,'Num ')
 }
 
 export function drawCrosshair(element, crosshair){
@@ -53,39 +55,42 @@ const ranges={
   hudScale:[.65,1.5,.05,'HUD-Größe'],scale:[.5,1.5,.05,'Auflösung'],sensitivity:[.1,4,.05,'Mausempfindlichkeit'],
   gap:[0,20,1,'Abstand'],length:[1,25,1,'Länge'],thickness:[1,8,1,'Stärke']
 }
-const allowed=(action,key)=>!held.has(action)||!key.startsWith('Wheel')
+const keys=hotkeys(defaults.bindings,{held:[...held],fallback:['KeyH','KeyP','KeyI','KeyL','Digit3']})
 function load(){
-  const cfg=structuredClone(defaults)
-  try {
-    const saved=JSON.parse((globalThis.hopriftStorage??localStorage).getItem(storage))
-    if(!saved)return cfg
-    if(['0','60','120','144'].includes(saved.cap))cfg.cap=saved.cap
-    if(['0','30','60','90','120','144','240'].includes(saved.targetFps))cfg.targetFps=saved.targetFps
-    if(['low','medium','high','ultra'].includes(saved.graphics))cfg.graphics=saved.graphics
-    if(Array.isArray(saved.variants))cfg.variants=cfg.variants.map((v,i)=>[0,1].includes(saved.variants[i])?saved.variants[i]:v)
-    for(const obj of [cfg,cfg.crosshair]){
-      const source=obj===cfg?saved:saved.crosshair||{}
-      for(const [name,value] of Object.entries(obj)){
-        const v=source[name]
-        if(typeof v!==typeof value)continue
-        if(typeof value==='boolean')obj[name]=v
-        if(name==='color'&&/^#[a-f0-9]{6}$/i.test(v))obj[name]=v
-        if(ranges[name]&&v>=ranges[name][0]&&v<=ranges[name][1])obj[name]=v
-      }
+  const sliderRule=name=>({default:defaults[name],min:ranges[name][0],max:ranges[name][1]})
+  const percent=(name,shared)=>({...sliderRule(name),shared,encode:v=>Math.round(v*100),decode:v=>v/100})
+  const flag=name=>({default:defaults[name]})
+  const rate=options=>({default:'0',options,encode:Number,decode:String})
+  return gameSettings.create({
+    graphics:{
+      graphics:true,cap:{shared:'cap',...rate(['0','60','120','144'])},
+      targetFps:{shared:'targetFps',...rate(['0','30','60','90','120','144','240'])},
+      fps:{shared:'showFps'},hudScale:percent('hudScale','hud'),
+      scale:sliderRule('scale'),cameraMotion:sliderRule('cameraMotion'),
+      ping:flag('ping'),shadows:flag('shadows')
+    },
+    controls:{bindings:keys,sensitivity:sliderRule('sensitivity')},
+    crosshair:{crosshair:{default:defaults.crosshair,validate:v=>!!v&&typeof v==='object'&&
+      /^#[a-f0-9]{6}$/i.test(v.color)&&typeof v.dot==='boolean'&&typeof v.outline==='boolean'&&
+      ['gap','length','thickness'].every(k=>Number.isFinite(v[k])&&v[k]>=ranges[k][0]&&v[k]<=ranges[k][1])}},
+    looks:{variants:{default:defaults.variants,validate:v=>Array.isArray(v)&&v.length===defaults.variants.length&&v.every(n=>n===0||n===1)}},
+    audio:{
+      volMusic:percent('volMusic','music'),volWorld:percent('volWorld','world'),
+      volSelf:sliderRule('volSelf'),volOpponent:sliderRule('volOpponent'),
+      volShots:sliderRule('volShots'),volFeedback:sliderRule('volFeedback')
+    },
+    general:{third:flag('third'),muted:true}
+  },{key:storage,migrate:s=>{
+    const crosshair={...defaults.crosshair}
+    for(const k of Object.keys(crosshair)){
+      const v=s.crosshair?.[k]
+      if(typeof v!==typeof crosshair[k])continue
+      if(typeof v==='boolean'||(k==='color'&&/^#[a-f0-9]{6}$/i.test(v))||
+        (ranges[k]&&v>=ranges[k][0]&&v<=ranges[k][1]))crosshair[k]=v
     }
-    // Older profiles may already use G or B. Reserve existing bindings first.
-    const occupied=new Set(Object.values(saved.bindings||{}))
-    const keys=codes.map(c=>{
-      if(saved.bindings?.[c]!=null)return saved.bindings[c]
-      const key=[c,'KeyH','KeyP','KeyI','KeyL','Digit3',...codes].find(k=>!occupied.has(k)&&allowed(c,k))
-      occupied.add(key)
-      return key
-    })
-    if(new Set(keys).size===codes.length && keys.every((k,i)=>typeof k==='string' && /^[a-z0-9]{1,24}$/i.test(k) && k!=='Escape' && allowed(codes[i],k))){
-      codes.forEach((c,i)=>cfg.bindings[c]=keys[i])
-    }
-  } catch { /* Storage can be disabled. Keep in-memory controls usable. */ }
-  return cfg
+    const variants=defaults.variants.map((v,i)=>[0,1].includes(s.variants?.[i])?s.variants[i]:v)
+    return {...s,variants,crosshair,bindings:keys.restore(s.bindings)}
+  }})
 }
 function slider(key){
   const [min,max,step,label]=ranges[key]
@@ -96,7 +101,8 @@ function toggle(key,text){
 }
 
 export function createSettings(onChange=()=>{},onClose=()=>{}){
-  const cfg=load()
+  const preferences=load()
+  const cfg=preferences.values
   const panel=document.createElement('dialog')
   panel.id='rt-settings'
   panel.setAttribute('aria-labelledby','st-title')
@@ -245,7 +251,7 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
   }
   function commit(msg='Gespeichert'){
     status.textContent=msg
-    try {(globalThis.hopriftStorage??localStorage).setItem(storage,JSON.stringify(cfg))} catch {status.textContent='Nur für diese Sitzung'}
+    if(!preferences.save())status.textContent='Nur für diese Sitzung'
     render()
     onChange(cfg)
   }
@@ -278,9 +284,10 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
     if(d.color){cfg.crosshair.color=d.color;commit()}
     if(d.slot!==undefined){cfg.variants[d.slot]=+d.variant;commit()}
     if(d.reset!==undefined){
-      const base=structuredClone(defaults)
-      for(const k of [['cap','targetFps','graphics','scale','cameraMotion','hudScale','fps','ping','shadows'],['bindings','sensitivity'],['crosshair'],['variants'],volumes][tab])cfg[k]=base[k]
-      commit(tabs[tab]+' zurückgesetzt')
+      const ok=preferences.reset(['graphics','controls','crosshair','looks','audio'][tab])
+      status.textContent=ok?tabs[tab]+' zurückgesetzt':'Nur für diese Sitzung'
+      render()
+      onChange(cfg)
     }
   }
   function capture(e){
@@ -289,25 +296,21 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
     e.preventDefault()
     e.stopImmediatePropagation()
     if(e.repeat)return
-    const code=e.type==='wheel'?(e.deltaY<0?'WheelUp':'WheelDown'):e.type==='mousedown'?'Mouse'+e.button:e.code
+    const code=inputCode(e)
     if(code==='Escape'){binding=null;render();status.textContent='Abgebrochen';return}
     if(!code||code==='Unidentified'||code.startsWith('Meta')){status.textContent='Andere Taste wählen';return}
-    const other=codes.find(c=>cfg.bindings[c]===code)
-    if(!allowed(binding,code)||other&&!allowed(other,cfg.bindings[binding])){
-      status.textContent='Zum Halten eine Taste wählen'
-      return
-    }
-    if(other)cfg.bindings[other]=cfg.bindings[binding]
-    cfg.bindings[binding]=code
+    const result=keys.bind(cfg.bindings,binding,code)
+    if(!result){status.textContent='Zum Halten eine Taste wählen';return}
     binding=null
-    commit(other?'Belegung getauscht':'Gespeichert')
+    commit(result==='swapped'?'Belegung getauscht':'Gespeichert')
   }
   for(const name of ['keydown','mousedown','wheel'])panel.addEventListener(name,capture,{capture:true,passive:false})
   return {
+    action:code=>keys.action(cfg.bindings,code),
     savePreferences(third,muted){
       cfg.third=third
       cfg.muted=muted
-      try{(globalThis.hopriftStorage??localStorage).setItem(storage,JSON.stringify(cfg))}catch{}
+      preferences.save()
     },
     open(){select(tab);render();panel.showModal()},
     close,

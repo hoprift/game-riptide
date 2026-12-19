@@ -1,3 +1,5 @@
-import { Hoprift } from './vendor/hoprift-sdk/game.js'
+import { Hoprift, standaloneSettings } from './vendor/hoprift-sdk/game.js'
 
-await Hoprift.init('shooter')
+const sdk=await Hoprift.init('shooter')
+
+export const gameSettings=sdk?.settings??standaloneSettings('riptide')

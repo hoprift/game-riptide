@@ -94,7 +94,7 @@ const targets=createHolograms(scene,stations)
 let discHits=0
 const start=document.querySelector('#start'),button=document.querySelector('#resume')
 const options=document.querySelector('#pause-settings')
-const keys=new Set(), actions=new Map()
+const keys=new Set()
 const volley=createBurst()
 const loadout=createLoadout((name,index)=>{
   if(name!=='shot')volley.cancel()
@@ -135,8 +135,6 @@ function configure(config){
   previousProfile=profile
   hud.configure(config,loadout)
   document.body.style.setProperty('--duel-scale',config.hudScale)
-  actions.clear()
-  for(const [action,code] of Object.entries(config.bindings))actions.set(code,action)
 
 }
 const settings=createSettings(configure,()=>{
@@ -359,7 +357,7 @@ function pauseGame(){
 }
 addEventListener('blur',()=>{if(active)pauseGame()})
 function input(code,down,e){
-  const action=actions.get(code)
+  const action=settings.action(code)
   if(action==='Tab'&&started&&active&&!settings.isOpen&&!equipment.open){
     e.preventDefault()
     if(!e.repeat)scoreboard.show(down)

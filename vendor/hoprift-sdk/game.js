@@ -1,7 +1,40 @@
 import { cloudStorage } from './storage.js'
+import { settingsFor } from './settings.js'
+export { standaloneSettings, hotkeys, inputCode, keyLabel, commonSettings } from './settings.js'
 import { gameOrigins, localOrigins } from './hosts.js'
 
 export const Hoprift = {init:initGame}
+
+export function createPreviewGame({projectId}) {
+    if(typeof projectId!=='string' || !projectId.trim())throw new TypeError('Preview requires a projectId')
+    let items=new Map(), revision=0
+    function active(){
+        if(!items)throw Error('Preview disposed')
+        return items
+    }
+    return {
+        game:projectId,
+        get settings(){return settingsFor(this.storage,projectId)},
+        player:Object.freeze({name:'Preview',avatar:''}),
+        storage:{
+            getItem(key){return active().get(String(key))??null},
+            setItem(key,value){
+                key=String(key)
+                value=String(value)
+                if(active().get(key)===value)return
+                items.set(key,value)
+                revision++
+            }
+        },
+        async progress(){
+            return {
+                state:Object.fromEntries(active()),revision,
+                inventory:[],achievements:[],stats:{played:0,wins:0,best:null}
+            }
+        },
+        dispose(){items=null}
+    }
+}
 
 export async function initGame(options) {
     if(typeof options==='string')options={game:options==='racing'?'apex':options==='shooter'?'riptide':options}
@@ -58,6 +91,7 @@ export async function initGame(options) {
     let mounted=false
     const sdk={
         game, lobby, storage:globalThis.hopriftStorage??localStorage,
+        get settings(){return settingsFor(this.storage,game)},
         progress:()=>progress(),
         async returnToLobby(){
             if(await this.storage.flush?.()===false)return
