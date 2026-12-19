@@ -61,7 +61,7 @@ test('Zoom slows all eight directions equally relative to each walking pace',()=
 })
 
 test('Strafing slows both sides equally without reducing diagonal forward speed',()=>{
-  for(const [speed,keys] of [[5.3,[]],[8.6,['ShiftLeft']]]){
+  for(const [speed,keys] of [[5.3,[]],[7.5,['ShiftLeft']]]){
     const {player,run}=simulate()
     for(const [key,sign] of [['KeyA',-1],['KeyD',1]]){
       run(30,key,...keys)
@@ -80,11 +80,11 @@ test('Sprint turns shed old momentum without a speed boost or a long skid',()=>{
     const start=player.position.z
     run(Math.ceil(.15*fps),'KeyD','ShiftLeft')
     assert.ok(start-player.position.z < .5)
-    assert.ok(Math.abs(player.velocity.x-8.6*.85)<.3 && Math.abs(player.velocity.z)<.13)
+    assert.ok(Math.abs(player.velocity.x-7.5*.85)<.3 && Math.abs(player.velocity.z)<.13)
     const keys=new Set(['KeyW','ShiftLeft'])
     for(let i=0;i<fps;i++){
       player.update(1/fps,keys,i*.04-Math.PI/2)
-      assert.ok(player.velocity.length()<=8.6+1e-8)
+      assert.ok(player.velocity.length()<=7.5+1e-8)
     }
     run(Math.ceil(.23*fps))
     assert.equal(player.velocity.length(),0)
@@ -94,7 +94,7 @@ test('Sprint turns shed old momentum without a speed boost or a long skid',()=>{
 test('Diagonal runs along a wall preserve the intended parallel speed',()=>{
   const {player,run}=simulate([new Box3(new Vector3(.34,0,0),new Vector3(1,2,20))])
   run(60,'KeyD','KeyW','ShiftLeft')
-  assert.ok(Math.abs(player.velocity.z+8.6/Math.SQRT2)<.001)
+  assert.ok(Math.abs(player.velocity.z+7.5/Math.SQRT2)<.001)
   assert.ok(Math.abs(player.position.x)<1e-6)
 })
 
@@ -124,16 +124,16 @@ test('Air strafing redirects sprint momentum consistently without extra speed',(
     const {player,run}=simulate([],fps)
     run(fps,'KeyW','ShiftLeft')
     run(Math.round(.1*fps),'Space')
-    assert.equal(player.velocity.z,-8.6)
+    assert.equal(player.velocity.z,-7.5)
     run(Math.round(.2*fps),'KeyD')
     assert.ok(player.position.x>.6 && player.velocity.x>5.8)
-    assert.ok(player.velocity.z < -3)
+    assert.ok(Math.abs(player.velocity.z+2.97)<.06)
     run(Math.round(.2*fps),'KeyD')
-    assert.ok(Math.abs(player.position.x-2.12)<.06)
+    assert.ok(Math.abs(player.position.x-1.95)<.06)
     assert.ok(Math.abs(player.velocity.z)<.2)
     for(let i=0;i<Math.floor(.18*fps);i++){
       player.update(1/fps,new Set(['KeyW','ShiftLeft']),i*7/fps)
-      assert.ok(Math.hypot(player.velocity.x,player.velocity.z)<=8.6+1e-8)
+      assert.ok(Math.hypot(player.velocity.x,player.velocity.z)<=7.5+1e-8)
     }
   }
 })
@@ -185,9 +185,9 @@ test('Standing under a ceiling waits for headroom without queuing a jump',()=>{
 test('Sprint and slide maintain direction with keys released', () => {
   const { player, run, events } = simulate()
   run(30,'KeyW','ShiftLeft')
-  assert.equal(player.velocity.z,-8.6)
+  assert.equal(player.velocity.z,-7.5)
   run(8,'KeyC')
-  assert.ok(player.slide && player.velocity.z < -8.6)
+  assert.ok(player.slide && player.velocity.z < -7.5)
   assert.equal(player.velocity.x,0)
   assert.deepEqual(events,['step','slide'])
   run(30)

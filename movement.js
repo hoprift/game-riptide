@@ -10,6 +10,8 @@ const events = [null, 'jump', 'land', 'mantle', 'slide', 'step']
 function traverse(p, boxes, knife, event, read) {
   const dt = Math.min(.15,p[34])
   const run = knife && p[42] && p[38]<0 && !p[40] && !p[41]
+  // Slot 42 is derived from the equipped weapon, never a client-supplied speed.
+  if(p[42]) p[42] = run ? 2 : 1
   const count = run ? Math.max(1,Math.ceil(dt*120)) : 1
   const h = p[34] = dt/count
   for(let i=0;i<count;i++){
@@ -19,20 +21,7 @@ function traverse(p, boxes, knife, event, read) {
       const boost = Math.min(11.6/speed,1+.18*Math.max(0,p[27])/.78)
       p[3]*=boost
       p[5]*=boost
-    }else if(run && p[6] && !p[39] && !p[11] && !p[32]){
-      // Feed Kern the velocity that decays to a 15% higher running pace
-      // after its exponential approach to the ordinary sprint target.
-      const side = .85*p[37]
-      const len = Math.hypot(side,1)
-      const dx = (side*Math.cos(p[35])-Math.sin(p[35]))/len
-      const dz = (-Math.cos(p[35])-side*Math.sin(p[35]))/len
-      const pace = 8.6*len/Math.hypot(p[37],1)
-      if(p[3]*dx+p[5]*dz >= pace-.05){
-        const launch = pace*(1+.15*Math.exp(45*h))
-        p[3]=launch*dx
-        p[5]=launch*dz
-      }
-    }else if(!p[6] && !p[20] && p[37] && speed>8.61){
+    }else if(!p[6] && !p[20] && p[37] && speed>7.51){
       // Bank a fast exit with A/D, retaining the magnitude of the impulse.
       const turn = p[37]*Math.min(.2,1.4*h)
       const x = p[3]
