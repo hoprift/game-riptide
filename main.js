@@ -1,4 +1,4 @@
-import './hoprift-session.js'
+import {game as session} from './hoprift-session.js'
 import {createParty} from './party.js'
 import {createElimination} from './elimination.js'
 import {showDamage} from './party-ui.js'
@@ -242,6 +242,7 @@ function moveTo(next){
   document.querySelector('#pause-map').textContent=world===solo?'CALA SOL　 /　 SHOOTING RANGE':world.map.toUpperCase()+'　 /　 MATCH LÄUFT WEITER'
 }
 function spawnRound(state){
+  if(state.round>1)session.screen('restart')
   equipment.closeParty()
   arena=arenas[state.map]??arenas.frostwerk
   const first=world===solo
@@ -274,7 +275,7 @@ function backToLobby(){
   if(settings.isOpen)settings.close()
   if(equipment.open)equipment.close()
   active=false
-  document.body.dataset.gameState='menu'
+  session.screen('menu')
   sound.environment({active:false})
   if(document.pointerLockElement===canvas)document.exitPointerLock()
   mouseHint.hidden=true
@@ -311,6 +312,7 @@ function resetPlayer(next){
   camera.fov=74
 }
 const mouseHint=document.querySelector('#mouse-hint')
+session.screen('menu')
 button.onclick=resumeGame
 async function resumeGame(){
   sound.unlock()
@@ -333,7 +335,7 @@ function setPlaying(playing){
   const wasActive=active
   if(!playing||!started)stopDance()
   active=playing
-  document.body.dataset.gameState=active?'playing':started&&party.state?.phase!=='finished'?'paused':'menu'
+  session.screen(active?'start':started&&party.state?.phase!=='finished'?'pause':'menu')
   if(!active)sound.environment({active:false})
   if(active&&!started){
     started=true

@@ -1,3 +1,4 @@
+import {game as session} from './hoprift-session.js'
 import './scoreboard.css'
 
 export function createScoreboard(){
@@ -14,9 +15,7 @@ export function createScoreboard(){
   function show(visible){
     board.hidden=!visible
     next=0
-    if(visible){
-      try{localName=(globalThis.hopriftStorage??localStorage).getItem('riptide.name')}catch{}
-    }
+    if(visible)localName=session.player?.name||session.values.get('riptide.name')
   }
   function update(state,kills){
     if(board.hidden||performance.now()<next)return

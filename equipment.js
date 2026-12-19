@@ -1,9 +1,10 @@
+import {game} from './hoprift-session.js'
 import {catalog,choices} from './gameplay.js'
 import './equipment.css'
 
 export function createEquipment(loadout,settings,apply,resume){
-  const storage='riptide.pair.v1'
-  try{loadout.equip(JSON.parse((globalThis.hopriftStorage??localStorage).getItem(storage)))}catch{}
+  const save=game.saveSlot({key:'riptide.pair',version:1,defaults:[0,1].map(loadout.modelAt)})
+  try{loadout.equip(save.read())}catch{}
   const dialog=document.createElement('dialog')
   dialog.id='equipment'
   dialog.className='ui-panel'
@@ -113,7 +114,7 @@ export function createEquipment(loadout,settings,apply,resume){
       const pair=[0,1].map(loadout.modelAt)
       pair[position]=Number(model)
       if(!loadout.equip(pair))return
-      try{(globalThis.hopriftStorage??localStorage).setItem(storage,JSON.stringify(pair))}catch{}
+      try{save.write(pair)}catch{}
       apply(settings.value)
       render()
     }

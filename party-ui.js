@@ -1,3 +1,4 @@
+import {game as session} from './hoprift-session.js'
 import './party-ui.css'
 import {catalog} from './gameplay.js'
 
@@ -126,7 +127,7 @@ export function createPartyUI({send,leave,equipment}){
   const dialog=$('party-entry')
   const ready=$('party-ready'),start=$('party-start')
   const room=$('party-room'),hud=$('duel-hud'),note=$('party-note'),status=$('party-status')
-  let state=null,pending=false,hopriftMatch
+  let state=null,pending=false
   function close(){
     dialog.close()
     leave()
@@ -301,7 +302,7 @@ export function createPartyUI({send,leave,equipment}){
   function update(next){
     const entering=next.phase==='finished'&&state?.phase!=='finished'
     if(next.phase!=='live'||state?.round!==next.round)resetDamage()
-    hopriftMatch?.joined?.(next.token)
+    session.party.match?.joined?.(next.token)
     state=next
     pending=false
     dialog.close()
@@ -309,18 +310,16 @@ export function createPartyUI({send,leave,equipment}){
     hud.hidden=inRoom
     room.hidden=!inRoom
     const me=state.players.find(p=>p.id===state.you)
-    if(inRoom&&hopriftMatch?.host&&state.host===me.id){
-      if(hopriftMatch.size>2&&state.mode==='1v1')send({type:'mode',mode:'ffa'})
-      else hopriftMatch.ready(state.code)
+    if(inRoom&&session.party.match?.host&&state.host===me.id){
+      if(session.party.match.size>2&&state.mode==='1v1')send({type:'mode',mode:'ffa'})
+      else session.party.match.ready(state.code)
     }
     if(inRoom)showRoom(me)
     else showMatch(me)
     if(entering)rematch.focus({preventScroll:true})
   }
   function clear(failure){
-    if(failure && hopriftMatch?.failed)hopriftMatch.failed()
-    else hopriftMatch?.end()
-    hopriftMatch=null
+    session.party.close(failure)
     equipment.closeParty()
     resetDamage()
     pending=false
@@ -336,25 +335,21 @@ export function createPartyUI({send,leave,equipment}){
     $('duel-ping').textContent=ms==null?'':Math.round(ms)+' ms'
   }
   function error(message){
-    if(!state){
-      if(hopriftMatch?.failed)hopriftMatch.failed()
-      else hopriftMatch?.end()
-      hopriftMatch=null
-    }
+    if(!state)session.party.close(true)
     pending=false
     if(!state){
       if(!dialog.open)dialog.showModal()
       status.textContent=message
     }else note.textContent=message
   }
-  globalThis.hopriftGame?.mount({
+  session.party.mount({
+      busy:()=>!!(state||pending),
+      leave,
       socialReady(openSocial){
         lobby.addEventListener('open-social',openSocial)
         $('duel-mode').hidden=false
       },
       enter(match){
-        if(state||pending||hopriftMatch)leave()
-        hopriftMatch=match
         pending=true
         status.textContent='Verbindung wird hergestellt …'
         dialog.showModal()
@@ -362,9 +357,8 @@ export function createPartyUI({send,leave,equipment}){
         send(match.host?{type:'create',name:match.name}:{type:'join',name:match.name,code:match.room})
       },
       resize(size){
-        if(hopriftMatch?.host&&state?.phase==='lobby'&&size>2&&state.mode==='1v1')send({type:'mode',mode:'ffa'})
-      },
-      leave(){if(hopriftMatch)leave()}
+        if(session.party.match?.host&&state?.phase==='lobby'&&size>2&&state.mode==='1v1')send({type:'mode',mode:'ffa'})
+      }
     })
 
   function reconnecting(){
