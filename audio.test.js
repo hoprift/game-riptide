@@ -9,11 +9,13 @@ function setup(t,decodeAudioData){
   const starts=[],frequencies=[],pans=[],buffers=[]
   const finite=(...values)=>assert.ok(values.every(Number.isFinite))
   const connect=node=>node
-  const param={setValueAtTime:finite,linearRampToValueAtTime:finite,
+  const param={cancelScheduledValues:finite,setValueAtTime:finite,linearRampToValueAtTime:finite,
     exponentialRampToValueAtTime:finite,setTargetAtTime:finite}
   const frequency={...param,setValueAtTime(hz,at){finite(hz,at); frequencies.push(hz)}}
   const source=()=>({connect,frequency,start(at){finite(at); starts.push(at); buffers.push(this.buffer)},stop:finite})
+  let context
   class AudioContext {
+    constructor(){context=this}
     decodeAudioData=decodeAudioData
     currentTime=0
     sampleRate=44100
@@ -30,13 +32,32 @@ function setup(t,decodeAudioData){
   t.mock.method(Math,'random',()=>.5)
   const audio=createAudio()
   audio.unlock()
-  return (...args)=>{
+  const play=(...args)=>{
     starts.length=frequencies.length=pans.length=buffers.length=0
     audio.play(...args)
     assert.ok(starts.length>0)
     return {starts:[...starts],signature:frequencies.join(','),pans:[...pans],buffers:[...buffers]}
   }
+  play.advance=seconds=>{context.currentTime+=seconds}
+  return play
 }
+
+test('Rapid hits use four cached impacts and kills never stack extra chimes',t=>{
+  const play=setup(t)
+  const hits=Array.from({length:5},()=>{
+    play.advance(.095)
+    const {buffers}=play('hit',{head:true})
+    assert.equal(buffers.length,1)
+    return buffers[0]
+  })
+  assert.equal(new Set(hits).size,4)
+  assert.equal(hits[3],hits[4])
+  play.advance(.5)
+  assert.equal(play('hit').buffers[0],hits[0])
+  const [kill]=play('kill').buffers
+  assert.ok(kill && !hits.includes(kill))
+  assert.deepEqual(play('kill',{head:true,duel:true,streak:4}).buffers,[kill])
+})
 
 test('Local shots reuse the selected WAVs after decoding and retain synthesis while loading',async t=>{
   t.mock.method(globalThis,'fetch',async url=>({ok:true,arrayBuffer:async()=>readFileSync(url)}))

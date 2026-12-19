@@ -1,3 +1,4 @@
+import {renderFeedback,feedbackRate} from './feedback-sounds.js'
 import {renderHandling,reloadBeats} from './handling-sounds.js'
 import {renderCue,rate} from './weapon-sounds.js'
 const shotUrls = {
@@ -61,13 +62,13 @@ export function createAudio() {
   let ctx, master, mix, effects, noise, muted = false, foot = 1, distantFoot = 1
   const lastContact = [-1, -1]
   const cues=new Map()
-  let handling
-  function handlingBuffer(samples){
-    const buffer=ctx.createBuffer(1,samples.length,rate)
+  let handling, hits, kill
+  function monoBuffer(samples,sampleRate=rate){
+    const buffer=ctx.createBuffer(1,samples.length,sampleRate)
     buffer.getChannelData(0).set(samples)
     return buffer
   }
-  function playHandling(buffer,bus,at){
+  function playBuffer(buffer,bus,at){
     const source=ctx.createBufferSource()
     source.buffer=buffer
     source.connect(bus)
@@ -152,7 +153,10 @@ export function createAudio() {
         for (const [index,url] of Object.entries(shotUrls)) loadShot(index,url)
       }
       const {draw,reload}=renderHandling()
-      handling={draw:handlingBuffer(draw),reload:reload.map(handlingBuffer)}
+      handling={draw:monoBuffer(draw),reload:reload.map(samples=>monoBuffer(samples))}
+      const feedback=renderFeedback()
+      hits=feedback.hits.map(samples=>monoBuffer(samples,feedbackRate))
+      kill=monoBuffer(feedback.kill,feedbackRate)
       master = ctx.createGain()
       master.gain.value = muted ? 0 : 0.79
       master.connect(ctx.destination)
@@ -304,7 +308,7 @@ export function createAudio() {
   }
 
   function round({phase,won}){
-    if(phase==='countdown')hitRun=0
+    if(phase==='countdown')lastHit=-1
     if((phase==='break'||phase==='finished')&&won)return
     play('round',{phase})
   }
@@ -323,12 +327,12 @@ export function createAudio() {
     }
     let bus = name === 'reload' ? reloadBus : name === 'shot'||name==='remoteShot' ? channels.volShots :
       ['kill','hit','damage','purchase','ui','round','heartbeat','overtime'].includes(name) ? channels.volFeedback : channels.volSelf
-    if(name==='switch')return playHandling(handling.draw,bus,now)
+    if(name==='switch')return playBuffer(handling.draw,bus,now)
     if(name==='reload'){
       reloadBeats[index]?.forEach((beat,i)=>{
         // The closing sample includes 22 ms of travel before the latch hits.
         const delay=beat*reloadSeconds-(i===2?.022:0)
-        playHandling(handling.reload[i],bus,now+Math.max(0,delay))
+        playBuffer(handling.reload[i],bus,now+Math.max(0,delay))
       })
       return
     }
@@ -381,12 +385,6 @@ export function createAudio() {
       tone(at,hz*1.012,hz,length,gain,'sine',pan,.003)
       tone(at+.004,hz*2.013,hz*2,length*.48,gain*.31,'sine',-pan)
       tone(at+.032,hz*.997,hz*.997,length,gain*.23,'sine',-pan,.009)
-    }
-    function headChime(delay) {
-      // Inharmonic overtones decay sooner than the metallic fundamental.
-      tone(delay, 1670, 1640, .28, .127)
-      tone(delay+.002, 2744, 2728, .155, .076, 'sine', -.12)
-      tone(delay+.004, 4170, 4120, .078, .041, 'sine', .12)
     }
     switch (name) {
       case 'landmark':
@@ -565,7 +563,6 @@ export function createAudio() {
         break
       }
       case 'damage': {
-        // Descending impact contrasts with the ascending outgoing hit markers.
         // A scatter burst sends one confirmation per pellet. Keep the break cue distinct.
         if(now-lastDamage>=.055){
           lastDamage=now
@@ -589,42 +586,16 @@ export function createAudio() {
         if(now-lastHit<.055)break
         hitRun=now-lastHit<.42?Math.min(hitRun+1,3):0
         lastHit=now
-        const pitch=[1,1.122,1.26,1.335][hitRun]
-        rush(.008,4200*human,1100,.052,.39)
-        tone(.009,1160*human,385,.074,.29,'triangle')
-        tone(.021,227*human,95,.109,.195)
-        rush(.027,2800,640,.048,.22)
-        pluck(.025,1174.66*pitch,.14,.118)
-        if(index.head)headChime(.032)
+        playBuffer(hits[hitRun],bus,now)
         break
       }
       case 'kill': {
-        // Briefly make room for the ascending, streak-sensitive reward chord.
+        // Keep the existing brief dip in other effects on a kill.
         if(effects.gain.cancelAndHoldAtTime)effects.gain.cancelAndHoldAtTime(now)
         else effects.gain.cancelScheduledValues(now)
         effects.gain.setTargetAtTime(1-.59*(levels.volFeedback??1), now, 0.009)
         effects.gain.setTargetAtTime(1, now + 0.16, 0.081)
-        const chain = Math.min(3,(index.streak??1)-1)
-        if(index.head)headChime(.012)
-        tone(.019, 248, 55, .28, .49, 'triangle')
-        rush(.014, 4200, 490, .21, .53)
-        if(index.duel)break
-        rush(.046, 460, 5800, .49, .19, -.3, .143)
-        const root = 146.83 * 2 ** (chain / 12)
-        // Answer the initial chord with one additional note per quick kill.
-        for(let i=0;i<chain;i++){
-          pluck(.26+i*.078,root*[6,8,10][i],.31+i*.055,.105,i===1?-.22:.22)
-        }
-        tone(.192, root, root, .72, .28)
-        tone(.192, root * .5, root * .5, .71, .31)
-        ;[587.33, 880, 1108.73, 1479.98].forEach((note, i) => {
-          const hz = note * 2 ** (chain / 12)
-          const t = .027 + i * .055
-          const pan = i % 2 ? 0.31 : -0.31
-          tone(t, hz * 1.01, hz, .58, .195, 'triangle', pan, .005)
-          tone(t, hz / 2, hz / 2, .75, .16, 'sine', -pan, .009)
-          tone(t + .164, hz, hz, .78, .061, 'sine', -pan)
-        })
+        playBuffer(kill,bus,now)
         break
       }
       case 'step': {
