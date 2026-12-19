@@ -312,7 +312,7 @@ fn random_map_is_shared_and_stable_across_rounds() {
     r.countdown(now);
     r.sync(&code);
     let chosen = r.map;
-    assert!(matches!(chosen, "momiji" | "frostwerk"));
+    assert!(matches!(chosen, "momiji" | "frostwerk" | "pelagos"));
     for _ in 0..2 {
         let state: Value = serde_json::from_str(&rx.try_recv().unwrap()).unwrap();
         assert_eq!(state["map"], chosen);
@@ -323,6 +323,19 @@ fn random_map_is_shared_and_stable_across_rounds() {
     }
     r.lobby();
     assert_eq!(r.choice, "random");
+}
+
+#[test]
+fn pelagos_duel_starts_on_opposite_sides() {
+    let (mut rooms, code, _rx) = pair();
+    let r = rooms.get_mut(&code).unwrap();
+    let now = Instant::now();
+    r.handle(&code, "a", &json!({"type":"map","map":"pelagos"}), now)
+        .unwrap();
+    assert_eq!(r.map, "pelagos");
+    r.countdown(now);
+    assert_eq!(r.players[0].start, [0., 0., 17.]);
+    assert_eq!(r.players[1].start, [0., 0., -17.]);
 }
 
 #[test]

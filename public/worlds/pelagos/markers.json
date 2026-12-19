@@ -1,0 +1,46 @@
+{
+ "units": "m",
+ "markers": [
+  {
+   "id": "tide",
+   "kind": "emitter",
+   "position": [
+    0,
+    8,
+    0
+   ],
+   "yaw": 0,
+   "data": {
+    "speed": 1
+   }
+  },
+  {
+   "id": "spawn-b",
+   "kind": "spawn",
+   "position": [
+    0,
+    0,
+    -17
+   ],
+   "yaw": 3.141592653589793,
+   "tags": [
+    "duel",
+    "side-b"
+   ]
+  },
+  {
+   "id": "spawn-a",
+   "kind": "spawn",
+   "position": [
+    0,
+    0,
+    17
+   ],
+   "yaw": 0,
+   "tags": [
+    "duel",
+    "side-a"
+   ]
+  }
+ ]
+}

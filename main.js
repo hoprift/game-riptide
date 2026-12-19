@@ -239,7 +239,7 @@ const party=createParty({
   emote:lobby.guestDance,
   async prepare(){
     if(arena)return
-    loading??=import('./duel.js').then(m=>Promise.all(['frostwerk','momiji','sirocco','nordkai'].map(map=>m.createArena(sound,map,hands))))
+    loading??=import('./duel.js').then(m=>Promise.all(['frostwerk','momiji','sirocco','nordkai','pelagos'].map(map=>m.createArena(sound,map,hands))))
     try{
       for(const level of await loading)arenas[level.map]=level
       arena=arenas.frostwerk
@@ -663,6 +663,7 @@ function inLab({x,y,z}){
   return Math.abs(Math.abs(x)-11)<2.5&&Math.abs(z-Math.sign(x)*2)<4&&y<4.6
 }
 function surfaceAt(p){
+  if(world.map==='pelagos')return 'metal'
   if(world===solo||world.map!=='frostwerk')return 'stone'
   return inLab(p)||p.y>.1?'metal':'snow'
 }
@@ -671,7 +672,7 @@ function animate(dt,drawFrame){
   const emoteTime=danceTime()
   time+=dt
   const live=world===solo||party.live
-  const indoor=world===solo?player.position.z<-28:world.map==='frostwerk'&&inLab(player.position)
+  const indoor=world===solo?player.position.z<-28:world.map==='pelagos'||world.map==='frostwerk'&&inLab(player.position)
   sound.environment({zone:world===solo||world.map==='sirocco'||world.map==='nordkai'?'coast':world.map==='momiji'?'mountain':'arctic',active,indoor,yaw,response:roomResponse(indoor)})
   duelCues(party.state, active && !document.hidden, performance.now())
   player.knife=!!catalog[loadout.index].melee

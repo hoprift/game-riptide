@@ -3,10 +3,12 @@ import {createFrostwerk} from './frostwerk.js'
 import {createMomiji} from './momiji.js'
 import {createSirocco} from './sirocco.js'
 import {createNordkai} from './nordkai.js'
+import {createPelagos} from './pelagos.js'
 
 export const arenas=new Map([
   ['frostwerk',createFrostwerk],
   ['momiji',createMomiji],
   ['sirocco',createSirocco],
-  ['nordkai',createNordkai]
+  ['nordkai',createNordkai],
+  ['pelagos',createPelagos]
 ])

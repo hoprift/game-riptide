@@ -186,6 +186,19 @@
         "revision": 4
       },
       "pack": "public/worlds/hafen"
+    },
+    {
+      "id": "pelagos",
+      "name": "Pelagos",
+      "status": "migrated",
+      "world": {
+        "id": "sh-pelagos",
+        "revision": 4
+      },
+      "pack": "public/worlds/pelagos",
+      "modules": [
+        "pelagos.js"
+      ]
     }
   ],
   "qualityProfiles": {
@@ -242,6 +255,13 @@
       "category": "dynamic-object",
       "target": "marker:lift-track",
       "reason": "The lift moves along its track. The lift is the Forma prop lift; axis, amplitude, speed and phase come from the waypoint marker lift-track."
+    },
+    {
+      "id": "pelagos-tide",
+      "map": "pelagos",
+      "category": "dynamic-effect",
+      "target": "marker:tide",
+      "reason": "The tide marker drives fin movement and drifting schools on dynamic Forma meshes, refracted light on station materials and a water gradient on the exported background."
     }
   ],
   "compliance": {

@@ -207,11 +207,8 @@ impl Room {
         }
         let mut used = [0, 0];
         if self.round == 0 && self.mode != Mode::Teams && self.choice == "random" {
-            self.map = if rand::random() {
-                "momiji"
-            } else {
-                "frostwerk"
-            };
+            let maps = ["momiji", "frostwerk", "pelagos"];
+            self.map = maps[rand::random_range(0..maps.len())];
         }
         self.round += 1;
         let n = self.players.len();
@@ -511,6 +508,7 @@ impl Room {
                         (true, Some("nordkai")) => "nordkai",
                         (false, Some("frostwerk")) => "frostwerk",
                         (false, Some("momiji")) => "momiji",
+                        (false, Some("pelagos")) => "pelagos",
                         (false, Some("random")) => "random",
                         _ => return Err("Karte für diesen Modus nicht verfügbar."),
                     };

@@ -59,7 +59,7 @@ try{
   await p.click('#party-ready')
   await p.click('#party-start')
   await p.waitForSelector('#duel-hud:visible')
-  assert.ok(['momiji','frostwerk'].includes(latest.map))
+  assert.ok(['momiji','frostwerk','pelagos'].includes(latest.map))
   assert.equal(latest.choice,'random')
   const chosen=latest.map
   assert.ok((await p.textContent('#pause-map')).startsWith(chosen.toUpperCase()))
