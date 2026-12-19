@@ -104,7 +104,7 @@
 #rt-settings .st-colors button {width:23px;height:23px;border-radius:50%;padding:0}
 #rt-settings .st-colors [aria-pressed=true] {outline:2px solid white;outline-offset:3px}
 #rt-settings input[type=color] {height:29px;width:36px;border:none;background:none}
-#rt-settings .st-looks {display:grid;grid-template-columns:16% 1fr 1fr;gap:10px;align-items:center;margin-bottom:14px}
+#rt-settings .st-looks {display:grid;grid-template-columns:16% repeat(3,minmax(0,1fr));gap:10px;align-items:center;margin-bottom:14px}
 #rt-settings .st-looks button {position:relative;padding:6px 0 10px;border:1px solid var(--ui-line);background:#112a3e}
 #rt-settings .st-looks button:hover {border-color:var(--accent)}
 #rt-settings .st-looks button span:before {display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);content:'';margin-right:7px}
@@ -125,5 +125,7 @@
   #rt-settings input[type=range] {width:30%}
   #rt-settings .st-colors button {width:19px;height:19px}
   #rt-settings .st-bottom button {font-size:13px;padding:0 7px;min-height:40px}
-  #rt-settings .st-looks {font-size:13px}
+  #rt-settings .st-looks {grid-template-columns:repeat(3,minmax(0,1fr));font-size:12px;gap:5px}
+  #rt-settings .st-looks>span {grid-column:1/-1}
+  #rt-settings .st-looks button span:before {display:none}
 }

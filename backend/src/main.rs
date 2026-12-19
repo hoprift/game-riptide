@@ -274,8 +274,10 @@ impl Room {
             return Ok(());
         }
         if kind == "emote" {
-            if self.phase == "lobby" && self.players.len() == 2 && v["on"].is_boolean() {
-                self.players[1 - i].send(&json!({"type":"emote","on":v["on"]}));
+            if self.phase == "lobby" && self.players.len() == 2 && v["on"].is_boolean()
+                && valid_emote(v)
+            {
+                self.players[1 - i].send(&json!({"type":"emote","on":v["on"],"emoteId":v["emoteId"].as_u64().unwrap_or(0)}));
             }
             return Ok(());
         }
@@ -554,6 +556,10 @@ impl Room {
         Ok(())
     }
 }
+fn valid_emote(v: &Value) -> bool {
+    v.get("emoteId").is_none_or(|id| id.as_u64().is_some_and(|id| id <= 4))
+}
+
 fn valid_pose(v: &Value, min_z: f64) -> bool {
     v["z"]
         .as_f64()
@@ -564,6 +570,8 @@ fn valid_pose(v: &Value, min_z: f64) -> bool {
         && ["grounded", "slide", "silent", "sneak", "refill"]
             .iter()
             .all(|k| v.get(*k).is_none_or(Value::is_boolean))
+        && valid_emote(v)
+        && v.get("variant").is_none_or(|id| id.as_u64().is_some_and(|id| id <= 2))
         && v.get("emoteTime")
             .is_none_or(|v| v.is_null() || v.as_f64().is_some_and(|n| (0.0..=8.).contains(&n)))
         && v.get("miss").is_none_or(|a| {
@@ -617,7 +625,7 @@ fn request_in(
     match v["type"].as_str() {
         Some("ping") => {
             let _ = tx.try_send(
-                json!({"type":"pong","at":v["at"],"controls":1,"packedInputs":true}).to_string(),
+                json!({"type":"pong","at":v["at"],"controls":1,"packedInputs":true,"cosmetics":true}).to_string(),
             );
         }
         Some("leave") => {

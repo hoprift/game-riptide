@@ -42,9 +42,9 @@ export function bindBolt(root,id,firstPerson){
       const threshold=(id===6||id===10) ? .65 : (id===1||id===2) ? .44 : .2
       cycle=smooth(fire,threshold,.96)
     }
-    if(reload)cycle=reloadEmpty?closeMotion*(holdOpen?1:smooth(reload,close-.17,close-.072)):0
+    if(reload)cycle=reloadEmpty?closeMotion*(holdOpen?1:smooth(reload,close-.14,close-.065)):0
     else if(holdOpen&&ammo===0)cycle=1
     bolt.position.z=bolt.userData.stroke*cycle
-    if(id===3)bolt.children[0].rotation.z=.76*(reload?cycle:smooth(age,.07,.15)*(1-smooth(age,.55,.64)))
+    if(id===3)bolt.children[0].rotation.z=-.76*(reload?cycle:smooth(age,.07,.15)*(1-smooth(age,.55,.64)))||0
   }
 }

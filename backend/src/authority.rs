@@ -310,6 +310,8 @@ impl Authority {
                             | "strafe"
                             | "forward"
                             | "emoteTime"
+                            | "emoteId"
+                            | "variant"
                             | "miss"
                     )
                 })

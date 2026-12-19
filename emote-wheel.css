@@ -1,0 +1,22 @@
+#emote-wheel:not([hidden]){
+  position:fixed;inset:0;display:grid;place-items:center;z-index:12;
+  background:radial-gradient(circle,#02142355,transparent 70%);pointer-events:auto;
+  color:var(--ui-text);user-select:none;cursor:default;
+}
+#emote-wheel svg{
+  width:min(448px,95vw,92vh);aspect-ratio:1;overflow:visible;
+  filter:drop-shadow(0 6px 16px #01132180);text-anchor:middle;
+}
+#emote-wheel text{font:var(--ui-action);fill:currentColor;font-size:16px}
+#emote-wheel .ew-item>path{fill:#071c2eed;stroke:#ffffff26;stroke-width:1}
+#emote-wheel .ew-selected{color:var(--ui-ink)}
+#emote-wheel .ew-selected>path{fill:var(--ui-mint);stroke:#cefff5}
+#emote-wheel .ew-title{font:var(--ui-display);font-size:21px}
+#emote-wheel .ew-key{font:700 13px var(--ui-font);color:var(--ui-muted)}
+#emote-wheel .ew-dot{fill:var(--ui-orange);stroke:var(--ui-ink);stroke-width:2}
+#emote-wheel span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:no-preference){
+  #emote-wheel:not([hidden]) svg{animation:wheel-in .12s ease-out}
+  #emote-wheel .ew-item>path{transition:fill .075s}
+  @keyframes wheel-in{from{opacity:0;scale:.92}}
+}

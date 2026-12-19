@@ -92,13 +92,15 @@ export async function createArena(sound,map='frostwerk',sourceHands){
     function render(pose,dt,time,hide=false){
       bot.root.visible=!!pose&&!hide
       if(!bot.root.visible)return
-      if(!models.has(pose.index)){
-        const model=createWeapon(pose.index,false,0)
-        models.set(pose.index,model)
+      const variant=pose.variant??0
+      const key=pose.index*3+variant
+      if(!models.has(key)){
+        const model=createWeapon(pose.index,false,variant)
+        models.set(key,model)
       }
-      if(weapon!==models.get(pose.index)){
+      if(weapon!==models.get(key)){
         weapon?.root.removeFromParent()
-        weapon=models.get(pose.index)
+        weapon=models.get(key)
         bot.socket.add(weapon.root)
         weapon.root.visible=true
       }
@@ -178,8 +180,10 @@ export async function createArena(sound,map='frostwerk',sourceHands){
     camera.rotation.set(pitch,yaw,0,'YXZ')
     camera.fov=74-(index===3?45:index===7?40:index===8?10:20)*aim
     camera.updateProjectionMatrix()
-    if(!firstPerson.has(index))firstPerson.set(index,createWeapon(index,true,0))
-    const model=firstPerson.get(index)
+    const variant=pov.variant??0
+    const key=index*3+variant
+    if(!firstPerson.has(key))firstPerson.set(key,createWeapon(index,true,variant))
+    const model=firstPerson.get(key)
     if(held!==model){
       held?.root.removeFromParent()
       held=model

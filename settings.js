@@ -1,5 +1,6 @@
 import {gameSettings} from './hoprift-session.js'
 import {hotkeys,inputCode,keyLabel as labelFor} from './vendor/hoprift-sdk/game.js'
+import {palettes,skinNames} from './variants.js'
 import './settings.css'
 
 const groups = {
@@ -13,10 +14,10 @@ const groups = {
     WheelUp:'Vorherige Waffe', WheelDown:'Nächste Waffe',
     Digit1:'Slot 1', Digit2:'Slot 2', Digit3:'Slot 3 · Bayonet', KeyB:'Kaufmenü'
   },
-  Allgemein:{Tab:'Spielerliste', KeyV:'Perspektive', KeyT:'Emote', KeyM:'Ton umschalten'}
+  Allgemein:{Tab:'Spielerliste', KeyV:'Perspektive', KeyT:'Emote-Rad (halten)', KeyM:'Ton umschalten'}
 }
 const codes = Object.values(groups).flatMap(Object.keys)
-const held = new Set(['Tab','KeyW','KeyS','KeyA','KeyD','ShiftLeft','KeyC','KeyG','KeyQ','KeyE','Mouse2','Space'])
+const held = new Set(['Tab','KeyW','KeyS','KeyA','KeyD','ShiftLeft','KeyC','KeyG','KeyQ','KeyE','KeyT','Mouse2','Space'])
 const labels = {
   ShiftLeft:'Shift',ShiftRight:'Shift R',ControlLeft:'Strg',ControlRight:'Strg R',Space:'Leertaste',
   AltLeft:'Alt',AltRight:'Alt Gr',CapsLock:'Feststell',Backspace:'Zurück',Enter:'Enter',
@@ -57,6 +58,7 @@ const ranges={
   gap:[0,20,1,'Abstand'],length:[1,25,1,'Länge'],thickness:[1,8,1,'Stärke']
 }
 const keys=hotkeys(defaults.bindings,{held:[...held],fallback:['KeyH','KeyP','KeyI','KeyL','Digit3']})
+function validVariant(n,slot){return n===0||n===2||(n===1&&slot!==5)}
 function load(){
   const sliderRule=name=>({default:defaults[name],min:ranges[name][0],max:ranges[name][1]})
   const percent=(name,shared)=>({...sliderRule(name),shared,encode:v=>Math.round(v*100),decode:v=>v/100})
@@ -74,7 +76,7 @@ function load(){
     crosshair:{crosshair:{default:defaults.crosshair,validate:v=>!!v&&typeof v==='object'&&
       /^#[a-f0-9]{6}$/i.test(v.color)&&typeof v.dot==='boolean'&&typeof v.outline==='boolean'&&
       ['gap','length','thickness'].every(k=>Number.isFinite(v[k])&&v[k]>=ranges[k][0]&&v[k]<=ranges[k][1])}},
-    looks:{variants:{default:defaults.variants,validate:v=>Array.isArray(v)&&v.length===defaults.variants.length&&v.every(n=>n===0||n===1)}},
+    looks:{variants:{default:defaults.variants,validate:v=>Array.isArray(v)&&v.length===defaults.variants.length&&v.every(validVariant)}},
     audio:{
       volMusic:percent('volMusic','music'),volWorld:percent('volWorld','world'),
       volSelf:sliderRule('volSelf'),volOpponent:sliderRule('volOpponent'),
@@ -89,7 +91,7 @@ function load(){
       if(typeof v==='boolean'||(k==='color'&&/^#[a-f0-9]{6}$/i.test(v))||
         (ranges[k]&&v>=ranges[k][0]&&v<=ranges[k][1]))crosshair[k]=v
     }
-    const variants=defaults.variants.map((v,i)=>[0,1].includes(s.variants?.[i])?s.variants[i]:v)
+    const variants=defaults.variants.map((v,i)=>validVariant(s.variants?.[i],i)?s.variants[i]:v)
     return {...s,variants,crosshair,bindings:keys.restore(s.bindings)}
   }})
 }
@@ -126,7 +128,7 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
     ['SCAR','#b19d7f','Glacier','#b4bdc1'],
     ['Sniper','#687869','Eclipse','#656176'],
     ['Pump','#945f4a','Jungle','#858a62'],
-    null,
+    ['Bayonet','#b1bec8'],
     ['Vector','#647382','Jungle','#858a62'],
     ['MK14','#b29a73','Forest','#687869'],
     ['Dual Pistols','#b19d7f','Steel','#909aa2'],
@@ -193,13 +195,14 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
       </section>
       <section>
         ${styles.map((style,slot)=>{
-          if(!style)return ''
           const [name,color,look,accent]=style
+          const finishes=['Original',look,skinNames[slot]]
+          const swatches=[color,accent,'#'+palettes[slot][2].toString(16).padStart(6,'0')]
           return `
           <div class="st-looks">
             <span>${name}</span>
-            ${['Original',look].map((label,variant)=>`
-              <button data-slot="${slot}" data-variant="${variant}" style="--accent:${variant?accent:color}" aria-label="${name} ${label}">
+            ${finishes.map((label,variant)=>!label?'':`
+              <button data-slot="${slot}" data-variant="${variant}" style="--accent:${swatches[variant]}" aria-label="${name} ${label}">
                 <img src="/live/look-${slot}-${variant}.png" alt="">
                 <span>${label}</span>
               </button>`).join('')}

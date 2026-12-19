@@ -5,6 +5,16 @@ import {catalog} from './gameplay.js'
 // on the sender's timeline a little over one network frame behind the newest.
 const channels=['crouch','x','y','z','pitch','speed','aim','forward','strafe','vertical','land']
 const rounded=[...channels,'yaw','reload','mantle','fire']
+// Kern packs only the original 23 pose fields. Extend the tuple only when
+// the peer advertised support. Plain JSON poses already carry both fields.
+export function encodeMotion(link,data,cosmetics){
+  const encoded=link.encode(data)
+  if(!cosmetics||data.type!=='pose'||encoded[0]!=='[')return encoded
+  const emote=data.emoteTime==null?0:data.emoteId??0
+  if(!emote&&!data.variant)return encoded
+  return encoded.slice(0,-1)+','+emote+','+(data.variant??0)+']'
+}
+
 export function createMotionBuffer(){
   const clock=playbackClock(55,4)
   const frames=[],pool=Array.from({length:10},()=>({}))
@@ -38,6 +48,8 @@ export function createMotionBuffer(){
     frame.slide=!!data.slide;frame.sneak=!!data.sneak;frame.grounded=data.grounded!==false;frame.silent=!!data.silent
     for(const key of rounded)frame[key]=Number.isFinite(data[key])?data[key]:0
     frame.draw=Number.isFinite(data.draw)?Math.max(0,Math.min(1,data.draw)):1
+    frame.variant=Number.isInteger(data.variant)&&data.variant>=0&&data.variant<=2?data.variant:0
+    frame.emoteId=Number.isInteger(data.emoteId)&&data.emoteId>=0&&data.emoteId<=4?data.emoteId:0
     frame.emoteTime=Number.isFinite(data.emoteTime)&&data.emoteTime>=0&&data.emoteTime<8?data.emoteTime:undefined
     if(frames.length){
       const delta=frame.yaw-last.yaw
@@ -89,6 +101,7 @@ export function createPoseSender(){
     if(local.fire===1||local.index!==sent?.index)pendingMiss=local.miss
     const elapsed=now-last
     const edge=!sent||pendingMiss||(local.emoteTime!=null)!==(sent.emoteTime!=null)||local.fire===1||local.steps!==sent.steps||
+      local.variant!==sent.variant||(local.emoteTime!=null&&(local.emoteId!==sent.emoteId||local.emoteTime<sent.emoteTime))||
       local.index!==sent.index||local.grounded!==sent.grounded||local.silent!==sent.silent
     const due=publish.due?.()
     if(!due&&elapsed<(edge?12:50))return

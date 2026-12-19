@@ -55,12 +55,12 @@ function famas(root,olive=palettes[10][0]){
 function magnum(root,wood=palettes[11][0]){
   const {block,profile,tube}=parts(root)
   profile(ink,8,[[-4,7],[1,-10],[10,-10],[6,2],[7,10]])
-  profile(wood,8.6,[[-2,2],[2,-9],[9,-9],[5,2]])
-  profile(steel,7,[[-36,12],[-36,7],[-32,5],[-14,5],[-14,12]])
+  profile(wood,8.6,[[-2,2],[2,-9],[9,-9],[5,2]]).name='magnumGrip'
+  profile(steel,7,[[-36,12],[-36,7],[-32,5],[-14,5],[-14,12]]).name='barrelShroud'
   block(ink,-25,12.5,23,1.5,4)
   block(ink,-34,14,3,3,2)
   tube(ink,-36,9.5,1.65,.3)
-  profile(rubber,8,[[-17,13],[-17,4],[-14,2],[4,2],[7,8],[4,13]])
+  profile(rubber,8,[[-17,13],[-17,4],[-14,2],[4,2],[7,8],[4,13]]).name='magnumFrame'
   block(ink,-4,13.4,16,2,6)
   block(ink,2,15,4,2,6)
   const hammer=block(steel,7,11,3,6,3)
@@ -110,17 +110,17 @@ export {famas,magnum,double}
 
 const metal=new T.MeshStandardMaterial({vertexColors:true,metalness:.32,roughness:.36})
 const hardware=new Map()
-// Port location in receiver space, carrier stroke and charging handle side.
+// Receiver half-width, height, longitudinal position, stroke and handle presence.
 // Keep the handle separate from the stationary rail and optic.
 const receivers={
-  1:[5.3,10,-10,8.2,1], 2:[6.9,10,-12,7,-1], 3:[5.3,11,-8,10,1],
-  4:[7.3,10,-11,9,0], 6:[5.5,10,-10,5.5,0], 7:[5.5,11,-9,8,1],
-  10:[5.5,8,11,6,0]
+  1:[5.3,10,-10,8.2,true], 2:[6.9,10,-12,7,true], 3:[5.3,11,-8,10,true],
+  4:[7.3,10,-11,9,false], 6:[5.5,10,-10,5.5,false], 7:[5.5,11,-9,8,true],
+  10:[5.5,8,11,6,false]
 }
 
 function assembly(id){
   if(hardware.has(id))return hardware.get(id)
-  const [x,y,z,stroke,side]=receivers[id]
+  const [x,y,z,stroke,hasHandle]=receivers[id]
   function piece(color,cx,cy,cz,w,h,d){
     const geometry=new RoundedBoxGeometry(w,h,d,1,.22)
     geometry.translate(cx,cy,cz)
@@ -129,7 +129,8 @@ function assembly(id){
     for(let i=0;i<colors.length;i+=3)rgb.toArray(colors,i)
     return geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
   }
-  const cheek=side||1
+  // The left face is visible from the shoulder camera. Ejection stays on the right.
+  const cheek=-1
   const channel=mergeGeometries([
     piece(0x10151c,cheek*(x+.08),y,z+stroke/2,.56,4.2,stroke+9),
     piece(0x414955,cheek*(x+.32),y-2,z+stroke/2,.52,.52,stroke+9.4)
@@ -139,13 +140,13 @@ function assembly(id){
     piece(0x4c5560,cheek*(x+.86),y+.38,z-1.6,.24,1.3,2.7)
   ]
   const handle=[]
-  if(side){
+  if(hasHandle){
     const sniper=id===3
-    handle.push(piece(0x677381,side*(x+2.35),y,z+2,4,1.35,1.5))
-    handle.push(piece(0x242832,side*(x+4.4),y,z+2,2.2,sniper?4:2.2,sniper?3.5:2.7))
+    handle.push(piece(0x677381,cheek*(x+2.35),y,z+2,4,1.35,1.5))
+    handle.push(piece(0x242832,cheek*(x+4.4),y,z+2,2.2,sniper?4:2.2,sniper?3.5:2.7))
   }
   const lever=id===3?mergeGeometries(handle):null
-  if(lever)lever.translate(-6,-11,6)
+  if(lever)lever.translate(6,-11,6)
   const result={channel,lever,carrier:mergeGeometries(lever?moving:moving.concat(handle))}
   hardware.set(id,result)
   return result
@@ -159,10 +160,12 @@ export function attachBolt(root,id){
   if(lever){
     const handle=new T.Mesh(lever,metal)
     handle.name='boltHandle'
-    handle.position.set(6,11,-6)
+    handle.position.set(-6,11,-6)
     bolt.add(handle)
   }
   root.add(slot,bolt)
-  bolt.userData.stroke=receivers[id][3]
+  const [x,y,z,stroke,hasHandle]=receivers[id]
+  bolt.userData.stroke=stroke
+  if(hasHandle)bolt.userData.grip=new T.Vector3(-x-4.4,y,z+2)
   return bolt
 }

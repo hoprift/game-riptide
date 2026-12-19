@@ -615,3 +615,24 @@ fn team_maps_are_exclusive_and_restore_previous_selection() {
     r.handle(&code, "a", &mode("2v2"), now).unwrap();
     assert_eq!(r.map, "nordkai");
 }
+
+#[test]
+fn lobby_emotes_relay_valid_ids_and_support_legacy_dance() {
+    let (mut rooms, code, mut rx) = pair();
+    let room = rooms.get_mut(&code).unwrap();
+    while rx.try_recv().is_ok() {}
+    for (on, id) in [(true, Some(4)), (false, None), (true, None), (true, Some(5))] {
+        let mut message = json!({"type":"emote","on":on});
+        if let Some(value) = id {
+            message["emoteId"] = json!(value);
+        }
+        room.handle(&code, "a", &message, Instant::now()).unwrap();
+        if id == Some(5) {
+            assert!(rx.try_recv().is_err());
+        } else {
+            let frame: Value = serde_json::from_str(&rx.try_recv().unwrap()).unwrap();
+            assert_eq!(frame["emoteId"], id.unwrap_or(0));
+            assert_eq!(frame["on"], on);
+        }
+    }
+}

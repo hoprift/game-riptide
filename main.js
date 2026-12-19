@@ -22,7 +22,9 @@ import {createScoreboard} from './scoreboard.js'
 import {frameBudget,framePacer,detailScale} from '@kern/runtime'
 import {viewModels} from './view-models.js'
 import {createGraphics} from './graphics.js'
-import {createSettings} from './settings.js'
+import {createSettings,keyLabel} from './settings.js'
+import {createEmoteWheel} from './emote-wheel.js'
+import './emote-wheel.css'
 import {createEquipment} from './equipment.js'
 import {createBurst,catalog,damageAt,createRecoil,createLoadout,scatter,spreadAngle,nearMiss} from './gameplay.js'
 
@@ -105,9 +107,11 @@ const loadout=createLoadout((name,index)=>{
   sound.play(name,index,loadout.reloadSeconds,loadout.ammo)
 })
 let active=false,started=false,third=false,muted=false,requested=false
-let danceStart=null
+const wheel=createEmoteWheel()
+let danceStart=null,emoteId=0,wheelStart=0
 let inspectStart=null
-function stopDance(){
+function stopDance(cancelWheel=true){
+  if(cancelWheel)wheel.cancel()
   danceStart=null
   document.body.classList.remove('emoting')
 }
@@ -115,7 +119,7 @@ function danceTime(){
   if(danceStart===null)return
   const elapsed=(performance.now()-danceStart)/1000
   if(elapsed<8)return elapsed
-  stopDance()
+  stopDance(false)
 }
 let yaw=0,pitch=0,aim=0,kills=0,time=0,fire=0,cooldown=0
 const cameraFeel=createCameraFeel(),peek=createQuickPeek()
@@ -144,13 +148,47 @@ const settings=createSettings(configure,()=>{
   const trigger=started?options:document.querySelector('#options')
   trigger.focus()
 })
-const lobby=createLobby(renderer,resumeGame,()=>settings.open(),toggleLobbyDance)
-function toggleLobbyDance(){
-  if(danceStart===null){
-    danceStart=performance.now()
-    document.body.classList.add('emoting')
-  }else stopDance()
-  party.emote(danceStart!==null)
+const lobby=createLobby(renderer,resumeGame,()=>settings.open(),toggleDance)
+const emoteButton=document.querySelector('#emote')
+let buttonTimer
+emoteButton.addEventListener('pointerdown',event=>{
+  if(event.button!==0||!canEmote()||wheel.active)return
+  // A click remains a dance shortcut. Holding opens the same wheel as T.
+  const pointer=event.pointerId
+  emoteButton.setPointerCapture(pointer)
+  buttonTimer=setTimeout(()=>{
+    if(emoteButton.hasPointerCapture(pointer)&&canEmote())wheel.open('Maus')
+  },190)
+})
+emoteButton.addEventListener('lostpointercapture',()=>clearTimeout(buttonTimer))
+emoteButton.addEventListener('pointercancel',()=>wheel.cancel())
+emoteButton.addEventListener('pointerup',event=>{
+  if(!wheel.active||!emoteButton.hasPointerCapture(event.pointerId))return
+  const id=wheel.release()
+  if(id!==null)chooseEmote(id)
+  const suppress=e=>e.stopImmediatePropagation()
+  emoteButton.addEventListener('click',suppress,{capture:true,once:true})
+  setTimeout(()=>emoteButton.removeEventListener('click',suppress,true),0)
+})
+function canEmote(){
+  return !settings.isOpen&&!equipment.open&&!document.querySelector('dialog[open]')&&
+    (!started||(active&&(world===solo||party.live)&&player.grounded&&!player.slide&&
+      !player.mantle&&!loadout.reload&&!keys.size&&!requested))
+}
+function chooseEmote(id){
+  if(!canEmote())return
+  inspectStart=null
+  emoteId=id
+  danceStart=performance.now()
+  document.body.classList.add('emoting')
+  if(!started)party.emote(true,id)
+}
+function toggleDance(){
+  if(danceStart===null)chooseEmote(0)
+  else{
+    stopDance()
+    if(!started)party.emote(false,emoteId)
+  }
 }
 function unlockLobby(){
   if(!started){sound.unlock();sound.lobbyMusic(true)}
@@ -385,7 +423,7 @@ function pauseGame(){
   setPlaying(false)
   if(document.pointerLockElement===canvas)document.exitPointerLock()
 }
-addEventListener('blur',()=>{if(active)pauseGame()})
+addEventListener('blur',()=>{clearTimeout(buttonTimer);wheel.cancel();if(active)pauseGame()})
 function input(code,down,e){
   if(code==='Escape'&&!down&&recaptureOnEscapeUp){
     recaptureOnEscapeUp=false
@@ -398,6 +436,21 @@ function input(code,down,e){
     return
   }
   const action=settings.action(code)
+  if(wheel.active){
+    if(action==='KeyT'){
+      e.preventDefault()
+      if(!down){
+        const id=wheel.release()
+        if(id!==null)chooseEmote(id)
+        else if(performance.now()-wheelStart<190)toggleDance()
+      }
+      return
+    }
+    if(down){
+      wheel.cancel()
+      if(code==='Escape'){e.preventDefault();return}
+    }
+  }
   if(action==='Tab'&&started&&active&&!settings.isOpen&&!equipment.open&&!(world!==solo&&arena.watching&&code==='Space')){
     e.preventDefault()
     if(!e.repeat)scoreboard.show(down)
@@ -426,16 +479,11 @@ function input(code,down,e){
     else if(!start.hidden)resumeGame()
     return
   }
-  if(action==='KeyT'&&down&&!e.repeat&&!settings.isOpen&&!document.querySelector('dialog[open]')&&
-      !e.target.closest?.('input,textarea,[contenteditable=true]')&&(!started||active)){
-    if(!started)toggleLobbyDance()
-    else if(danceStart!==null)stopDance()
-    else if((world===solo||party.live)&&player.grounded&&!player.slide&&!player.mantle&&
-      !loadout.reload&&!keys.size&&!requested){
-      inspectStart=null
-      danceStart=performance.now()
-      document.body.classList.add('emoting')
-    }
+  if(action==='KeyT'&&down&&!e.repeat&&canEmote()&&
+    !e.target.closest?.('input,textarea,[contenteditable=true]')){
+    e.preventDefault()
+    wheelStart=performance.now()
+    wheel.open(keyLabel(code))
     return
   }
   if(equipment.open){
@@ -494,6 +542,7 @@ addEventListener('wheel',e=>{
   input(code,false,e)
 },{passive:false})
 addEventListener('pointermove',e=>{
+  if(wheel.active){wheel.move(e);return}
   if(!active||(world!==solo&&arena.watching)||document.pointerLockElement!==canvas||e.pointerType!=='mouse'||party.state?.phase==='break')return
   const {x,y}=lookDelta(e)
   const sensitivity=.002*settings.value.sensitivity*(1-.38*aim)
@@ -678,6 +727,7 @@ function animate(dt,drawFrame){
   if(live&&active&&!mantle&&draw===1&&!reload&&(requested||automatic||volley.pending)&&(cooldown<=0||empty))miss=shoot(angle)
   requested=false
   motion.index=index
+  motion.emoteId=emoteId;motion.variant=settings.value.variants[index]??0
   motion.emoteTime=emoteTime;motion.draw=draw;motion.speed=speed;motion.fire=fire
   motion.ammo=loadout.ammo;motion.reloadEmpty=loadout.reloadEmpty
   motion.aim=aim;motion.reload=reload;motion.slide=slide;motion.sneak=sneak
@@ -747,7 +797,7 @@ renderer.setAnimationLoop(now=>{
   }
   const dt=Math.min(.05,Math.max(0,(now-last)/1000))
   if(!started){
-    if(!settings.isOpen||redraw)lobby.render(dt,danceTime())
+    if(!settings.isOpen||redraw)lobby.render(dt,danceTime(),emoteId)
     redraw=false
   }else if(active||equipment.open||redraw||world!==solo){
     if(!active)budget.reset()

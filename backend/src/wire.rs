@@ -31,12 +31,15 @@ pub fn expand(packet: Value) -> Option<Value> {
     let Value::Array(values) = packet else {
         return Some(packet);
     };
-    if values.len() != FIELDS.len() + 1 || (values[0] != "p1" && values[0] != "p2") {
+    // Keep the original tuple for default cosmetics and older clients.
+    let cosmetics = values.len() == FIELDS.len() + 3;
+    if (!cosmetics && values.len() != FIELDS.len() + 1) || (values[0] != "p1" && values[0] != "p2") {
         return None;
     }
     let packed = values[0] == "p2";
     let mut pose = json!({"type":"pose"});
-    for (field, value) in FIELDS.into_iter().zip(values.into_iter().skip(1)) {
+    let fields = FIELDS.into_iter().chain(["emoteId", "variant"]);
+    for (field, value) in fields.zip(values.into_iter().skip(1)) {
         if !value.is_null() {
             pose[field] = value;
         }
@@ -153,5 +156,30 @@ fn packed_steps_are_local_bounded_and_lossless() {
         Value::Array(vec![json!([0.01, 0, 0, 0]); 25]),
     ] {
         assert!(unpack(&bad).is_none());
+    }
+}
+
+#[test]
+fn compact_cosmetics_preserve_controls_and_validate_ranges() {
+    for version in ["p1", "p2"] {
+        let mut packet = vec![Value::Null; 26];
+        packet[0] = json!(version);
+        for n in 5..=9 {
+            packet[n] = json!(0);
+        }
+        packet[10] = json!([]);
+        packet[21] = json!(0.2);
+        packet[24] = json!(4);
+        packet[25] = json!(2);
+        let mut pose = expand(Value::Array(packet)).unwrap();
+        assert_eq!(pose["emoteId"], 4);
+        assert_eq!(pose["variant"], 2);
+        assert_eq!(pose["emoteTime"], 0.2);
+        assert!(super::valid_pose(&pose, -21.));
+        pose["variant"] = json!(3);
+        assert!(!super::valid_pose(&pose, -21.));
+        pose["variant"] = json!(0);
+        pose["emoteId"] = json!(-1);
+        assert!(!super::valid_pose(&pose, -21.));
     }
 }

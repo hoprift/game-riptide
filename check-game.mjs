@@ -50,7 +50,9 @@ try{
   await click('[data-slot="0"][data-variant="0"]')
 
   await snap('12-Looks')
-  assert.equal(await page.locator('.st-looks img').evaluateAll(imgs=>imgs.filter(img=>img.naturalWidth>0).length),10)
+  await page.locator('.st-looks img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())))
+  assert.equal(await page.locator('.st-looks img').count(),38)
+  assert.equal(await page.locator('.st-looks [data-variant="2"]').count(),13)
   await click('[data-done]')
   assert.equal(await page.locator('#gear').count(),0)
   await click('#play')

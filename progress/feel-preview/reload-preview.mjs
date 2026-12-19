@@ -52,7 +52,7 @@ try{
   })
   const frames=[]
   for(let f=0;f<58;f++)frames.push(Buffer.from(await page.evaluate(f=>frame(f),f),'base64'))
-  writeFileSync('progress/feel-preview/reload.jpg',frames[39])
-  const result=spawnSync(process.env.LOCALAPPDATA+'/ms-playwright/ffmpeg-1013/ffmpeg-win64.exe',['-y','-loglevel','error','-f','image2pipe','-framerate','25','-c:v','mjpeg','-i','pipe:0','-c:v','libvpx-vp9','-pix_fmt','yuv420p','-deadline','realtime','-cpu-used','6','-b:v','3M','progress/feel-preview/reload.webm'],{input:Buffer.concat(frames),windowsHide:true})
+  writeFileSync('progress/feel-preview/reload.jpg',frames[37])
+  const result=spawnSync(process.env.LOCALAPPDATA+'/ms-playwright/ffmpeg-1013/ffmpeg-win64.exe',['-y','-loglevel','error','-f','image2pipe','-framerate','14','-c:v','mjpeg','-i','pipe:0','-c:v','libvpx-vp9','-pix_fmt','yuv420p','-deadline','realtime','-cpu-used','6','-b:v','3M','progress/feel-preview/charging-handle.webm'],{input:Buffer.concat(frames),windowsHide:true})
   if(result.status)throw Error(result.stderr)
 }finally{await browser.close();await server.close()}

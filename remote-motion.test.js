@@ -92,3 +92,33 @@ test('Frostwerk batches repeated GLBs, plays a remote step once and clears histo
   assert.equal(arena.targets.length,3)
   assert.ok(arena.targets.every(t=>t.bot.root.visible&&!t.wait))
 })
+
+test('emote and weapon cosmetics preserve legacy packets and packed input steps',async()=>{
+  const {networkLink}=await import('@kern/runtime')
+  const {encodeMotion}=await import('./remote-motion.js')
+  const link=networkLink()
+  const packet={type:'pose',...idle,emoteTime:.2,emoteId:4,variant:2,inputs:[[.01,0,0,0,0,0,0,0,0]]}
+  assert.deepEqual(JSON.parse(encodeMotion(link,packet,false)),packet)
+  for(const packed of [false,true]){
+    link.pong(30,1,packed)
+    const legacy=JSON.parse(encodeMotion(link,packet,false))
+    assert.equal(legacy[0],packed?'p2':'p1')
+    assert.equal(legacy.length,24)
+    assert.deepEqual(JSON.parse(encodeMotion(link,packet,true)),[...legacy,4,2])
+    assert.equal(JSON.parse(encodeMotion(link,{...packet,variant:0,emoteId:0},true)).length,24)
+  }
+})
+
+test('stationary players can swap active emotes, restart them and change skins',()=>{
+  const sender=createPoseSender(), motion=createMotionBuffer()
+  const frames=[]
+  for(const [t,emoteId,emoteTime,variant] of [[0,2,.2,0],[20,3,.3,0],[40,3,0,0],[60,3,.02,2]]){
+    sender.update({...idle,emoteId,emoteTime,variant},t,p=>{frames.push(p);motion.push(p,t)})
+  }
+  assert.equal(frames.length,4)
+  assert.equal(motion.sample(119).variant,2)
+  assert.equal(motion.sample(120).emoteId,3)
+  motion.push({...idle,stamp:90,emoteId:12,variant:-1},90)
+  assert.equal(motion.sample(180).emoteId,0)
+  assert.equal(motion.sample(181).variant,0)
+})

@@ -1,6 +1,7 @@
 import {game as session} from './hoprift-session.js'
 import {networkLink,retryDelay} from '@kern/runtime'
 import {createPartyUI} from './party-ui.js'
+import {encodeMotion} from './remote-motion.js'
 import {createPrediction} from './party-prediction.js'
 
 function endpoint(){
@@ -13,6 +14,7 @@ function endpoint(){
 
 export function createParty({stock,prepare,round,syncPlayers,exit,pose,hit,phase,emote,equipment}){
   const link=networkLink()
+  let cosmetics=false
   let socket,state,pinger,timeout,retry,attempt=0,deadline=0,backoff=0,latency=0,lastResponse
   const prediction=createPrediction(),shots=[]
   let refill,stockAfter=0
@@ -43,7 +45,7 @@ export function createParty({stock,prepare,round,syncPlayers,exit,pose,hit,phase
   function transmit(data){
     if(socket?.readyState!==WebSocket.OPEN)return false
     if(data.type==='pose'&&socket.bufferedAmount>2048)return false
-    socket.send(link.encode(data))
+    socket.send(encodeMotion(link,data,cosmetics))
     return true
   }
   function receive(message){
@@ -52,7 +54,7 @@ export function createParty({stock,prepare,round,syncPlayers,exit,pose,hit,phase
         if(state?.phase==='live'&&message.round===state.round&&prediction.reconcile(message)&&
           message.stock&&message.seq>=stockAfter&&!shots.length&&refill===undefined)stock(message.stock)
         break
-      case 'emote':if(state?.phase==='lobby')emote(message.on);break
+      case 'emote':if(state?.phase==='lobby')emote(message.on,message.emoteId??0);break
       case 'state':{
         const previous=state
         clearTimeout(timeout)
@@ -73,6 +75,7 @@ export function createParty({stock,prepare,round,syncPlayers,exit,pose,hit,phase
       case 'pose':if(playing()&&message.round===state.round)pose(message);break
       case 'hit':if(playing()){ui.hit(message,state.you);hit(message,state)}break
       case 'pong':{
+        cosmetics=message.cosmetics===true
         const ms=Math.round(link.pong(performance.now()-message.at,message.controls,message.packedInputs))
         latency=ms
         ui.ping(ms)
@@ -122,6 +125,7 @@ export function createParty({stock,prepare,round,syncPlayers,exit,pose,hit,phase
     },Math.min(retryDelay(backoff++),remaining))
   }
   function connect(data){
+    cosmetics=false
     link.reset()
     let ws
     try{ws=socket=new WebSocket(endpoint())}
@@ -176,7 +180,7 @@ export function createParty({stock,prepare,round,syncPlayers,exit,pose,hit,phase
   return {
     networkStats:link.stats,leave,smooth:prediction.smooth,
     get state(){return state},
-    emote(on){if(state?.phase==='lobby')transmit({type:'emote',on})},
+    emote(on,emoteId=0){if(state?.phase==='lobby')transmit({type:'emote',on,emoteId})},
     get live(){return live()},
     publish,
     predict(player,dt,keys,yaw,event,aim){

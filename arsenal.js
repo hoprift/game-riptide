@@ -7,20 +7,27 @@ import {gear} from './gear.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { palettes } from './variants.js'
+import { palettes,paintUV,finishSkin } from './variants.js'
 
 const ink=0x20232a, rubber=0x343941, steel=0x525a63
 
 function sculpt(id,fps,variant) {
   const batches={shell:[],charge:[],glove:[],sleeve:[],action:[]}
   let layer='shell'
-  const color=palettes[id][variant?1:0]
+  const custom=variant===2, color=palettes[id][custom?2:variant?1:0]
   const short=id===0||id===8||id===9||id===11
   const side=[4.5,5,6.4,5,7,null,5.5,5,4.5,4.5,5.5,6.6,7][id]
   const tip=[-34,-77,-63,-97,-54,null,-46,-88,-30,-25,-52,-36,-54][id]
   function part(g,c,x,y,z,ax=0,ay=0,az=0) {
     if(g.index)g=g.toNonIndexed()
     g.rotateX(ax).rotateY(ay).rotateZ(az).translate(x,y,z)
+    if(custom){
+      const painted=c===color
+      paintUV(g,painted)
+      if(painted)c=0xffffff
+      else if(c===steel)c=palettes[id][4]
+      else if(layer==='charge'&&c===rubber)c=palettes[id][2]
+    }
     const rgb=new T.Color(c)
     const colors=new Float32Array(g.attributes.position.count*3)
     for(let i=0;i<colors.length;i+=3)rgb.toArray(colors,i)
@@ -209,16 +216,17 @@ function sculpt(id,fps,variant) {
 const buildWeapon=bindWeapons(sculpt)
 export const createWeapon=bindGunEffects((index,firstPerson,variant)=>{
   const weapon=buildWeapon(index,firstPerson,variant)
+  if(variant===2)finishSkin(weapon.root,index)
   if(index===5)return weapon
   const poseWeapon=weapon.update
   const updateBolt=bindBolt(weapon.root,index,firstPerson)
   weapon.update=(pose={},inspect=0)=>{
     poseWeapon(pose,inspect)
+    updateBolt(pose)
     if(firstPerson){
       if(inspect>0)applyInspection(weapon.root,index,inspect)
       applyReloadPose(weapon.root,pose,index)
     }
-    updateBolt(pose)
   }
   return weapon
 })

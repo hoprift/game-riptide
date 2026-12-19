@@ -63,7 +63,7 @@ Open settings in the top-right corner of the lobby or press **Esc** during a mat
 - **Controls** lets you rebind actions. Click a binding and press a new key. If the key is already assigned, the two actions swap keys. Press **Esc** to cancel.
 - **Crosshair** shows a live preview as you change the color, thickness, gap, length, center dot and outline.
 - **Audio** has separate levels for your movement, opponent footsteps, shots, lobby music, ambience and feedback sounds.
-- **Looks** lets you switch between the original finish and an alternate style for each model.
+- **Looks** offers three finishes per firearm and two for the bayonet. Your choice is saved locally and appears in multiplayer with the updated party server.
 
 In the party room, the host opens **Loadout** to choose a shared first-person or third-person view and either a fixed set or free selection. A fixed set carries over to rematches without changing either player’s saved loadout. Changing the rules resets player readiness.
 
@@ -82,7 +82,7 @@ In the party room, the host opens **Loadout** to choose a shared first-person or
 | R | Reload |
 | B | Open or close the buy menu |
 | Hold Tab | Show the scoreboard |
-| T | Start or stop an emote, including in the lobby |
+| T | Hold to open the emote wheel, move the mouse and release to perform. Return to the centre to cancel. Tap to dance or stop. |
 | I | Inspect the current model in first person |
 | V | Switch camera views in the Shooting Range |
 | M | Toggle sound |

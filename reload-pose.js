@@ -17,8 +17,24 @@ export function applyReloadPose(root,pose,index){
       const rack=smooth(t,seat,close-.035)*(1-smooth(t,close-.035,close+.03))
       const slam=smooth(t,close-.035,close)*(1-smooth(t,close,1))
       rig.rotation.z-=side*.16*rack
+      // Turn the visible receiver face towards the camera through the pull.
+      if(index===1||index===2||index===3||index===7){
+        rig.rotation.y+=.31*smooth(t,seat-.08,seat+.03)*(1-smooth(t,close,1))
+      }
       rig.rotation.x+=.048*rack-.045*slam
       rig.position.z+=.019*rack-.011*slam
+      // Follow the moving handle with the thumb, then release before closure.
+      const bolt=rig.getObjectByName('boltCarrier')
+      const grip=bolt?.userData.grip
+      if(grip){
+        const grasp=smooth(t,seat-.035,close-.14)*(1-smooth(t,close-.05,close+.065))
+        const lift=index===3?-bolt.getObjectByName('boltHandle').rotation.z:0
+        glove.position.x+=(grip.x+4.6-glove.position.x)*grasp
+        glove.position.y+=(grip.y+3.4*Math.sin(lift)-6.4-glove.position.y)*grasp
+        glove.position.z+=(grip.z+bolt.position.z+36-glove.position.z)*grasp
+        glove.rotation.z+=(-.22-glove.rotation.z)*grasp
+        return
+      }
       // The cylinder and hinge close in their own articulated clips.
       if(index<11){
         glove.position.z+=(index===4?9:index===0||index===9?10:21)*rack

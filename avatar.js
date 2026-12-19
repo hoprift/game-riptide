@@ -1,3 +1,4 @@
+import {bindEmotes} from './emote.js'
 import {gear} from './gear.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -120,6 +121,9 @@ function build(team,lowDetail) {
       pad(gesture,black,-.085,.014,0,.106,.045,.054,.018)
       pad(gesture,main,-.023,.129,0,.049,.026,.056,.008)
       gesture.visible=false
+      const fingers=joint(palm,'fingers')
+      for(let i=0;i<4;i++)pad(fingers,black,(i-1.5)*.026,.091,0,.025,.098-.009*Math.abs(1-i),.052,.01)
+      fingers.visible=false
     }
 
     const thigh=joint(waist,'thigh'+s,s*.101,0,0)
@@ -149,5 +153,5 @@ export function createAvatar(team=0,lowDetail=false) {
   const key=team+':'+lowDetail
   if(!templates.has(key)) templates.set(key,build(team,lowDetail))
   const root=templates.get(key).clone()
-  return bindAvatar(root)
+  return bindEmotes(bindAvatar(root))
 }

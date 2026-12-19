@@ -10,7 +10,7 @@ function controls(onPlay,onSettings){
   el.id='lobby'
   el.innerHTML=`
     <header><h1>RIPTIDE</h1>
-      <button class="ui-button ui-secondary" id="emote" title="Emote" aria-label="Emote" aria-pressed="false">${svg('<circle cx="13" cy="4" r="2"/><path d="m3 8 6 2 6-2 5-5M12 9l-2 6-6 6m6-6 6 1 4 5"/>',22)}<span>Emote</span></button>
+      <button class="ui-button ui-secondary" id="emote" title="Klicken zum Tanzen · Halten für das Emote-Rad" aria-label="Emote" aria-pressed="false">${svg('<circle cx="13" cy="4" r="2"/><path d="m3 8 6 2 6-2 5-5M12 9l-2 6-6 6m6-6 6 1 4 5"/>',22)}<span>Emote</span></button>
       <button class="ui-button ui-secondary ui-icon" id="options" aria-label="Einstellungen" title="Einstellungen">${svg('<path d="m9.5 3 .55-1h3.9l.55 1 .35 1.65 1.65.95 2.45-.77 1.98 3.42-1.82 1.8v3.9l1.82 1.8-1.98 3.42-2.45-.77-1.65.95-.85 2.65h-4l-.85-2.65-1.65-.95-2.45.77-1.98-3.42 1.82-1.8v-3.9l-1.82-1.8 1.98-3.42 2.45.77 1.65-.95Z"/><circle cx="12" cy="12" r="3.3"/>',25)}</button>
     </header>
     <nav aria-label="Modusauswahl">
@@ -186,8 +186,8 @@ export function createLobby(renderer,onPlay,onSettings,onEmote){
   const el=controls(onPlay,onSettings)
   const emote=el.querySelector('#emote')
   emote.onclick=onEmote
-  let guestStart=null
-  function guestDance(on){guestStart=on?performance.now():null}
+  let guestStart=null,guestEmote=0
+  function guestDance(on,id=0){guestEmote=id;guestStart=on?performance.now():null}
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(39,1,.02,100)
   camera.position.set(0,1.35,4.35)
   camera.lookAt(0,.852,0)
@@ -209,7 +209,7 @@ export function createLobby(renderer,onPlay,onSettings,onEmote){
   const arms=[-1,1].map(s=>({s,a:bone('arm'+s),b:bone('lower'+s),p:bone('palm'+s)}))
   const down=new T.Vector3(0,-.298,0)
   let t=0
-  function render(dt,emoteTime){
+  function render(dt,emoteTime,emoteId=0){
     if((emote.getAttribute('aria-pressed')==='true')!==(emoteTime!=null))
       emote.setAttribute('aria-pressed',String(emoteTime!=null))
     t+=dt
@@ -228,13 +228,13 @@ export function createLobby(renderer,onPlay,onSettings,onEmote){
       if(guest.root.visible){
         otherShadow.position.x=guest.root.position.x=.53
         const elapsed=guestStart==null?8:(performance.now()-guestStart)/1000
-        guest.update({dt,emoteTime:elapsed<8?elapsed:undefined})
+        guest.update({dt,emoteId:guestEmote,emoteTime:elapsed<8?elapsed:undefined})
       }else guestStart=null
     }
     camera.updateProjectionMatrix()
     sky.material.uniforms.ratio.value=camera.aspect
     sky.material.uniforms.clock.value=t
-    hero.update({dt,emoteTime})
+    hero.update({dt,emoteTime,emoteId})
     if(emoteTime==null)formaMotion.idle(t,chest,head,arms,down)
     renderer.clear()
     renderer.render(scene,camera)

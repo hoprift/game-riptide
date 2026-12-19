@@ -58,6 +58,8 @@ export function createBayonet(){
     for(let i=0;i<3;i++)pad(i?steel:orange,1.18+i*.086,.038,s*.063,.044,.111,.008,.003,.48)
   }
   face(steel,[[3.07,.091,.056],[3.07,.091,-.056],tip])
+  // Preserve the spine range in the gunmetal batch before adding the fittings.
+  const spineCount=groups.get(rim).reduce((sum,g)=>sum+g.attributes.position.count,0)
   pad(ink,-.02,0,0,1.8,.423,.314,.08)
   pad(rim,-.916,0,0,.172,.51,.359,.04)
   pad(ink,-.968,0,0,.098,.391,.379,.028)
@@ -81,6 +83,7 @@ export function createBayonet(){
   for(const [mat,parts] of groups){
     const mesh=new T.Mesh(mergeGeometries(parts),mat)
     mesh.name=mat.name
+    if(mat===rim)mesh.userData.spineCount=spineCount
     root.add(mesh)
     for(const g of parts)g.dispose()
   }

@@ -37,7 +37,7 @@ test('sniper handle lifts, pulls back with carrier and locks down',()=>{
   const handle=root.getObjectByName('boltHandle')
   update({time:1,fire:1})
   update({time:1.13})
-  assert.ok(handle.rotation.z>0)
+  assert.ok(handle.rotation.z<0)
   assert.equal(part.position.z,0)
   update({time:1.35})
   assert.ok(part.position.z>0)
@@ -63,4 +63,15 @@ test('remote pump and bolt travel together',()=>{
   assert.equal(root.getObjectByName('action').position.z,9)
   update({time:1.6})
   assert.equal(part.position.z,0)
+})
+
+test('long gun carriers face the camera and the sniper lever lifts on the left',()=>{
+  for(const id of [1,2,3,4,6,7,10]){
+    const {root,part}=rig(id)
+    for(const mesh of [part,root.getObjectByName('boltChannel')]){
+      mesh.geometry.computeBoundingBox()
+      assert.ok(mesh.geometry.boundingBox.max.x<0,'camera side for weapon '+id)
+    }
+    if(id===3)assert.ok(root.getObjectByName('boltHandle').position.x<0)
+  }
 })
