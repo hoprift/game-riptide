@@ -7,7 +7,7 @@
 }
 #equipment[open]{display:flex;flex-direction:column}
 #equipment::backdrop{background:#03132166;backdrop-filter:blur(9px)}
-#equipment header{padding:0 0 1.8vh;border-bottom:1px solid #b7ffef30}
+#equipment header{padding:0 0 1.8vh}
 #equipment header i{width:26px;height:25px;transform:skew(-22deg);background:repeating-linear-gradient(90deg,var(--ui-mint) 0 6px,transparent 6px 10px)}
 #equipment h2{flex:1;text-transform:uppercase}
 #equipment [data-cancel]{border:1px solid var(--ui-line);font:800 13px var(--ui-font);padding:0 13px;min-height:38px}
