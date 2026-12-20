@@ -1,52 +1,6 @@
 import {createCameraFeel as createMotion} from './forma-media/camera-motion.js'
 
-// Move the actual collider via regular strafe inputs. No separate eye offset
-// or privileged movement is sent to the server.
-export function createQuickPeek(){
-
-  let side=0,previous=0,originX,originZ,angle,age,returning
-  function reset(){side=previous=0}
-  function update(dt,keys,player,yaw,enabled=true){
-    if(!enabled){reset();return keys}
-    const pressed=keys.has('KeyE')-keys.has('KeyQ')
-    const start=pressed&&pressed!==previous
-    previous=pressed
-    if(!side&&!start)return keys
-    const {position:p,velocity:v}=player
-    if(!player.grounded||player.slide||player.mantle||keys.has('KeyA')||keys.has('KeyD')||
-       keys.has('KeyW')||keys.has('KeyS')||keys.has('Space')||(keys.has('KeyQ')&&keys.has('KeyE'))){
-      side=0
-      return keys
-    }
-    if(start){
-      side=pressed
-      originX=p.x
-      originZ=p.z
-      angle=yaw
-      age=0
-      returning=false
-    }
-    if(!pressed&&!returning){returning=true;age=0}
-    age+=dt
-    const dx=Math.cos(angle)*side,dz=-Math.sin(angle)*side
-    const travel=(p.x-originX)*dx+(p.z-originZ)*dz
-    const speed=(v.x*dx+v.z*dz)*(returning?-1:1)
-    const remaining=returning?travel:.94-travel
-    // Brake before the target, abort on a blocked return or significant turn.
-    if(Math.cos(yaw-angle)<.94||Math.abs(travel)>1.45||(returning&&age>.48)){
-      side=0
-      return keys
-    }
-    if(remaining<=.025+Math.max(0,speed)*(Math.max(0,speed)/168+dt*.45)||(!returning&&age>.4)){
-      if(returning)side=0
-      return keys
-    }
-    const output=new Set(keys)
-    output.add((returning?-side:side)>0?'KeyD':'KeyA')
-    return output
-  }
-  return {update,reset}
-}
+export {createQuickPeek} from '@kern/runtime'
 
 // Wrists trail the body compression, then recover with one damped rebound.
 // Apply at the view scene, independent of weapon clips and the aiming ray.

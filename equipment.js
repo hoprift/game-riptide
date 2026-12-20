@@ -4,7 +4,10 @@ import {catalog,choices} from './gameplay.js'
 import './equipment.css'
 
 export function createEquipment(loadout,settings,apply,resume){
-  const save=game.saveSlot({key:'riptide.pair',version:1,defaults:[0,1].map(loadout.modelAt)})
+  const save=game.saveSlot({
+    key:'riptide.pair',version:1,defaults:[0,1].map(loadout.modelAt),
+    validate:pair=>Array.isArray(pair)&&pair.length===2&&choices.every((ids,i)=>ids.includes(pair[i]))
+  })
   try{loadout.equip(save.read())}catch{}
   const dialog=document.createElement('dialog')
   dialog.id='equipment'

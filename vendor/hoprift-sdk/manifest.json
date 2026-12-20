@@ -1,13 +1,19 @@
 {
-  "version": "1.8.0",
+  "version": "1.9.0",
   "hashes": {
-    "game.js": "49e50cdb15077d1a33d0f9b419d586f137d9a0f93c74a1e7ab3db159a9ad25b0",
+    "game.js": "5bb4eb3736b0898b553180cd256724d59aca8ac9c4a4ac67eb6e13df2c9315b7",
     "connection.js": "9619bca1f53ea588212a5b0243ea351524058fbc2272aeecbd0a219512b2ae84",
     "connection.d.ts": "c3e8bd24b4d63ed780279ac45e0c6f9f01fdbd00247f26beb74b7ea6ef1e9bc2",
     "server.js": "913a94c5eec3ff5f57fcca5dd0718fd5e434fa29c1aa99797a2aea99bc7cdc8c",
     "storage.js": "9ac0fd30c96421d26a2aeb9831912d0d58716c597440790214f446c9c4aa7ad2",
+    "rooms.js": "76ccf9c06fdfcfa40ebca8087ae17800cc94921d3356b22414dea8061913ae66",
+    "rooms.d.ts": "8d86a63569032a62f5f6cca0416106e0cb101d9d0fc73adeea8ab94fe819426b",
+    "persistence.js": "023d201f6187391bebf17c3d470d50ac712c361d0df08b5ed9de6c904d0cd0cf",
+    "persistence.d.ts": "90393f4b8e46d806fbbcddb8c3fd7d2d0e070d48a269bafe3dcaa9c951739afd",
+    "audio.js": "a1df1f71f9e58d267b1a59ad9a5497d8b68c1906dfb0fcd90ad8d96a6b8d5700",
+    "audio.d.ts": "29b123641f34fb53f9631ed28e9b2cccc4dc738c63ce70dffb1658bd39bb24a3",
     "hosts.js": "e93ddbd11bc0143125e5cf7ae7a47f7d076cc486f508fb64b588d10136bc6892",
-    "game.d.ts": "bcd268efe63cb0e592a13d008a46ca43d4833cc6ca89dd590940dc4cf4ca726b",
+    "game.d.ts": "d06c4542ba099e184d063745f140189e71cafd4833c8f5cf354517aab1a2b57c",
     "bindings.js": "8ce6fc2a1404123599d92d02fe13579da65dd6f3128787d12003fef4a6d2769d",
     "bindings.d.ts": "1958f331929afc01fe120fecfc938db330581f20687738c64a253d230aa5c690",
     "controls.js": "20956c1dbc1b12009d20edd53ef09631e6bfa68c931de022e2b68eb6be5f34bb",
@@ -23,9 +29,9 @@
     "settings.d.ts": "41c837b69e6ec445e72198e9b0ba5638b0de37b5e95487697a7ba1da90b80050",
     "creator.js": "546fc522c8da49e2767d4723f1d7cd4c23d4aba56c104509e5f7abd5f0efbdb9",
     "creator.d.ts": "56a8e1551c95da40b705183100179031b75c5f598898029433b1088e3bb61e13",
-    "runtime.js": "bbf4f8af20cf89c20e5e0cca319020a5a32255ddbbb5730932bd7920d1eb11fb",
+    "runtime.js": "faa06a7f933a9917a84f75fdde247d556b9828a010b2fd799bb633597ae8929a",
     "runtime.d.ts": "8378d4d4eaec1cc0c61f3fa106d62dc40ab526871b4e5237ba74cc319f53e90a",
-    "VERSION": "023245073adbabf72827492e4fc9dae651568d86ccb4a23692b0ce8d6fa09773",
+    "VERSION": "c021e0d8343bf5e3b529ec992c3515926eb27b8dd829fe660b2e35c4f43d229e",
     "verify.mjs": "631f777c4df98591e897a30257c41b2cee17cce5a9f114a7b270e89455fdf791"
   }
 }

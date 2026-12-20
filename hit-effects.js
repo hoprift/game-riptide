@@ -1,3 +1,4 @@
+import {materialReaction} from '@kern/runtime'
 import {createHitEffects as createCharacterEffects} from './forma-media/hit-effects.js'
 import {uploadInstances} from './feedback.js'
 import {
@@ -6,13 +7,9 @@ import {
 } from 'three'
 
 const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
-const styles={
-  wood:{colors:[0x945123,0xb36a31,0xffcb82],count:12,rim:0xe9a960},
-  concrete:{colors:[0x877967,0xd7ccbb,0xfff0d7],count:11,rim:0xd9cdb7},
-  metal:{colors:[0xff6023,0xffb226,0xfffbbe],count:15,rim:0xceefff},
-  snow:{colors:[0xbedef9,0xe5f9ff,0xffffff],count:10,rim:0xb1cfef},
-  shield:{colors:[0x009ded,0x24f5ff,0xd0ffff],count:30}
-}
+export const impactProfiles=Object.fromEntries(['wood','concrete','metal','snow','shield'].map(
+  kind=>[kind,materialReaction(kind,'impact',1)]
+))
 
 // Cosmetic query only. Use the actual face (including its instance transform)
 // for named Forma props and the contact plane for plain collision surfaces.
@@ -115,7 +112,7 @@ export function createHitEffects(){
   }
   function spray(point,kind){
     if(reduced?.matches)return
-    const style=styles[kind],shield=kind==='shield',spark=kind==='metal'
+    const style=impactProfiles[kind].vfx,shield=kind==='shield',spark=kind==='metal'
     const phase=Math.random()*6.28
     for(let i=0;i<style.count;i++){
       const p=pool[cursor]
@@ -147,7 +144,7 @@ export function createHitEffects(){
       next=(next+1)%holes.length
       h.age=0
       h.radius=kind==='snow'?.071:.043
-      h.color.setHex(styles[kind].rim)
+      h.color.setHex(impactProfiles[kind].vfx.rim)
       h.node.position.copy(pos).addScaledVector(normal,.002)
       h.node.quaternion.setFromUnitVectors(front,normal)
       h.node.rotateZ(Math.random()*6.28)

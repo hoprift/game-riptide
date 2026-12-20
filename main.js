@@ -5,8 +5,8 @@ import './victory.css'
 import {createParty} from './party.js'
 import {createElimination} from './elimination.js'
 import {showDamage,showReplay} from './party-ui.js'
-import {createHitEffects} from './hit-effects.js'
-import {roomResponse,surfaceEffect,soundPath} from '@kern/runtime'
+import {createHitEffects,impactProfiles} from './hit-effects.js'
+import {roomResponse,soundPath} from '@kern/runtime'
 import {impactCloud} from './feedback.js'
 import * as T from 'three'
 import {createLobby} from './lobby.js'
@@ -590,7 +590,7 @@ function surfaceImpact(pathRay,point,distance){
   const finish=hitEffects.surface(world.scenery,pathRay,point,snow?'snow':undefined,world.boxes)
   if(time<nextImpact)return
   const path=soundPath(distance,(point.x-eye.x)*Math.cos(yaw)-(point.z-eye.z)*Math.sin(yaw),0,48)
-  sound.play('impact',{surface:finish,pitch:surfaceEffect(finish).pitch,...path})
+  sound.play('impact',{surface:finish,pitch:impactProfiles[finish].surface.pitch,...path})
   nextImpact=time+.055
 }
 // Remote miss coordinates are cosmetic hints. Only draw a mark if our own

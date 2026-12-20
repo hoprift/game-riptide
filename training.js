@@ -1,6 +1,6 @@
 import * as formaMotion from './forma-motion/presentation.js'
 import {uploadInstances} from './feedback.js'
-import {presentationClock} from '@kern/runtime'
+import {presentationClock,adaptiveGeometry} from '@kern/runtime'
 import {shooter_training} from './kern.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -141,11 +141,9 @@ export function updateTargets(targets,dt,time,player,burst,constrained=false,det
     if(!t.wait){
       const d2=bot.root.position.distanceToSquared(player)
       // Hit geometry stays independent of frame pressure.
-      if(d2<144)bot.root.geometry=t.near
-      else if(d2>196)bot.root.geometry=t.far
-      if(detail===1)t.renderNear=bot.root.geometry===t.near
-      else if(d2<(12*detail)**2)t.renderNear=true
-      else if(d2>(14*detail)**2)t.renderNear=false
+      const lod=adaptiveGeometry(d2,detail,bot.root.geometry,t.near,t.far,t.renderNear)
+      bot.root.geometry=lod.geometry
+      t.renderNear=lod.renderNear
       bot.root.rotation.y=data[n+4]
       if(animate||data[n+5]){
         formaMotion.targetBadge(badge,time,i)
