@@ -1,3 +1,4 @@
+import {bindInput} from './vendor/hoprift-sdk/game.js'
 import {game as session} from './hoprift-session.js'
 import {createVictory} from './victory.js'
 import './victory.css'
@@ -544,16 +545,7 @@ function input(code,down,e){
     cooldown=.14
   }
 }
-addEventListener('keydown',e=>input(e.code,true,e))
-addEventListener('keyup',e=>input(e.code,false,e))
-addEventListener('mousedown',e=>input('Mouse'+e.button,true,e))
-addEventListener('mouseup',e=>input('Mouse'+e.button,false,e))
-addEventListener('wheel',e=>{
-  if(!e.deltaY)return
-  const code=e.deltaY<0?'WheelUp':'WheelDown'
-  input(code,true,e)
-  input(code,false,e)
-},{passive:false})
+bindInput(window,input)
 addEventListener('pointermove',e=>{
   if(wheel.active){wheel.move(e);return}
   if(!active||(world!==solo&&arena.watching)||document.pointerLockElement!==canvas||e.pointerType!=='mouse'||party.state?.phase==='break')return

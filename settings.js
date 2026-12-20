@@ -1,5 +1,5 @@
 import {gameSettings} from './hoprift-session.js'
-import {settingsMenu,captureBinding,hotkeys,keyLabel as labelFor} from './vendor/hoprift-sdk/game.js'
+import {settingsMenu,captureBinding,hotkeys,germanKeyLabel as keyLabel,drawCrosshair} from './vendor/hoprift-sdk/game.js'
 import {palettes,skinNames} from './variants.js'
 import './settings.css'
 
@@ -18,27 +18,7 @@ const groups = {
 }
 const codes = Object.values(groups).flatMap(Object.keys)
 const held = new Set(['Tab','KeyW','KeyS','KeyA','KeyD','ShiftLeft','KeyC','KeyG','KeyQ','KeyE','KeyT','Mouse2','Space'])
-const labels = {
-  ShiftLeft:'Shift',ShiftRight:'Shift R',ControlLeft:'Strg',ControlRight:'Strg R',Space:'Leertaste',
-  AltLeft:'Alt',AltRight:'Alt Gr',CapsLock:'Feststell',Backspace:'Zurück',Enter:'Enter',
-  ArrowUp:'↑',ArrowLeft:'←',ArrowRight:'→',ArrowDown:'↓',Mouse0:'M1',Mouse1:'M3',Mouse2:'M2',
-  Mouse3:'M4',Mouse4:'M5',WheelUp:'Rad ↑',WheelDown:'Rad ↓',Delete:'Entf',Insert:'Einfg',
-  PageUp:'Bild ↑', PageDown:'Bild ↓',Home:'Pos1',End:'Ende'
-}
-export function keyLabel(code){
-  return labelFor(code,labels).replace(/^Numpad/,'Num ')
-}
-
-export function drawCrosshair(element, crosshair){
-  const {color,gap,length,thickness,dot,outline}=crosshair
-  element.classList.add('rt-sight')
-  element.style.setProperty('--sight-color',color)
-  element.style.setProperty('--sight-gap',gap+'px')
-  element.style.setProperty('--sight-size',length+'px')
-  element.style.setProperty('--sight-width',thickness+'px')
-  element.style.setProperty('--sight-shadow',outline?'0 0 0 1px #041422d9':'none')
-  element.innerHTML='<span></span>'.repeat(4)+(dot?'<span></span>':'')
-}
+export {keyLabel,drawCrosshair}
 
 const storage='riptide.settings.v1'
 const defaults={

@@ -4,7 +4,7 @@ import middleware from './middleware.js'
 
 test('require a live game session, including for static assets', async t => {
     process.env.RIPTIDE_KEY = 'x'.repeat(32)
-    const origin = 'https://shooter.ahsmus.com'
+    const origin = 'https://shooter.hoprift.com'
     const ticket = 'a'.repeat(32)
     const session = 'b'.repeat(32)
     const request = (path, init) => middleware(new Request(origin + path, init))
@@ -30,11 +30,11 @@ test('require a live game session, including for static assets', async t => {
     })
     assert.equal((await start('https://example.org')).status, 403)
     assert.equal(backend.mock.callCount(), 0)
-    const login = await start('https://hoprift.ahsmus.com')
+    const login = await start('https://hoprift.com')
     assert.equal(login.status, 303)
     assert.equal(login.headers.get('location'), origin + '/')
     assert.match(login.headers.get('set-cookie'), /Path=\/; Secure; HttpOnly; SameSite=Lax/)
-    assert.equal((await start('https://hoprift.ahsmus.com')).status, 401)
+    assert.equal((await start('https://hoprift.com')).status, 401)
     assert.equal((await request('/', init)).headers.get('x-middleware-next'), '1')
     assert.equal((await request('/hoprift/session', init)).status, 204)
     valid = false
