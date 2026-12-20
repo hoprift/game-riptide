@@ -6,7 +6,7 @@
  "world": {
   "id": "sh-sirocco",
   "name": "Sirocco",
-  "revision": 9
+  "revision": 11
  },
  "target": {
   "project": "riptide-shooter",
@@ -14,8 +14,8 @@
  },
  "source": {
   "world": "sh-sirocco",
-  "revision": 9,
-  "worldHash": "7ee23247784e6356d7d6902b832ba683efc54d552c9fa3d85c3f8a851ded1aac"
+  "revision": 11,
+  "worldHash": "de58625361dfc17d16559fe6b6685fcd57542f04c94c97e2c6881486cefac7c2"
  },
  "export": {
   "packVersion": 2,
@@ -55,27 +55,27 @@
   "manifest.json"
  ],
  "hashes": {
-  "world.json": "7ee23247784e6356d7d6902b832ba683efc54d552c9fa3d85c3f8a851ded1aac",
-  "world.glb": "8a6b5bbb5f9560ebf5fe654ab77963979161ac0fd2aca6344e825ff33ba996e1",
-  "props.glb": "d8c759c0e437f4d7e475b37b9da9a18edf12f6398c83c6a8abdb896e7f3a7a11",
+  "world.json": "de58625361dfc17d16559fe6b6685fcd57542f04c94c97e2c6881486cefac7c2",
+  "world.glb": "82e2ff3beea27adf75f1104039612394e32f01d16bb214ddf07f7ba9f1b7f63d",
+  "props.glb": "e280ee5162e633a5e0982b37901e76d3f9cc47985243826f82457c88539a043c",
   "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
-  "forma-world.js": "ddc41918cf3d6d168177071e6eb7d3fe6ee7e24a5bd430107f647f53e6cea7e5",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
   "colliders.json": "2dbce4bcdfb5e226849026d0117c6781bcf8ba6397b540e40f9851cda8b59464",
   "markers.json": "14bb154d6df0ba7ab2a975acbaf903413ecfd05991f8243762d89cf216313c04",
-  "lights.json": "c1c9237f43d49086545d9b11307ab02b3c1d0bc430bdaefc2cd6f5429f17f3e6",
+  "lights.json": "11831dd5061261a997a0369eb6ffa95aa15f9ceda2c322e41f43a9cda2aa3a91",
   "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
  },
  "stats": {
-  "triangles": 88100,
-  "drawCalls": 6,
-  "solids": 1128,
+  "triangles": 126020,
+  "drawCalls": 12,
+  "solids": 1060,
   "colliders": 114,
   "lights": 0,
   "levels": [
    0
   ],
   "materials": 1,
-  "libraryProps": 45
+  "libraryProps": 181
  },
  "dependencies": {
   "runtime": [
@@ -86,38 +86,38 @@
    {
     "id": "7652b1d7-0f84-41ec-bab6-f02b836a88ac",
     "approved": 3,
-    "revision": 3,
-    "key": "7652b1d7-0f84-41ec-bab6-f02b836a88ac@3",
+    "revision": 4,
+    "key": "7652b1d7-0f84-41ec-bab6-f02b836a88ac@4",
     "name": "Sirocco fountain",
     "instances": 1,
     "lods": [
-     4628,
+     4948,
      2175,
-     886
+     1100
     ]
    },
    {
     "id": "5176ce17-53b0-4535-9218-50d0f332b102",
     "approved": 3,
-    "revision": 3,
-    "key": "5176ce17-53b0-4535-9218-50d0f332b102@3",
+    "revision": 4,
+    "key": "5176ce17-53b0-4535-9218-50d0f332b102@4",
     "name": "Sirocco palm",
     "instances": 8,
     "lods": [
-     2864,
-     292,
-     118
+     1408,
+     137,
+     53
     ]
    },
    {
     "id": "703b72da-c41c-401e-bd0a-427d736beaea",
     "approved": 3,
-    "revision": 3,
-    "key": "703b72da-c41c-401e-bd0a-427d736beaea@3",
+    "revision": 4,
+    "key": "703b72da-c41c-401e-bd0a-427d736beaea@4",
     "name": "Sirocco stall",
     "instances": 2,
     "lods": [
-     3416,
+     4024,
      2080,
      592
     ]
@@ -125,27 +125,99 @@
    {
     "id": "129d4549-50a1-4c28-96b5-3df0dc951025",
     "approved": 3,
-    "revision": 3,
-    "key": "129d4549-50a1-4c28-96b5-3df0dc951025@3",
+    "revision": 4,
+    "key": "129d4549-50a1-4c28-96b5-3df0dc951025@4",
     "name": "Sole Tricolore Pennants",
     "instances": 6,
     "lods": [
      1196,
-     146,
-     58
+     176,
+     174
     ]
    },
    {
     "id": "32e9482a-69c6-40e2-b749-86e7d2dd3b8c",
     "approved": 3,
-    "revision": 3,
-    "key": "32e9482a-69c6-40e2-b749-86e7d2dd3b8c@3",
+    "revision": 4,
+    "key": "32e9482a-69c6-40e2-b749-86e7d2dd3b8c@4",
     "name": "Sirocco crate",
     "instances": 28,
     "lods": [
      1080,
-     376,
-     106
+     488,
+     488
+    ]
+   },
+   {
+    "id": "62b088ba-a808-46ac-be4f-058567438957",
+    "revision": 1,
+    "key": "62b088ba-a808-46ac-be4f-058567438957@1",
+    "name": "Sirocco · fountain frieze",
+    "instances": 20,
+    "lods": [
+     328,
+     142,
+     96
+    ]
+   },
+   {
+    "id": "176c9f34-9861-463f-a578-9179151caa1a",
+    "revision": 1,
+    "key": "176c9f34-9861-463f-a578-9179151caa1a@1",
+    "name": "Sirocco · Turquoise door",
+    "instances": 16,
+    "lods": [
+     468,
+     144,
+     86
+    ]
+   },
+   {
+    "id": "f550b710-0bbd-4e5c-8578-3eb27d767aef",
+    "revision": 1,
+    "key": "f550b710-0bbd-4e5c-8578-3eb27d767aef@1",
+    "name": "Sirocco · pierced screen",
+    "instances": 36,
+    "lods": [
+     204,
+     204,
+     204
+    ]
+   },
+   {
+    "id": "5f8bdf3c-bfe2-4302-9753-f99f6ebb4ec6",
+    "revision": 1,
+    "key": "5f8bdf3c-bfe2-4302-9753-f99f6ebb4ec6@1",
+    "name": "Sirocco · Cedar door",
+    "instances": 16,
+    "lods": [
+     468,
+     144,
+     86
+    ]
+   },
+   {
+    "id": "5e389e2f-d7f4-4756-ab80-a61c6e97eda3",
+    "revision": 1,
+    "key": "5e389e2f-d7f4-4756-ab80-a61c6e97eda3@1",
+    "name": "Sirocco · cedar shutters",
+    "instances": 32,
+    "lods": [
+     344,
+     150,
+     120
+    ]
+   },
+   {
+    "id": "196fffa8-b01e-48b9-9ebb-d6f6d87db7a5",
+    "revision": 1,
+    "key": "196fffa8-b01e-48b9-9ebb-d6f6d87db7a5@1",
+    "name": "Sirocco · date chest",
+    "instances": 16,
+    "lods": [
+     560,
+     236,
+     236
     ]
    }
   ]

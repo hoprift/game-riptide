@@ -6,7 +6,7 @@
  "world": {
   "id": "sh-momiji",
   "name": "Momiji",
-  "revision": 8
+  "revision": 10
  },
  "target": {
   "project": "riptide-shooter",
@@ -14,8 +14,8 @@
  },
  "source": {
   "world": "sh-momiji",
-  "revision": 8,
-  "worldHash": "6116b23391890d35c9b2ed3c7f7fbf666dbf520a1ffe598fc910b320e84b0e7d"
+  "revision": 10,
+  "worldHash": "f2962158dd65aa354f01acf7478c8a3c512260f7fb89bfa6d68101787acce166"
  },
  "export": {
   "packVersion": 2,
@@ -55,18 +55,18 @@
   "manifest.json"
  ],
  "hashes": {
-  "world.json": "6116b23391890d35c9b2ed3c7f7fbf666dbf520a1ffe598fc910b320e84b0e7d",
-  "world.glb": "8e8e111b6a5281a8290fb6dedd20f359edfec2c2173f2bdc946fb9129c281837",
-  "props.glb": "de1430d6d15fb3cddbced72db9d494bdf6ebfeeff00c1b788ea456a2ff6b2d48",
+  "world.json": "f2962158dd65aa354f01acf7478c8a3c512260f7fb89bfa6d68101787acce166",
+  "world.glb": "501a234973eaa791e0ad3cdd4f840ed2e80b664feb8d0400c84103b9329c2dbb",
+  "props.glb": "3c1ca53cabb391e0cb4ba4458e0763c8dee2fbbca8381776fd1bdab671ed2cdd",
   "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
-  "forma-world.js": "ddc41918cf3d6d168177071e6eb7d3fe6ee7e24a5bd430107f647f53e6cea7e5",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
   "colliders.json": "ef36af66ce16231d3428ee53c224bb6a625f02d2481daca6f658ad905fda7e12",
-  "markers.json": "7557bdf707f78207ca5c896613ce09e7536314edef58e3db03afa05c67913f20",
-  "lights.json": "e3414bf85f9ef962fba6d6247a97b17129d29b48b67a96e4fa96196644d68fef",
+  "markers.json": "f7756a4350305f9ca389524a1820f6e5b397621e9755917b38660a48bdb88fa7",
+  "lights.json": "5a51bb9003a69b97a7640d2d4d27ee74ca70caba1afe2bc597cd727a74e02c93",
   "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
  },
  "stats": {
-  "triangles": 292240,
+  "triangles": 308640,
   "drawCalls": 19,
   "solids": 0,
   "colliders": 135,
@@ -96,235 +96,235 @@
    {
     "id": "0c027d9d-bbbc-4076-877d-46923b630c8c",
     "approved": 3,
-    "revision": 3,
-    "key": "0c027d9d-bbbc-4076-877d-46923b630c8c@3",
+    "revision": 4,
+    "key": "0c027d9d-bbbc-4076-877d-46923b630c8c@4",
     "name": "Momiji peak",
     "instances": 31,
     "lods": [
      528,
-     154,
-     62
+     178,
+     178
     ]
    },
    {
     "id": "1f4da6f2-19ae-4c76-8418-3aeba7257be6",
     "approved": 4,
-    "revision": 4,
-    "key": "1f4da6f2-19ae-4c76-8418-3aeba7257be6@4",
+    "revision": 5,
+    "key": "1f4da6f2-19ae-4c76-8418-3aeba7257be6@5",
     "name": "Momiji maple",
     "instances": 45,
     "lods": [
      2580,
      980,
-     398
+     950
     ]
    },
    {
     "id": "3c135898-5f85-48fc-94d9-1941f5d4ab79",
     "approved": 3,
-    "revision": 3,
-    "key": "3c135898-5f85-48fc-94d9-1941f5d4ab79@3",
+    "revision": 4,
+    "key": "3c135898-5f85-48fc-94d9-1941f5d4ab79@4",
     "name": "Momiji tile",
     "instances": 178,
     "lods": [
      44,
      12,
-     4
+     12
     ]
    },
    {
     "id": "178c9f24-8add-4970-9116-a28c5a71f6b5",
     "approved": 3,
-    "revision": 3,
-    "key": "178c9f24-8add-4970-9116-a28c5a71f6b5@3",
+    "revision": 4,
+    "key": "178c9f24-8add-4970-9116-a28c5a71f6b5@4",
     "name": "Momiji paver",
     "instances": 118,
     "lods": [
      104,
-     12,
-     8
+     16,
+     16
     ]
    },
    {
     "id": "6a7a2707-49cb-4c42-a15c-869d0f447f1b",
     "approved": 3,
-    "revision": 3,
-    "key": "6a7a2707-49cb-4c42-a15c-869d0f447f1b@3",
+    "revision": 4,
+    "key": "6a7a2707-49cb-4c42-a15c-869d0f447f1b@4",
     "name": "Momiji runner",
     "instances": 42,
     "lods": [
      128,
      32,
-     12
+     28
     ]
    },
    {
     "id": "bca6ed14-4b6f-4bfb-80a2-2ea0b21ed587",
     "approved": 4,
-    "revision": 4,
-    "key": "bca6ed14-4b6f-4bfb-80a2-2ea0b21ed587@4",
+    "revision": 5,
+    "key": "bca6ed14-4b6f-4bfb-80a2-2ea0b21ed587@5",
     "name": "Momiji wall",
     "instances": 40,
     "lods": [
-     512,
-     50,
-     20
+     640,
+     96,
+     96
     ]
    },
    {
     "id": "695bc216-5544-4c3b-a8dc-855231c31380",
     "approved": 4,
-    "revision": 4,
-    "key": "695bc216-5544-4c3b-a8dc-855231c31380@4",
+    "revision": 5,
+    "key": "695bc216-5544-4c3b-a8dc-855231c31380@5",
     "name": "Momiji gate",
     "instances": 2,
     "lods": [
-     2616,
-     194,
-     78
+     2888,
+     208,
+     204
     ]
    },
    {
     "id": "cea161cb-d37d-4776-a0ce-817fa141ac75",
     "approved": 4,
-    "revision": 4,
-    "key": "cea161cb-d37d-4776-a0ce-817fa141ac75@4",
+    "revision": 5,
+    "key": "cea161cb-d37d-4776-a0ce-817fa141ac75@5",
     "name": "Momiji light",
     "instances": 16,
     "lods": [
-     788,
-     183,
-     74
+     868,
+     276,
+     276
     ]
    },
    {
     "id": "e3d4ba90-8db5-4ec4-828a-603518e541fe",
     "approved": 3,
-    "revision": 3,
-    "key": "e3d4ba90-8db5-4ec4-828a-603518e541fe@3",
+    "revision": 4,
+    "key": "e3d4ba90-8db5-4ec4-828a-603518e541fe@4",
     "name": "Momiji stone",
     "instances": 8,
     "lods": [
-     364,
-     52,
-     28
+     396,
+     60,
+     60
     ]
    },
    {
     "id": "29c3c593-cf5a-42d4-9c0d-3138e4c4211c",
     "approved": 3,
-    "revision": 3,
-    "key": "29c3c593-cf5a-42d4-9c0d-3138e4c4211c@3",
+    "revision": 4,
+    "key": "29c3c593-cf5a-42d4-9c0d-3138e4c4211c@4",
     "name": "Momiji barrel",
     "instances": 24,
     "lods": [
-     788,
-     200,
-     66
+     948,
+     252,
+     252
     ]
    },
    {
     "id": "c6c7c22d-bbb6-4bb8-8e26-5e5c52452fab",
     "approved": 3,
-    "revision": 3,
-    "key": "c6c7c22d-bbb6-4bb8-8e26-5e5c52452fab@3",
+    "revision": 4,
+    "key": "c6c7c22d-bbb6-4bb8-8e26-5e5c52452fab@4",
     "name": "Momiji garden",
     "instances": 8,
     "lods": [
      1640,
-     172,
-     70
+     202,
+     202
     ]
    },
    {
     "id": "9793b554-2dcc-4997-81c5-a8ad6cc5c391",
     "approved": 3,
-    "revision": 3,
-    "key": "9793b554-2dcc-4997-81c5-a8ad6cc5c391@3",
+    "revision": 4,
+    "key": "9793b554-2dcc-4997-81c5-a8ad6cc5c391@4",
     "name": "Momiji lantern",
     "instances": 16,
     "lods": [
-     1080,
+     1168,
      370,
-     150
+     274
     ]
    },
    {
     "id": "1964f243-02a7-4e96-8429-62bd1cd14278",
     "approved": 4,
-    "revision": 4,
-    "key": "1964f243-02a7-4e96-8429-62bd1cd14278@4",
+    "revision": 5,
+    "key": "1964f243-02a7-4e96-8429-62bd1cd14278@5",
     "name": "Momiji hall",
     "instances": 2,
     "lods": [
-     2652,
-     238,
-     96
+     3708,
+     380,
+     380
     ]
    },
    {
     "id": "3c0dd03d-5914-4c4a-90aa-9ba1fb85ce49",
     "approved": 3,
-    "revision": 3,
-    "key": "3c0dd03d-5914-4c4a-90aa-9ba1fb85ce49@3",
+    "revision": 4,
+    "key": "3c0dd03d-5914-4c4a-90aa-9ba1fb85ce49@4",
     "name": "Momiji roof",
     "instances": 5,
     "lods": [
-     2184,
-     116,
-     46
+     2312,
+     184,
+     184
     ]
    },
    {
     "id": "252c0bc5-95b2-43a9-b0e5-9d6bf434b839",
     "approved": 3,
-    "revision": 3,
-    "key": "252c0bc5-95b2-43a9-b0e5-9d6bf434b839@3",
+    "revision": 4,
+    "key": "252c0bc5-95b2-43a9-b0e5-9d6bf434b839@4",
     "name": "Momiji spire",
     "instances": 3,
     "lods": [
-     900,
-     205,
-     82
+     980,
+     316,
+     316
     ]
    },
    {
     "id": "aefc7a3b-d6a0-415f-8e47-b0825e6beaab",
     "approved": 3,
-    "revision": 3,
-    "key": "aefc7a3b-d6a0-415f-8e47-b0825e6beaab@3",
+    "revision": 4,
+    "key": "aefc7a3b-d6a0-415f-8e47-b0825e6beaab@4",
     "name": "Momiji step",
     "instances": 12,
     "lods": [
-     116,
-     16,
-     4
+     148,
+     24,
+     24
     ]
    },
    {
     "id": "943533c6-ae23-4a7e-b32f-8d87e58faf8c",
     "approved": 4,
-    "revision": 4,
-    "key": "943533c6-ae23-4a7e-b32f-8d87e58faf8c@4",
+    "revision": 5,
+    "key": "943533c6-ae23-4a7e-b32f-8d87e58faf8c@5",
     "name": "Momiji shrine",
     "instances": 3,
     "lods": [
-     2204,
-     290,
-     118
+     2396,
+     364,
+     364
     ]
    },
    {
     "id": "a8516778-c199-4109-a86f-f0193dfbff90",
     "approved": 3,
-    "revision": 3,
-    "key": "a8516778-c199-4109-a86f-f0193dfbff90@3",
+    "revision": 4,
+    "key": "a8516778-c199-4109-a86f-f0193dfbff90@4",
     "name": "Momiji petal",
     "instances": 420,
     "lods": [
      40,
      24,
-     8
+     24
     ]
    }
   ]

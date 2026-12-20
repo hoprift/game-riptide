@@ -28,7 +28,8 @@ export function animateTide(world){
       mesh.position.y+=.35*Math.sin(phase*1.52)
     }
   })
-  const clock={value:0}
+  const clock={value:0},strength={value:1}
+  world.root.userData.tideStrength=strength
   // The GLB may deduplicate the station's material with the animals'.
   // Restrict the light projection to the opaque level geometry.
   const projected=new Map()
@@ -36,7 +37,7 @@ export function animateTide(world){
     if(!o.isMesh||o.userData.level==null||!o.material.isMeshStandardMaterial||o.material.transparent)return
     if(!projected.has(o.material)){
       const material=o.material.clone()
-      caustics(material,clock)
+      caustics(material,clock,strength)
       projected.set(o.material,material)
     }
     o.material=projected.get(o.material)
@@ -98,13 +99,14 @@ function manta(mesh,bank,index){
 }
 
 // World-space refraction shared across all levels, before tone mapping and fog.
-function caustics(material,clock){
+function caustics(material,clock,strength){
   material.onBeforeCompile=shader=>{
     shader.uniforms.tideTime=clock
+    shader.uniforms.tideStrength=strength
     shader.vertexShader='varying vec3 tidePoint;\n'+shader.vertexShader.replace(
       '#include <project_vertex>',
       '#include <project_vertex>\n tidePoint = (modelMatrix * vec4(transformed,1.)).xyz;')
-    shader.fragmentShader='varying vec3 tidePoint;\nuniform float tideTime;\n'+shader.fragmentShader.replace(
+    shader.fragmentShader='varying vec3 tidePoint;\nuniform float tideTime,tideStrength;\n'+shader.fragmentShader.replace(
       '#include <opaque_fragment>',`
       vec2 uvTide = (tidePoint.xz + vec2(.37,.26)*tidePoint.y)*.65;
       float tt = tideTime*.32;
@@ -122,7 +124,7 @@ function caustics(material,clock){
       float edgeTide = nextTide-nearTide;
       float fadeTide = 1.-smoothstep(8.,30.,length(vViewPosition));
       float glowTide = 1.-smoothstep(0.,.102,edgeTide);
-      outgoingLight += vec3(.38,.93,1.)*(outgoingLight+.075)*(.28*glowTide*fadeTide);
+      outgoingLight += vec3(.38,.93,1.)*(outgoingLight+.075)*(.28*tideStrength*glowTide*fadeTide);
       #include <opaque_fragment>`)
   }
   material.needsUpdate=true

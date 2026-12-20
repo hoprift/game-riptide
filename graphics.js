@@ -1,3 +1,5 @@
+import {applyEnvironment} from './environment.js'
+import {gradeGLSL} from '@kern/environment'
 import * as T from 'three'
 import {graphicsProfile,shadowClock} from '@kern/runtime'
 import {discBatch} from './disc-batch.js'
@@ -15,23 +17,37 @@ function studio(renderer){
 
 export function createGraphics(renderer,hands){
   const flash=new T.PointLight(0xffbb64,0,5)
-  const target=new T.WebGLRenderTarget(1,1,{samples:2,resolveDepthBuffer:false})
+  const target=new T.WebGLRenderTarget(1,1,{samples:2,depthTexture:new T.DepthTexture(1,1)})
   const size=new T.Vector2()
   const lens=new T.OrthographicCamera(-1,1,1,-1,0,1)
-  const uniforms={frame:{value:target.texture},strength:{value:0},damage:{value:0}}
+  const uniforms={depthFrame:{value:target.depthTexture},clip:{value:new T.Vector2()},ao:{value:0},tone:{value:new T.Vector3()},frame:{value:target.texture},strength:{value:0},damage:{value:0}}
   const pass=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     depthTest:false,depthWrite:false,uniforms,
     vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader:`varying vec2 v;uniform sampler2D frame;uniform float strength,damage;
+    fragmentShader:gradeGLSL+`uniform vec3 tone;varying vec2 v;uniform sampler2D frame;uniform float strength,damage,ao;
+      uniform sampler2D depthFrame;
+      uniform vec2 clip;
+      float distanceAt(vec2 uv){
+        float z=texture2D(depthFrame,uv).r;
+        return clip.x*clip.y/(clip.y-z*(clip.y-clip.x));
+      }
       void main(){
         vec3 color=texture2D(frame,v).rgb;
         vec2 d=2.5/vec2(textureSize(frame,0));
         vec3 bright=texture2D(frame,v+d).rgb+texture2D(frame,v-d).rgb+
           texture2D(frame,v+vec2(-d.x,d.y)).rgb+texture2D(frame,v+vec2(d.x,-d.y)).rgb;
+        float z=distanceAt(v),shade=0.;
+        // Short-range depth differences only. Ignore distant silhouettes.
+        for(int i=0;i<8;i++){
+          float a=float(i)*.785398;
+          float dz=z-distanceAt(v+vec2(cos(a),sin(a))*d*clamp(12./z,1.,3.));
+          shade+=smoothstep(.035,.18,dz)*(1.-smoothstep(.2,.8,dz));
+        }
+        color*=1.-ao*shade*.125;
         float edge=smoothstep(.22,.7,length(v-.5));
         color+=max(bright*.25-.6,vec3(0.))*strength;
         color+=edge*damage*vec3(.17,.016,.005);
-        gl_FragColor=vec4(color,1.);
+        gl_FragColor=vec4(kernGrade(color,tone.x,tone.y,tone.z),1.);
         #include <colorspace_fragment>
       }`
   }))
@@ -41,9 +57,10 @@ export function createGraphics(renderer,hands){
   const frustum=new T.Frustum(),matrix=new T.Matrix4(),sphere=new T.Sphere()
   const hidden=[],props=[],batches=new WeakMap()
   let gallery
-  let quality,probe,root,active,damage=0
+  let level,rig,quality,probe,root,active,damage=0
   function configure(config){
-    quality=graphicsProfile(config.graphics)
+    level=config.graphics
+    quality=graphicsProfile(level)
     renderer.shadowMap.enabled=config.shadows&&!!quality.shadow
     active=null
     if(!quality.bloom&&target.width>1)target.setSize(1,1)
@@ -60,6 +77,9 @@ export function createGraphics(renderer,hands){
     const scene=world.scene
     active=scene
     root=world.scenery
+    rig=applyEnvironment(root,level,!!quality.bloom)
+    const p=rig.profile
+    uniforms.tone.value.set(p.exposure,p.saturation,p.contrast)
     if(!batches.has(world))batches.set(world,renderer.extensions?.has('WEBGL_multi_draw')?discBatch(world):null)
     gallery=batches.get(world)
     props.length=0
@@ -79,7 +99,7 @@ export function createGraphics(renderer,hands){
     scene.traverse(light=>{
       if(!light.isDirectionalLight||!light.castShadow)return
       const shadow=light.shadow
-      const resolution=Math.min(quality.shadow,renderer.capabilities.maxTextureSize)
+      const resolution=Math.min(p.shadowSize,renderer.capabilities.maxTextureSize)
       if(resolution&&shadow.mapSize.x!==resolution){
         shadow.dispose()
         shadow.map=null
@@ -95,6 +115,7 @@ export function createGraphics(renderer,hands){
   function draw(world,camera,dt,inside,fire,aim){
     const scene=world.scene
     if(active!==scene||root!==world.scenery)bind(world)
+    rig.update?.(dt)
     const update=refresh(dt,true)
     for(const {shadow,light,last} of lights){
       if(update||!last.equals(light.position))shadow.needsUpdate=true
@@ -102,7 +123,7 @@ export function createGraphics(renderer,hands){
     }
     const fog=scene.fog
     if(fog?.isFogExp2){
-      const density=fogDensity.get(fog)*quality.haze*(inside?.74:1)
+      const density=fogDensity.get(fog)*rig.profile.haze*(inside?.74:1)
       fog.density=T.MathUtils.damp(fog.density,density,5,dt)
     }
     damage=Math.max(0,damage-dt*4)
@@ -142,8 +163,10 @@ export function createGraphics(renderer,hands){
       if(quality.bloom)renderer.setRenderTarget(null)
     }
     if(quality.bloom){
-      uniforms.strength.value=quality.bloom*(inside?.72:1)
+      uniforms.strength.value=rig.profile.bloom*(inside?.72:1)
       uniforms.damage.value=damage
+      uniforms.clip.value.set(camera.near,camera.far)
+      uniforms.ao.value=rig.profile.ao
       renderer.clear()
       renderer.render(pass,lens)
     }

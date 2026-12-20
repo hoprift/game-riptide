@@ -6,7 +6,7 @@
  "world": {
   "id": "sh-pelagos",
   "name": "Pelagos",
-  "revision": 4
+  "revision": 6
  },
  "target": {
   "project": "riptide-shooter",
@@ -14,8 +14,8 @@
  },
  "source": {
   "world": "sh-pelagos",
-  "revision": 4,
-  "worldHash": "ed98e48e9d129296f43ef266fe6815a94eb56b18e6dc07434367ea5e472b554c"
+  "revision": 6,
+  "worldHash": "2e1715f3ac3fa2b3924d702432639e9b39dfcf89704a69a68bc931efbe817ecd"
  },
  "export": {
   "packVersion": 2,
@@ -67,19 +67,19 @@
   "manifest.json"
  ],
  "hashes": {
-  "world.json": "ed98e48e9d129296f43ef266fe6815a94eb56b18e6dc07434367ea5e472b554c",
-  "world.glb": "9541144e9b06a89985b6489b50d2ba720e27ad1ac9bbb9c84b25c74267a80d30",
-  "props.glb": "237af2d28c85e8e5f8543d89dcac13ce649e92733c9d20dfc64388888e80b2b0",
+  "world.json": "2e1715f3ac3fa2b3924d702432639e9b39dfcf89704a69a68bc931efbe817ecd",
+  "world.glb": "0350e4964408a7e9efb8b1695949cd5d0ac23cfd3691fd403df1e73cd4c6f9fc",
+  "props.glb": "cef48760af7195bb5d34f2faa4a7d7f59bc97d3afce8c9501d82f5168fdae592",
   "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
-  "forma-world.js": "ddc41918cf3d6d168177071e6eb7d3fe6ee7e24a5bd430107f647f53e6cea7e5",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
   "colliders.json": "2a04d68b111bdb3a9f3fbe35bc3b60b4984150b19fe1e37d5d3e33b3a13bfb15",
   "markers.json": "99ead796c094e6999e4c48163ee4ce7d32b76150b71698f0405846cf3b71aae2",
-  "lights.json": "14b5ceaff9a68bc81ed0937e15a6397934109ce42abc7cdfc33eaea7b1d9d3ce",
+  "lights.json": "008c5073b99f16324699270a09e1f5bbb600afbcb692ff2ef042a86721a08118",
   "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
  },
  "stats": {
-  "triangles": 58788,
-  "drawCalls": 23,
+  "triangles": 73364,
+  "drawCalls": 28,
   "solids": 2891,
   "colliders": 56,
   "lights": 0,
@@ -87,7 +87,7 @@
    0
   ],
   "materials": 3,
-  "libraryProps": 2
+  "libraryProps": 66
  },
  "dependencies": {
   "runtime": [
@@ -98,14 +98,74 @@
    {
     "id": "0af22dd7-90d8-4901-b404-d482ec8a0715",
     "approved": 4,
-    "revision": 4,
-    "key": "0af22dd7-90d8-4901-b404-d482ec8a0715@4",
+    "revision": 5,
+    "key": "0af22dd7-90d8-4901-b404-d482ec8a0715@5",
     "name": "Ivory Tip Coral",
     "instances": 2,
     "lods": [
      3840,
      1878,
-     764
+     1322
+    ]
+   },
+   {
+    "id": "81e57c09-bdaa-4fa2-9677-f35493326267",
+    "revision": 1,
+    "key": "81e57c09-bdaa-4fa2-9677-f35493326267@1",
+    "name": "Pelagos · service rail",
+    "instances": 12,
+    "lods": [
+     156,
+     60,
+     60
+    ]
+   },
+   {
+    "id": "64520f6b-9c1c-4ec1-a7de-70561d776ad1",
+    "revision": 1,
+    "key": "64520f6b-9c1c-4ec1-a7de-70561d776ad1@1",
+    "name": "Pelagos · intake",
+    "instances": 24,
+    "lods": [
+     228,
+     100,
+     100
+    ]
+   },
+   {
+    "id": "71e2a0ef-a12e-40e8-937d-4bb607904b98",
+    "revision": 1,
+    "key": "71e2a0ef-a12e-40e8-937d-4bb607904b98@1",
+    "name": "Pelagos · shutoff",
+    "instances": 8,
+    "lods": [
+     264,
+     264,
+     264
+    ]
+   },
+   {
+    "id": "201f9d8e-f320-49f1-8e79-893e2bfa124e",
+    "revision": 1,
+    "key": "201f9d8e-f320-49f1-8e79-893e2bfa124e@1",
+    "name": "Pelagos · manometer",
+    "instances": 8,
+    "lods": [
+     256,
+     180,
+     180
+    ]
+   },
+   {
+    "id": "f1356e5b-25d4-45aa-a6d2-c8f6b2a2689c",
+    "revision": 1,
+    "key": "f1356e5b-25d4-45aa-a6d2-c8f6b2a2689c@1",
+    "name": "Pelagos · breaker bank",
+    "instances": 12,
+    "lods": [
+     256,
+     96,
+     96
     ]
    }
   ]

@@ -6,6 +6,20 @@
    "enabled": true,
    "density": 0.009
   },
+  "style": {
+   "preset": "tropical",
+   "sunColor": "#fff0cc",
+   "shallowColor": "#54dfcd",
+   "deepColor": "#116596",
+   "sunIntensity": 1.09,
+   "fillIntensity": 0.95,
+   "haze": 0.87,
+   "wind": 0.75,
+   "exposure": 1.055,
+   "saturation": 1.09,
+   "contrast": 1.085,
+   "bloom": 0.52
+  },
   "background": "#99deff",
   "fogColor": "#ffefd7",
   "fogMode": "exp2",

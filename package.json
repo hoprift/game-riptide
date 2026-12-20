@@ -29,6 +29,7 @@
     }
   },
   "dependencies": {
+    "@kern/environment": "file:vendor/kern-runtime-0.38.0.tgz",
     "@kern/runtime": "file:vendor/kern-runtime-0.37.0-riptide.1.tgz",
     "@vercel/functions": "^4.0.4",
     "playwright": "^1.66.0",

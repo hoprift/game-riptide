@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riptide · Kartenvergleich</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1720;color:#e5f1f2;font:16px/1.5 system-ui;margin:0 auto;padding:3vw;max-width:1280px}b,a{color:#6be6ce}h1{font-size:clamp(28px,4vw,48px);margin:0}p{color:#bacbd4;max-width:85ch}nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}button,select{background:#19303e;color:inherit;padding:9px 14px;border:none;border-radius:6px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#71e6cb;color:#102332}figure{position:relative;margin:0}img{display:block;width:100%;border-radius:8px}#old{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}span{position:absolute;top:10px;background:#102332e6;padding:5px 10px;border-radius:4px}#rule{position:absolute;inset:0 auto 0 50%;background:white;width:2px}input{width:100%;accent-color:#6be6ce;cursor:ew-resize}table{width:100%;text-align:left;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:10px;border-bottom:1px solid #2c414b;white-space:nowrap}th{color:#83dac9}section{overflow:auto}summary{cursor:pointer}details img{margin:12px 0}
+</style>
+<b>RIPTIDE　 /　 FORMA</b><h1>Die sieben Karten im Vergleich</h1>
+<nav id="maps"></nav>
+<nav><select id="view" aria-label="Ansicht"><option value="overview-">Übersicht</option><option value="">Spielhöhe</option><option value="match">Im Spiel · aktuell</option></select></nav>
+<figure><img id="new" alt="Aktuelle Fassung"><img id="old" alt="Bisherige Fassung"><div id="rule"></div><span style="left:10px">Vorher</span><span style="right:10px">Nachher</span></figure>
+<input id="split" type="range" min="0" max="100" value="50" aria-label="Bildaufteilung">
+<p id="note"></p>
+<h2>Renderzeit auf hoher Qualität</h2>
+<section><table><thead><tr><th>Karte</th><th>Median in ms</th><th>95. Perzentil in ms</th><th>Draw Calls</th><th>Dreiecke</th></tr></thead><tbody><tr><td>Cala Sol</td><td>2,65 → 2,45</td><td>8,30 → 3,30</td><td>34 → 35</td><td>410.710 → 435.446</td></tr><tr><td>Sirocco</td><td>2,35 → 2,75</td><td>6,30 → 10,90</td><td>13 → 13</td><td>176.026 → 155.802</td></tr><tr><td>Nordkai</td><td>1,10 → 1,70</td><td>5,20 → 8,60</td><td>13 → 15</td><td>145.994 → 145.738</td></tr><tr><td>Momiji</td><td>2,90 → 3,20</td><td>4,40 → 4,90</td><td>38 → 38</td><td>580.150 → 612.950</td></tr><tr><td>Frostwerk</td><td>2,55 → 2,70</td><td>4,80 → 6,40</td><td>39 → 39</td><td>358.098 → 385.442</td></tr><tr><td>Pelagos</td><td>2,40 → 2,90</td><td>7,70 → 8,50</td><td>24 → 24</td><td>88.800 → 88.800</td></tr><tr><td>Zephyr</td><td>2,75 → 2,80</td><td>6,50 → 7,20</td><td>28 → 28</td><td>92.873 → 96.873</td></tr></tbody></table></section>
+<p>Links steht jeweils der Ausgangswert. Die Messung umfasst die Welt einschließlich Schatten, Nachbearbeitung und synchronem GPU-Rücklesen, ohne Eingabe, Netzwerk, Waffe und HUD. Auf jeder Karte liefen drei Durchgänge je Fassung mit je acht Aufwärmbildern und 24 Messbildern bei 960 × 540 Pixeln auf einer RTX 4060 Ti. Die Kamera blieb auf Spielhöhe. Die Werte sind keine Match-FPS.</p>
+<a href="paired.json">Einzelmessungen</a> · <a href="models.md">Revisionen und Modellprüfung</a>
+<h2>Modelle in Forma</h2>
+<details><summary>Referenzen und 51 Modelle</summary><img src="reference.png" loading="lazy" alt="Studioübersicht"></details>
+<div id="models"></div>
+<script>
+const names={sirocco:'Sirocco',hafen:'Cala Sol',nordkai:'Nordkai',momiji:'Momiji',frostwerk:'Frostwerk',pelagos:'Pelagos',zephyr:'Zephyr'}
+const $=id=>document.getElementById(id)
+let current='sirocco'
+function show(){
+ const mode=$('view').value,live=mode==='match'
+ $('new').src=live?(current==='hafen'?'after/solo.jpg':'match/'+current+'.jpg'):mode+'after/'+current+'.jpg'
+ $('old').src=(live?'':mode)+'before/'+current+'.jpg'
+ for(const el of document.querySelectorAll('figure span,#old,#rule,#split'))el.style.display=live?'none':''
+ $('note').textContent=live?(current==='hafen'?'Schießstand mit Waffe und HUD.':'Lokale Runde mit zwei oder vier Browser-Spielern.'):'Ziehe den Regler, um die beiden Aufnahmen aus derselben Kameraposition zu vergleichen.'
+ for(const el of $('maps').children)el.setAttribute('aria-pressed',el.value===current)
+}
+for(const [id,title] of Object.entries(names)){
+ const b=document.createElement('button');b.value=id;b.textContent=title;b.onclick=()=>{current=id;show()};$('maps').append(b)
+}
+$('view').onchange=show
+$('split').oninput=e=>{$('rule').style.left=e.target.value+'%';$('old').style.clipPath='inset(0 '+(100-e.target.value)+'% 0 0)'}
+for(const [i,n] of ["Sole Produce Cart · Sole Fruit Crate · Sole Scooter · Sole Tricolore Pennants · Sole Piazza Lamp","Sole Cafe Set · Sole Piazza Bench · Sirocco fountain · Sirocco palm · Sirocco stall","Sirocco crate · Headland Lighthouse · Medieval Barrel · Coast Day Sailer · Clara Regatta Buoy","Momiji peak · Momiji maple · Momiji tile · Momiji paver · Momiji runner","Momiji wall · Momiji gate · Momiji light · Momiji stone · Momiji barrel","Momiji garden · Momiji lantern · Momiji hall · Momiji roof · Momiji spire","Momiji step · Momiji shrine · Momiji petal · Frostwerk Radome · Frostwerk Beacon","Frostwerk Barrier · Frostwerk Transit Lab · Frostwerk Research Lab · Frostwerk Polar Cargo · Frostwerk Polar Cargo red","Frostwerk Polar Cargo yellow · Frostwerk Relay · Frostwerk Dish · Frostwerk generator · Frostwerk cylinders","Frostwerk case · Frostwerk marker · Frostwerk cable · Frostwerk lift · Ivory Tip Coral","Lobby Luggage Trolley"].entries())$('models').insertAdjacentHTML('beforeend','<details><summary>'+n+'</summary><img src="study'+i*5+'.png" loading="lazy" alt="Vergleich der Detailstufen"></details>')
+show()
+</script></html>

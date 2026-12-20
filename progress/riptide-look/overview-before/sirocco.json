@@ -1,0 +1,84 @@
+{
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Ti (0x00002803) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "spawn": [
+    -2,
+    0,
+    16
+  ],
+  "ms": 3,
+  "times": [
+    1.800000011920929,
+    1.9000000059604645,
+    2.2000000178813934,
+    2.2999999821186066,
+    2.2999999821186066,
+    2.4000000059604645,
+    2.4000000059604645,
+    2.5,
+    2.5999999940395355,
+    2.699999988079071,
+    2.699999988079071,
+    2.7000000178813934,
+    3,
+    3.300000011920929,
+    3.300000011920929,
+    3.4000000059604645,
+    3.5,
+    4.5999999940395355,
+    5,
+    5.199999988079071,
+    5.600000023841858,
+    5.700000017881393,
+    6.5999999940395355,
+    7.199999988079071
+  ],
+  "frame": 182,
+  "calls": 13,
+  "triangles": 176026,
+  "points": 0,
+  "lines": 0,
+  "meshes": [
+    [
+      "L0_blockout",
+      "World_geometry",
+      "blockout",
+      "ffffff",
+      null
+    ],
+    [
+      "Sirocco_fountain_7652b1d7-0f84-41ec-bab6-f02b836a88ac@3",
+      "Sirocco_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Sirocco_palm_5176ce17-53b0-4535-9218-50d0f332b102@3",
+      "Sirocco_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Sirocco_stall_703b72da-c41c-401e-bd0a-427d736beaea@3",
+      "Sirocco_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Sole_Tricolore_Pennants_129d4549-50a1-4c28-96b5-3df0dc951025@3",
+      "Sirocco_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Sirocco_crate_32e9482a-69c6-40e2-b749-86e7d2dd3b8c@3",
+      "Sirocco_props",
+      "",
+      "ffffff",
+      null
+    ]
+  ]
+}

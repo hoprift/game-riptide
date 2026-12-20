@@ -44,6 +44,7 @@ export function createGameRuntime({ budget = 32 * 1024 * 1024, cacheRequests = t
     async function mount(loader, scene, source, { bind, ...options } = {}) {
         active()
         const world = await loader(scene, source, { fetch: fetcher, ...options })
+        if (world.environment?.style && world.root?.userData) world.root.userData.environmentStyle = world.environment.style
         const cleanups = [() => world.dispose()]
         let closed = false
         const handle = {

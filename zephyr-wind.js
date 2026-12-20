@@ -27,7 +27,7 @@ export function attachWind(world){
   return {
     update(seconds){
       const t=seconds*speed
-      for(const banner of cloth)banner.update(t)
+      for(const banner of cloth)banner.update(t*(world.root.userData.windStrength??1))
       hands.forEach(({mesh,orientation},i)=>{
         mesh.quaternion.copy(orientation)
         mesh.rotateOnWorldAxis(axis,(i===0?-1:1)*(Math.floor(seconds)%60)*Math.PI/30)

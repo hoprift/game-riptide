@@ -6,7 +6,7 @@
  "world": {
   "id": "sh-hafen",
   "name": "Cala Sol",
-  "revision": 4
+  "revision": 9
  },
  "target": {
   "project": "riptide-shooter",
@@ -14,8 +14,8 @@
  },
  "source": {
   "world": "sh-hafen",
-  "revision": 4,
-  "worldHash": "e9e81b8526c6b36a1799a298a8cdbfeeef3697aa8e7434620f0b54e9fa26cf4d"
+  "revision": 9,
+  "worldHash": "0e7d58acd1ec57a74c3987ecc567f7b57c95745512e28813e77e057b71c5609b"
  },
  "export": {
   "packVersion": 2,
@@ -23,10 +23,10 @@
   "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices",
   "batching": {
    "mode": "auto",
-   "worldDrawCalls": 18,
-   "blockBuckets": 6,
-   "blockChunks": 6,
-   "instancedBatches": 3,
+   "worldDrawCalls": 27,
+   "blockBuckets": 7,
+   "blockChunks": 7,
+   "instancedBatches": 11,
    "instances": 2350,
    "mergedBatches": 1,
    "mergedMeshes": 2,
@@ -67,27 +67,27 @@
   "manifest.json"
  ],
  "hashes": {
-  "world.json": "e9e81b8526c6b36a1799a298a8cdbfeeef3697aa8e7434620f0b54e9fa26cf4d",
-  "world.glb": "eb1e34212ed61740a689053c5bce90ab796ac2bd7f80f2983dcfcf52d1824bc4",
-  "props.glb": "308132d93059e01106594f6c6fa2c3c5d9fb72717d5900b5dd9402348b8aedbf",
+  "world.json": "0e7d58acd1ec57a74c3987ecc567f7b57c95745512e28813e77e057b71c5609b",
+  "world.glb": "77b83bb480140a3be96835956c217aeececb80ed71a4403d1b007fe687519baf",
+  "props.glb": "fe05e9b10b7d98de6fde892d646070f71a8c616d0c081a09be4e532d73cead17",
   "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
-  "forma-world.js": "ddc41918cf3d6d168177071e6eb7d3fe6ee7e24a5bd430107f647f53e6cea7e5",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
   "colliders.json": "533476712eb57275ff348c2141a68862f851337761755127471d4dc908489bfb",
   "markers.json": "a8e84b03ec497499c617786a54e34ef36192ab0289cb8901bc9b06a5bd6b656f",
-  "lights.json": "50f2e23468bee2b8506196d0da19a38cae22829a6bb26aed8aec8905cc3c22a7",
+  "lights.json": "f98cb0de0050c861fdb6a074a5c0b233be779baa5d48ec977fe2b00f63d2b40b",
   "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
  },
  "stats": {
-  "triangles": 224212,
-  "drawCalls": 25,
-  "solids": 6026,
+  "triangles": 288116,
+  "drawCalls": 38,
+  "solids": 5996,
   "colliders": 156,
   "lights": 0,
   "levels": [
    0
   ],
-  "materials": 6,
-  "libraryProps": 24
+  "materials": 7,
+  "libraryProps": 224
  },
  "dependencies": {
   "runtime": [
@@ -97,93 +97,141 @@
   "assets": [
    {
     "id": "c1208e3f-0af3-4c58-b45d-0e40d1cb4d75",
-    "approved": 3,
-    "revision": 3,
-    "key": "c1208e3f-0af3-4c58-b45d-0e40d1cb4d75@3",
+    "approved": 4,
+    "revision": 5,
+    "key": "c1208e3f-0af3-4c58-b45d-0e40d1cb4d75@5",
     "name": "Sole Produce Cart",
     "instances": 3,
     "lods": [
      4836,
-     706,
-     286
+     934,
+     934
     ]
    },
    {
     "id": "e58ecac5-cb22-4069-814b-86dc48c54d00",
-    "approved": 4,
-    "revision": 4,
-    "key": "e58ecac5-cb22-4069-814b-86dc48c54d00@4",
+    "approved": 5,
+    "revision": 6,
+    "key": "e58ecac5-cb22-4069-814b-86dc48c54d00@6",
     "name": "Sole Fruit Crate",
     "instances": 5,
     "lods": [
-     2784,
-     564,
-     230
+     3232,
+     812,
+     812
     ]
    },
    {
     "id": "97b4ac0a-39e8-4a58-916e-cd2c1b3eb2ed",
     "approved": 4,
-    "revision": 4,
-    "key": "97b4ac0a-39e8-4a58-916e-cd2c1b3eb2ed@4",
+    "revision": 5,
+    "key": "97b4ac0a-39e8-4a58-916e-cd2c1b3eb2ed@5",
     "name": "Sole Scooter",
     "instances": 2,
     "lods": [
-     4242,
-     689,
-     279
+     4434,
+     798,
+     792
     ]
    },
    {
     "id": "129d4549-50a1-4c28-96b5-3df0dc951025",
     "approved": 3,
-    "revision": 3,
-    "key": "129d4549-50a1-4c28-96b5-3df0dc951025@3",
+    "revision": 4,
+    "key": "129d4549-50a1-4c28-96b5-3df0dc951025@4",
     "name": "Sole Tricolore Pennants",
     "instances": 2,
     "lods": [
      1196,
-     146,
-     58
+     176,
+     174
     ]
    },
    {
     "id": "86a048e8-2173-46e8-b1f9-38fbe833a7dd",
     "approved": 4,
-    "revision": 4,
-    "key": "86a048e8-2173-46e8-b1f9-38fbe833a7dd@4",
+    "revision": 5,
+    "key": "86a048e8-2173-46e8-b1f9-38fbe833a7dd@5",
     "name": "Sole Piazza Lamp",
     "instances": 6,
     "lods": [
-     3502,
+     3894,
      414,
      167
     ]
    },
    {
     "id": "0568cdf7-f0f1-4929-a2a5-de3e522f46ad",
-    "approved": 4,
-    "revision": 4,
-    "key": "0568cdf7-f0f1-4929-a2a5-de3e522f46ad@4",
+    "approved": 5,
+    "revision": 6,
+    "key": "0568cdf7-f0f1-4929-a2a5-de3e522f46ad@6",
     "name": "Sole Cafe Set",
     "instances": 4,
     "lods": [
-     1952,
-     526,
-     214
+     3408,
+     878,
+     878
     ]
    },
    {
     "id": "a6912822-3d3f-4ed6-8aee-8588af4b205c",
-    "approved": 4,
-    "revision": 4,
-    "key": "a6912822-3d3f-4ed6-8aee-8588af4b205c@4",
+    "approved": 5,
+    "revision": 6,
+    "key": "a6912822-3d3f-4ed6-8aee-8588af4b205c@6",
     "name": "Sole Piazza Bench",
     "instances": 2,
     "lods": [
-     3976,
-     304,
-     124
+     4760,
+     308,
+     308
+    ]
+   },
+   {
+    "id": "af73bbf9-b392-47fc-b319-0fdcdb795261",
+    "revision": 1,
+    "key": "af73bbf9-b392-47fc-b319-0fdcdb795261@1",
+    "name": "Cala Sol · crate shoe",
+    "instances": 116,
+    "lods": [
+     136,
+     104,
+     104
+    ]
+   },
+   {
+    "id": "44f86cb6-706d-4e9b-9bc4-c9d1ee362896",
+    "revision": 1,
+    "key": "44f86cb6-706d-4e9b-9bc4-c9d1ee362896@1",
+    "name": "Cala Sol · gallery lamp",
+    "instances": 30,
+    "lods": [
+     180,
+     84,
+     84
+    ]
+   },
+   {
+    "id": "b74048bd-233a-4e31-aee7-5752f67cc89b",
+    "revision": 1,
+    "key": "b74048bd-233a-4e31-aee7-5752f67cc89b@1",
+    "name": "Cala Sol · orange grower",
+    "instances": 14,
+    "lods": [
+     220,
+     92,
+     92
+    ]
+   },
+   {
+    "id": "d675b58f-a844-4e7e-adf9-3e32cd55bccc",
+    "revision": 1,
+    "key": "d675b58f-a844-4e7e-adf9-3e32cd55bccc@1",
+    "name": "Cala Sol · planter rosette",
+    "instances": 40,
+    "lods": [
+     92,
+     92,
+     92
     ]
    }
   ]

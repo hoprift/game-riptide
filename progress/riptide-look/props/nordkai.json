@@ -1,0 +1,140 @@
+{
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Ti (0x00002803) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "surfaces": [
+    [
+      "L0_riptide_sea_2388ad",
+      "riptide_sea",
+      "MeshStandardMaterial"
+    ]
+  ],
+  "spawn": [
+    -3,
+    0,
+    16
+  ],
+  "ms": 4.200000017881393,
+  "times": [
+    2.7999999821186066,
+    2.800000011920929,
+    2.9000000059604645,
+    2.9000000059604645,
+    3,
+    3,
+    3.0999999940395355,
+    3.199999988079071,
+    3.5999999940395355,
+    3.7000000178813934,
+    3.7000000178813934,
+    3.7999999821186066,
+    4.200000017881393,
+    4.200000017881393,
+    4.300000011920929,
+    4.300000011920929,
+    4.5,
+    4.800000011920929,
+    5,
+    5.100000023841858,
+    5.199999988079071,
+    5.199999988079071,
+    5.200000017881393,
+    7.100000023841858
+  ],
+  "frame": 246,
+  "calls": 27,
+  "triangles": 200026,
+  "points": 0,
+  "lines": 0,
+  "meshes": [
+    [
+      "L0_blockout#0",
+      "World_geometry",
+      "blockout",
+      "ffffff",
+      null
+    ],
+    [
+      "L0_blockout#1",
+      "World_geometry",
+      "blockout",
+      "ffffff",
+      null
+    ],
+    [
+      "L0_riptide_sea_2388ad",
+      "World_geometry",
+      "riptide_sea",
+      "2388ad",
+      null
+    ],
+    [
+      "Headland_Lighthouse_1993eff5-0960-4835-afee-8b609595d5b8@4",
+      "Nordkai_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Medieval_Barrel_79e53ce8-9ea8-45f0-916f-f065311e1847@7",
+      "Nordkai_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Coast_Day_Sailer_0224144f-5440-43b8-b9fc-22f18eab8109@6",
+      "Nordkai_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Clara_Regatta_Buoy_6b6f735b-9e5f-4db3-bc15-34c516075007@5",
+      "Nordkai_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Nordkai_·_cargo_latch_3eec840c-2436-4e0d-903e-f25bd3bf39e3@1",
+      "Nordkai_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Nordkai_·_cargo_manifest_5a29d8ff-0b4d-4aff-a7ed-a290a454760a@1",
+      "Nordkai_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Nordkai_·_cable_drum_c1537b69-1a8a-43fb-8c74-bed3a7627465@1",
+      "Nordkai_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Nordkai_·_rope_lattice_97a4e892-cb01-429a-91f9-4e0c473d71ee@1",
+      "Nordkai_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Nordkai_·_quay_reflector_a67eed23-2827-4b5a-b176-956916711efd@1",
+      "Nordkai_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Nordkai_·_crane_cab_2be35e65-808b-4483-b892-fe521de58182@1",
+      "Nordkai_props",
+      "",
+      "ffffff",
+      null
+    ]
+  ]
+}

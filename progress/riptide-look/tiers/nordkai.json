@@ -1,0 +1,98 @@
+{
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Ti (0x00002803) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "surfaces": [
+    [
+      "L0_riptide_sea_2388ad",
+      "riptide_sea",
+      "MeshStandardMaterial"
+    ]
+  ],
+  "spawn": [
+    -3,
+    0,
+    16
+  ],
+  "ms": 2.7000000178813934,
+  "times": [
+    1.9000000059604645,
+    2,
+    2,
+    2,
+    2.0999999940395355,
+    2.0999999940395355,
+    2.0999999940395355,
+    2.2000000178813934,
+    2.2999999821186066,
+    2.300000011920929,
+    2.4000000059604645,
+    2.5,
+    2.7000000178813934,
+    2.7999999821186066,
+    2.800000011920929,
+    2.800000011920929,
+    2.9000000059604645,
+    2.9000000059604645,
+    3,
+    3,
+    3.699999988079071,
+    4,
+    6.5,
+    10.300000011920929
+  ],
+  "frame": 426,
+  "calls": 15,
+  "triangles": 145738,
+  "points": 0,
+  "lines": 0,
+  "meshes": [
+    [
+      "Headland_Lighthouse_1993eff5-0960-4835-afee-8b609595d5b8@4",
+      "Nordkai_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Medieval_Barrel_79e53ce8-9ea8-45f0-916f-f065311e1847@7",
+      "Nordkai_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Coast_Day_Sailer_0224144f-5440-43b8-b9fc-22f18eab8109@6",
+      "Nordkai_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Clara_Regatta_Buoy_6b6f735b-9e5f-4db3-bc15-34c516075007@5",
+      "Nordkai_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "L0_blockout#0",
+      "World_geometry",
+      "blockout",
+      "ffffff",
+      null
+    ],
+    [
+      "L0_blockout#1",
+      "World_geometry",
+      "blockout",
+      "ffffff",
+      null
+    ],
+    [
+      "L0_riptide_sea_2388ad",
+      "World_geometry",
+      "riptide_sea",
+      "2388ad",
+      null
+    ]
+  ]
+}

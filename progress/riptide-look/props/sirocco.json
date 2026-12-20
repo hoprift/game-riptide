@@ -1,0 +1,133 @@
+{
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Ti (0x00002803) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "surfaces": [
+    [
+      "Sirocco_palm_5176ce17-53b0-4535-9218-50d0f332b102@4",
+      "",
+      "MeshStandardMaterial"
+    ]
+  ],
+  "spawn": [
+    -2,
+    0,
+    16
+  ],
+  "ms": 3.699999988079071,
+  "times": [
+    2.5,
+    2.699999988079071,
+    2.7999999821186066,
+    2.9000000059604645,
+    3,
+    3.0999999940395355,
+    3.199999988079071,
+    3.199999988079071,
+    3.199999988079071,
+    3.2999999821186066,
+    3.4000000059604645,
+    3.5999999940395355,
+    3.699999988079071,
+    3.7999999821186066,
+    3.9000000059604645,
+    4.0999999940395355,
+    4.0999999940395355,
+    4.199999988079071,
+    4.199999988079071,
+    4.4000000059604645,
+    4.5,
+    5,
+    5.5,
+    5.799999982118607
+  ],
+  "frame": 182,
+  "calls": 25,
+  "triangles": 251866,
+  "points": 0,
+  "lines": 0,
+  "meshes": [
+    [
+      "L0_blockout",
+      "World_geometry",
+      "blockout",
+      "ffffff",
+      null
+    ],
+    [
+      "Sirocco_fountain_7652b1d7-0f84-41ec-bab6-f02b836a88ac@4",
+      "Sirocco_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Sirocco_palm_5176ce17-53b0-4535-9218-50d0f332b102@4",
+      "Sirocco_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Sirocco_stall_703b72da-c41c-401e-bd0a-427d736beaea@4",
+      "Sirocco_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Sole_Tricolore_Pennants_129d4549-50a1-4c28-96b5-3df0dc951025@4",
+      "Sirocco_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Sirocco_crate_32e9482a-69c6-40e2-b749-86e7d2dd3b8c@4",
+      "Sirocco_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Sirocco_·_fountain_frieze_62b088ba-a808-46ac-be4f-058567438957@1",
+      "Sirocco_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Sirocco_·_Turquoise_door_176c9f34-9861-463f-a578-9179151caa1a@1",
+      "Sirocco_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Sirocco_·_pierced_screen_f550b710-0bbd-4e5c-8578-3eb27d767aef@1",
+      "Sirocco_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Sirocco_·_Cedar_door_5f8bdf3c-bfe2-4302-9753-f99f6ebb4ec6@1",
+      "Sirocco_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Sirocco_·_cedar_shutters_5e389e2f-d7f4-4756-ab80-a61c6e97eda3@1",
+      "Sirocco_props",
+      "",
+      "ffffff",
+      null
+    ],
+    [
+      "Sirocco_·_date_chest_196fffa8-b01e-48b9-9ebb-d6f6d87db7a5@1",
+      "Sirocco_props",
+      "",
+      "ffffff",
+      null
+    ]
+  ]
+}
