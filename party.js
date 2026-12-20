@@ -1,3 +1,4 @@
+import {partyEndpoint,parsePartyMessage,sendPartyPacket} from './vendor/hoprift-sdk/transport.js'
 import {partyConnection} from './vendor/hoprift-sdk/connection.js'
 import {game as session} from './hoprift-session.js'
 import {networkLink,retryDelay} from '@kern/runtime'
@@ -6,11 +7,11 @@ import {encodeMotion} from './remote-motion.js'
 import {createPrediction} from './party-prediction.js'
 
 function endpoint(){
-  if(session.supports('cloud') && location.hostname==='127.0.0.1')return (location.protocol==='https:'?'wss://':'ws://')+location.host+'/party-ws'
+  if(session.supports('cloud') && location.hostname==='127.0.0.1')return partyEndpoint()
   if(import.meta.env.VITE_PARTY_URL)return import.meta.env.VITE_PARTY_URL
   if(location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname))
     return 'ws://127.0.0.1:8790/party-ws'
-  return (location.protocol==='https:'?'wss://':'ws://')+location.host+'/party-ws'
+  return partyEndpoint()
 }
 
 export function createParty({stock,prepare,round,syncPlayers,exit,pose,hit,phase,emote,equipment}){
@@ -40,10 +41,7 @@ export function createParty({stock,prepare,round,syncPlayers,exit,pose,hit,phase
     if(error)ui.error(error)
   }
   function transmit(data){
-    if(socket?.readyState!==WebSocket.OPEN)return false
-    if(data.type==='pose'&&socket.bufferedAmount>2048)return false
-    socket.send(encodeMotion(link,data,cosmetics))
-    return true
+    return sendPartyPacket(socket,data,packet=>encodeMotion(link,packet,cosmetics),data.type==='pose'?2048:Infinity)
   }
   function receive(message){
     switch(message.type){
@@ -124,11 +122,7 @@ export function createParty({stock,prepare,round,syncPlayers,exit,pose,hit,phase
           transmit(data)
         },
         ping:()=>transmit({type:'ping',at:Math.floor(performance.now())}),
-        message(e){
-          link.receive(e.data)
-          const message=JSON.parse(e.data)
-          receive(message)
-        },
+        message(e){receive(parsePartyMessage(link,e))},
         disconnect:recover
       })
     }catch{reset('Party-Adresse ungültig.')}

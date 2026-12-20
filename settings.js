@@ -1,5 +1,5 @@
 import {gameSettings} from './hoprift-session.js'
-import {settingsMenu,captureBinding,hotkeys,germanKeyLabel as keyLabel,drawCrosshair} from './vendor/hoprift-sdk/game.js'
+import {settingsMenu,createPreferencePanel,settingRows,hotkeys,germanKeyLabel as keyLabel,drawCrosshair} from './vendor/hoprift-sdk/game.js'
 import {palettes,skinNames} from './variants.js'
 import './settings.css'
 
@@ -75,13 +75,7 @@ function load(){
     return {...s,variants,crosshair,bindings:keys.restore(s.bindings)}
   }})
 }
-function slider(key){
-  const [min,max,step,label]=ranges[key]
-  return `<label class="st-row"><span>${label}</span><input type="range" min="${min}" max="${max}" step="${step}" name="${key}"><output data-for="${key}"></output></label>`
-}
-function toggle(key,text){
-  return `<label class="st-row"><span>${text}</span><input type="checkbox" name="${key}"></label>`
-}
+const {slider,toggle}=settingRows(ranges)
 
 export function createSettings(onChange=()=>{},onClose=()=>{}){
   const preferences=load()
@@ -195,108 +189,28 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
   document.body.append(panel)
   const find=s=>panel.querySelector(s)
   const all=s=>panel.querySelectorAll(s)
-  const status=find('[role=status]')
   const group=k=>Object.hasOwn(cfg.crosshair,k)?cfg.crosshair:cfg
-  let tab=0, binding=null
-  // Physical codes stay stable. Show the legends printed on the active keyboard.
-  navigator.keyboard?.getLayoutMap?.().then(layout=>{
-    layout.forEach((value,code)=>{
-      if(value.length===1 && value.trim() && !code.startsWith('Numpad'))labels[code]=value.toUpperCase()
-    })
-    if(panel.open)render()
-    onChange(cfg)
-  }).catch(()=>{})
-  function select(index){
-    tab=index
-    menu.select(menu.ids[index],all('[data-tab]'),all('section'))
-    find('.st-body').scrollTop=0
-    status.textContent=''
-    find('[data-reset]').title=tabs[tab]+' zurücksetzen'
-  }
-  function render(){
-    find('[name=shadows]').disabled=cfg.graphics==='low'
-    for(const el of all('input,select')){
-      const k=el.name,v=group(k)[k]
-      if(el.type==='checkbox') el.checked=v
-      else el.value=v
-      if(el.type==='range'){
-        el.style.setProperty('--value',((v-el.min)/(el.max-el.min)*100)+'%')
-        find('[data-for="'+k+'"]').textContent=volumes.includes(k)||k==='scale'||k==='hudScale'||k==='cameraMotion'||k==='sensitivity'?Math.round(v*100)+' %':v+' px'
-      }
+  const ui=createPreferencePanel({
+    panel,menu,preferences,keys,tabs,group,onClose,onChange,
+    formatRange:(k,v)=>volumes.includes(k)||['scale','hudScale','cameraMotion','sensitivity'].includes(k)?Math.round(v*100)+' %':v+' px',
+    renderExtra(){
+      find('[name=shadows]').disabled=cfg.graphics==='low'
+      for(const el of all('[data-color]'))el.setAttribute('aria-pressed',String(el.dataset.color===cfg.crosshair.color))
+      for(const el of all('[data-slot]'))el.setAttribute('aria-pressed',String(cfg.variants[el.dataset.slot]===+el.dataset.variant))
+      drawCrosshair(find('.st-mark'),cfg.crosshair)
+    },
+    buttonAction(d,commit){
+      if(d.color){cfg.crosshair.color=d.color;commit()}
+      if(d.slot!==undefined){cfg.variants[d.slot]=+d.variant;commit()}
     }
-    for(const el of all('[data-bind]')){
-      const k=el.dataset.bind
-      el.textContent=k===binding?'…':keyLabel(cfg.bindings[k])
-      el.classList.toggle('st-active',k===binding)
-    }
-    for(const el of all('[data-color]'))el.setAttribute('aria-pressed',String(el.dataset.color===cfg.crosshair.color))
-    for(const el of all('[data-slot]'))el.setAttribute('aria-pressed',String(cfg.variants[el.dataset.slot]===+el.dataset.variant))
-    drawCrosshair(find('.st-mark'),cfg.crosshair)
-  }
-  function commit(msg='Gespeichert'){
-    status.textContent=msg
-    if(!preferences.save())status.textContent='Nur für diese Sitzung'
-    render()
-    onChange(cfg)
-  }
-  function close(){
-    binding=null
-    panel.close()
-    onClose()
-  }
-  panel.oncancel=e=>{e.preventDefault();close()}
-  panel.oninput=e=>{
-    const el=e.target
-    group(el.name)[el.name]=menu.read(el)
-    commit()
-  }
-  let suppressClick=false
-  panel.oncontextmenu=e=>e.preventDefault()
-  panel.onauxclick=e=>e.preventDefault()
-  panel.onclick=e=>{
-    if(suppressClick&&e.detail){e.preventDefault();suppressClick=false;return}
-    const btn=e.target.closest('button')
-    if(!btn)return
-    const d=btn.dataset
-    if(d.tab!==undefined)select(+d.tab)
-    if(d.close!==undefined||d.done!==undefined)close()
-    if(d.bind){
-      binding=d.bind
-      status.textContent='Eingabe erwartet …'
-      render()
-    }
-    if(d.color){cfg.crosshair.color=d.color;commit()}
-    if(d.slot!==undefined){cfg.variants[d.slot]=+d.variant;commit()}
-    if(d.reset!==undefined){
-      const ok=menu.reset()
-      status.textContent=ok?tabs[tab]+' zurückgesetzt':'Nur für diese Sitzung'
-      render()
-      onChange(cfg)
-    }
-  }
-  function capture(e){
-    if(e.type==='mousedown')suppressClick=!!binding
-    if(!binding||!panel.open)return
-    captureBinding(e,()=>{
-      binding=null;render();status.textContent='Abgebrochen'
-    },code=>{
-      const result=keys.bind(cfg.bindings,binding,code)
-      if(!result){status.textContent='Zum Halten eine Taste wählen';return}
-      binding=null
-      commit(result==='swapped'?'Belegung getauscht':'Gespeichert')
-    },()=>{status.textContent='Andere Taste wählen'})
-  }
-  for(const name of ['keydown','mousedown','wheel'])panel.addEventListener(name,capture,{capture:true,passive:false})
+  })
   return {
-    action:code=>keys.action(cfg.bindings,code),
+    ...ui,
+    get isOpen(){return ui.isOpen},
     savePreferences(third,muted){
       cfg.third=third
       cfg.muted=muted
       preferences.save()
-    },
-    open(){select(tab);render();panel.showModal()},
-    close,
-    get value(){return cfg},
-    get isOpen(){return panel.open}
+    }
   }
 }

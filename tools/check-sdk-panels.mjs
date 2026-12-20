@@ -1,0 +1,52 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+
+// Exercise the built game without contacting a lobby or starting a party.
+const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--enable-unsafe-swiftshader']})
+try {
+  const page=await browser.newPage({viewport:{width:1200,height:750}})
+  const errors=[]
+  page.on('pageerror',error=>errors.push(error))
+  page.setDefaultTimeout(60000)
+  const base='http://127.0.0.1:5218'
+  await page.route('**/*',route=>{
+    const url=new URL(route.request().url())
+    if(url.origin!==base)return route.abort()
+    return route.fulfill({path:'dist'+(url.pathname==='/'?'/index.html':url.pathname)})
+  })
+  const click=selector=>page.click(selector)
+  const openTab=i=>click('#rt-settings [data-tab="'+i+'"]')
+  const board=page.locator('#scoreboard')
+  await page.goto(base)
+  await click('#options')
+  await page.selectOption('#rt-settings [name=graphics]','low')
+  assert.ok(await page.isDisabled('#rt-settings [name=shadows]'))
+  await click('#rt-settings [data-reset]')
+  assert.ok(!await page.isDisabled('#rt-settings [name=shadows]'))
+  await openTab(1)
+  await click('[data-bind="Tab"]')
+  await page.keyboard.press('k')
+  assert.equal(await page.textContent('[data-bind="Tab"]'),'K')
+  await openTab(2)
+  await click('[data-color="#68ffdb"]')
+  assert.equal(await page.getAttribute('[data-color="#68ffdb"]','aria-pressed'),'true')
+  await openTab(3)
+  await click('[data-slot="0"][data-variant="2"]')
+  await openTab(4)
+  assert.equal(await page.locator('#rt-settings section:visible [type=range]').count(),6)
+  await click('#rt-settings [data-done]')
+  await page.reload()
+  await click('#options')
+  await openTab(3)
+  assert.equal(await page.getAttribute('[data-slot="0"][data-variant="2"]','aria-pressed'),'true')
+  await page.keyboard.press('Escape')
+  await click('#play')
+  await page.waitForFunction(()=>document.pointerLockElement && document.querySelector('#start').hidden)
+  await page.keyboard.down('k')
+  await board.waitFor({state:'visible'})
+  await board.locator('tbody tr').first().waitFor()
+  await page.keyboard.up('k')
+  await board.waitFor({state:'hidden'})
+  assert.deepEqual(errors,[])
+  console.log('SDK panels, remapping, persistence and in-game scoreboard passed')
+} finally { await browser.close() }

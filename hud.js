@@ -1,3 +1,4 @@
+import {bindHud} from './vendor/hoprift-sdk/game.js'
 import * as formaMotion from './forma-motion/presentation.js'
 import './hud.css'
 import {catalog} from './gameplay.js'
@@ -55,9 +56,6 @@ export function createHUD() {
   const ammo=document.createElement('b')
   ammo.className='rt-ammo'
   const reticle = get('.rt-reticle'), marker = get('.rt-hit'), reward = get('.rt-reward')
-  function set(key,value) {
-    if (fields[key].textContent !== value) fields[key].textContent = value
-  }
   const counter=get('.rt-fps'), warning=get('.rt-blocked')
   function configure({variants,crosshair,fps,ping,hudScale},loadout){
     panel.style.setProperty('--hud-scale',hudScale)
@@ -73,19 +71,24 @@ export function createHUD() {
   }
   const score=get('.rt-discs'),bull=get('.rt-bull')
   const scope=get('.rt-scope')
-  function update({loadout,kills,spread,fps,dx,dy,blocked,zone,discHits,scoped=false}) {
+  const updateCounters=bindHud({
+    zone:{element:fields.zone},
+    discHits:{element:fields.discs},
+    kills:{element:fields.count,format:n=>String(n).padStart(2,'0')},
+    fps:{element:counter,format:n=>n+' FPS'},
+    score:{element:score,read:frame=>frame.zone==='GALERIE'||Boolean(frame.discHits)},
+    blocked:{element:warning,read:frame=>Boolean(frame.blocked)}
+  })
+  function update(frame) {
+    const {loadout,spread,dx,dy,blocked,scoped=false}=frame
+    updateCounters(frame)
     if(scope.hidden===scoped){
       scope.hidden=!scoped
       reticle.hidden=scoped
     }
     if(scoped)scope.style.translate=dx.toFixed(2)+'px '+dy.toFixed(2)+'px'
-    set('zone',zone)
-    set('discs',String(discHits))
-    score.hidden=zone!=='GALERIE'&&!discHits
     const {slot:index,reload}=loadout
-    if(!counter.hidden)counter.textContent=fps+' FPS'
     reticle.classList.toggle('rt-reloading',Boolean(reload))
-    set('count',String(kills).padStart(2,'0'))
     slots.forEach((slot,i)=>{
       slot.classList.toggle('rt-active',index===i)
     })
@@ -95,7 +98,6 @@ export function createHUD() {
       const count=loadout.ammo+'/'+loadout.max
       if(ammo.textContent!==count)ammo.textContent=count
     }else if(ammo.parentNode)ammo.remove()
-    warning.hidden=!blocked
     reticle.classList.toggle('rt-obstructed',blocked)
     warning.style.translate=reticle.style.translate=marker.style.translate=dx.toFixed(2)+'px '+dy.toFixed(2)+'px'
     reticle.style.setProperty('--spread',spread.toFixed(1)+'px')
@@ -143,7 +145,7 @@ export function createHUD() {
       cues.noScope&&'NO SCOPE',cues.lastBullet&&'LAST BULLET'
     ].filter(Boolean).join(' · ')
     reward.classList.toggle('rt-special',!!special)
-    set('reason',special||(head?'KOPFTREFFER':reason))
+    fields.reason.textContent=special||(head?'KOPFTREFFER':reason)
     bull.getAnimations().forEach(a=>a.cancel())
     reward.getAnimations({subtree:true}).forEach(animation=>animation.cancel())
     formaMotion.reward(reduced,reward)
