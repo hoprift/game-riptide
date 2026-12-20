@@ -1,5 +1,5 @@
 import {applyEnvironment} from './environment.js'
-import {gradeGLSL} from '@kern/environment'
+import {gradeGLSL,resizePass} from '@kern/runtime'
 import * as T from 'three'
 import {graphicsProfile,shadowClock} from '@kern/runtime'
 import {discBatch} from './disc-batch.js'
@@ -144,8 +144,7 @@ export function createGraphics(renderer,hands){
       if(!frustum.intersectsSphere(sphere)){o.visible=false;hidden.push(o)}
     }
     if(quality.bloom){
-      renderer.getDrawingBufferSize(size)
-      target.setSize(size.x,size.y)
+      resizePass(renderer,target,size)
       renderer.setRenderTarget(target)
     }
     try{

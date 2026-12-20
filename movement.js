@@ -11,7 +11,7 @@ function traverse(p, boxes, knife, event, read) {
   const dt = Math.min(.15,p[34])
   const run = knife && p[42] && p[38]<0 && !p[40] && !p[41]
   // Slot 42 is derived from the equipped weapon, never a client-supplied speed.
-  if(p[42]) p[42] = run ? 2 : 1
+  if(p[42]) p[42] = run ? 2 : 3
   const count = run ? Math.max(1,Math.ceil(dt*120)) : 1
   const h = p[34] = dt/count
   for(let i=0;i<count;i++){

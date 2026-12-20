@@ -11,7 +11,7 @@
     "kern:check": "node tools/sync-kern.mjs && node tools/export-colliders.mjs --check",
     "kern:bench": "node --expose-gc tools/benchmark-kern.mjs",
     "test:docker": "docker build -t riptide-kern:phase57 backend && node tools/check-kern-docker.mjs",
-    "prebuild": "npm run --silent kern:check && npm run --silent forma:check && npm run --silent forma:validate -- --offline",
+    "prebuild": "node vendor/hoprift-sdk/verify.mjs 1.6.0 && npm run --silent kern:check && npm run --silent forma:check && npm run --silent forma:validate -- --offline",
     "build": "vite build",
     "forma:check": "node tools/forma/check.mjs",
     "forma:validate": "node tools/forma/validate.mjs",
@@ -29,8 +29,7 @@
     }
   },
   "dependencies": {
-    "@kern/environment": "file:vendor/kern-runtime-0.38.0.tgz",
-    "@kern/runtime": "file:vendor/kern-runtime-0.37.0-riptide.1.tgz",
+    "@kern/runtime": "file:vendor/kern-runtime-0.39.1.tgz",
     "@vercel/functions": "^4.0.4",
     "playwright": "^1.66.0",
     "three": "^0.187.0",

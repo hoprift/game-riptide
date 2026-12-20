@@ -19,7 +19,7 @@ import {createAudio,createDuelCues} from './audio.js'
 import {createHUD} from './hud.js'
 import {createScoreboard} from './scoreboard.js'
 
-import {frameBudget,framePacer,detailScale} from '@kern/runtime'
+import {gameLoop,inputFocus,graphicsController,frameStats,graphicsContext,performanceOverlay,detailScale} from '@kern/runtime'
 import {viewModels} from './view-models.js'
 import {createGraphics} from './graphics.js'
 import {createSettings,keyLabel} from './settings.js'
@@ -28,7 +28,7 @@ import './emote-wheel.css'
 import {createEquipment} from './equipment.js'
 import {createBurst,catalog,damageAt,createRecoil,createLoadout,scatter,spreadAngle,nearMiss} from './gameplay.js'
 
-const budget=frameBudget(),due=framePacer()
+const budget=graphicsController(1.6),due=budget.due
 const motion={},pose={},hudFrame={}
 let renderTime=0
 const targetRate=cfg=>Math.min(Number(cfg.targetFps),Number(cfg.cap)||Infinity)
@@ -37,6 +37,8 @@ let scale=1, ceiling=1, redraw=true
 const V=T.Vector3, damp=T.MathUtils.damp
 const renderer=new T.WebGLRenderer({antialias:true})
 const canvas=renderer.domElement
+const metrics=performanceOverlay(renderer,new URLSearchParams(location.search).has('kernStats'))
+const context=graphicsContext(canvas,()=>budget.reset(),()=>{renderer.resetState();resize()})
 document.body.append(canvas)
 renderer.autoClear=false
 renderer.shadowMap.enabled=true
@@ -46,7 +48,7 @@ const camera=new T.PerspectiveCamera(74,1,.025,300), view=new T.PerspectiveCamer
 const bayonetView=new T.PerspectiveCamera(40,1,.025,4)
 function resize(){
   redraw=true
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6)*scale)
+  renderer.setPixelRatio(budget.ratio(scale))
   renderer.setSize(innerWidth,innerHeight)
   for(const cam of [camera,view,bayonetView]){
     cam.aspect=innerWidth/innerHeight
@@ -126,7 +128,7 @@ const cameraFeel=createCameraFeel(),peek=createQuickPeek()
 let foot=0,steps=0
 const recoil=createRecoil()
 const sight=new V(0,0,-1)
-let fps=0,frames=0,sampleStart=performance.now()
+const stats=frameStats()
 let previousProfile
 function configure(config){
   sound.volumes(config)
@@ -426,15 +428,14 @@ function setPlaying(playing){
   if(!wasActive||!active){
     keys.clear()
     requested=false
-    sampleStart=performance.now()
-    frames=0
+    stats.reset()
   }
 }
 function pauseGame(){
   setPlaying(false)
   if(document.pointerLockElement===canvas)document.exitPointerLock()
 }
-addEventListener('blur',()=>{clearTimeout(buttonTimer);wheel.cancel();if(active)pauseGame()})
+inputFocus(window,()=>{clearTimeout(buttonTimer);wheel.cancel();if(active)pauseGame()})
 function input(code,down,e){
   if(code==='Escape'&&!down&&recaptureOnEscapeUp){
     recaptureOnEscapeUp=false
@@ -779,7 +780,7 @@ function animate(dt,drawFrame){
   const focal=innerHeight/(2*Math.tan(camera.fov*Math.PI/360))
   scoreboard.update(world===solo?null:party.state,kills)
   const radius=Math.tan(angle)*focal
-  hudFrame.loadout=loadout;hudFrame.kills=kills;hudFrame.fps=fps
+  hudFrame.loadout=loadout;hudFrame.kills=kills;hudFrame.fps=stats.fps
   hudFrame.scoped=scoped;hudFrame.blocked=blocked;hudFrame.discHits=discHits
   hudFrame.zone=p.z<-28?(p.x>6&&p.z<-33?'GALERIE':'MARKTHALLE'):'ALTSTADT'
   hudFrame.dx=sight.x*focal;hudFrame.dy=-sight.y*focal
@@ -795,20 +796,14 @@ function animate(dt,drawFrame){
     renderer.render(hands,catalog[index].melee?bayonetView:view)
   }
 }
-let last=performance.now()
-renderer.setAnimationLoop(now=>{
+renderer.setAnimationLoop(gameLoop((now,dt)=>{
+  if(!context.available)return
   const drawFrame=due(now,active?Number(settings.value.cap):0,redraw)
   if(active&&drawFrame){
     const value=ceiling*budget.sample(now,targetRate(settings.value))
     if(Math.abs(scale-value)>.001){scale=value;resize()}
-    frames++
-    if(now-sampleStart>=500){
-      fps=Math.round(frames*1000/(now-sampleStart))
-      sampleStart=now
-      frames=0
-    }
+    stats.sample(now)
   }
-  const dt=Math.min(.05,Math.max(0,(now-last)/1000))
   if(!started){
     if(!settings.isOpen||redraw)lobby.render(dt,danceTime(),emoteId)
     redraw=false
@@ -817,6 +812,6 @@ renderer.setAnimationLoop(now=>{
     animate(active||equipment.open||world!==solo?dt:0,drawFrame)
     redraw=false
   }
-  last=now
-})
+  if(drawFrame)metrics?.sample(now)
+},{maxDelta:.05,initial:performance.now()}).tick)
 

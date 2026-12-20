@@ -1,4 +1,4 @@
-import { openGame } from './vendor/hoprift-sdk/game.js'
+import { gameSession } from './vendor/hoprift-sdk/game.js'
 
-export const game=await openGame('riptide')
+export const game=await gameSession('riptide')()
 export const gameSettings=game.settings

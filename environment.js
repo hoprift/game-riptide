@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {environmentProfile,gradeGLSL,shadeLandscape,shadeFoliage} from '@kern/environment'
+import {environmentProfile,gradeGLSL,shadeLandscape,shadeFoliage} from '@kern/runtime'
 
 const rigs=new WeakMap()
 export function applyEnvironment(root,level,post){

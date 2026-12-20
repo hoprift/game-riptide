@@ -1,4 +1,4 @@
-import {playbackClock} from '@kern/runtime'
+import {playbackClock,snapshotWindow} from '@kern/runtime'
 import {catalog} from './gameplay.js'
 
 // WebSocket preserves order, but adjacent updates can arrive together. Sample
@@ -63,15 +63,13 @@ export function createMotionBuffer(){
   function sample(now){
     if(!frames.length)return null
     const at=clock.sample(now-offset)
-    while(frames.length>1&&frames[1].stamp<=at)frames.shift()
-    const [a,b]=frames
+    const {a,b,fraction:t}=snapshotWindow(frames,at)
     Object.assign(out,a)
     if(a.emoteTime!=null){
       out.emoteTime+=Math.max(0,at-a.stamp)/1000
       if(out.emoteTime>=8)out.emoteTime=undefined
     }
     if(b&&at>a.stamp){
-      const t=(at-a.stamp)/(b.stamp-a.stamp)
       if(a.index===b.index&&b.draw>=a.draw)out.draw=a.draw+(b.draw-a.draw)*t
       for(const key of channels){
         const x=a[key]??0

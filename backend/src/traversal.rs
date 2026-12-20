@@ -6,7 +6,7 @@ pub(super) fn traverse(p: &mut [f64; 64], boxes: &[f64], knife: bool) -> bool {
     let run = knife && p[42] != 0. && p[38] < 0. && p[40] == 0. && p[41] == 0.;
     // Derive the sprint tier from server weapon state.
     if p[42] != 0. {
-        p[42] = if run { 2. } else { 1. };
+        p[42] = if run { 2. } else { 3. };
     }
     let count = if run {
         (dt * 120.).ceil().max(1.) as usize

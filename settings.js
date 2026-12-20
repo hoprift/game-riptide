@@ -1,5 +1,5 @@
 import {gameSettings} from './hoprift-session.js'
-import {hotkeys,inputCode,keyLabel as labelFor} from './vendor/hoprift-sdk/game.js'
+import {settingsMenu,captureBinding,hotkeys,keyLabel as labelFor} from './vendor/hoprift-sdk/game.js'
 import {palettes,skinNames} from './variants.js'
 import './settings.css'
 
@@ -120,6 +120,7 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
   ]
   const icon=i=>`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[i]}"/></svg>`
   icons.push('M3 9h4l5-4v14l-5-4H3z M16 9a5 5 0 0 1 0 6 M19 6a9 9 0 0 1 0 12')
+  const menu=settingsMenu({preferences,sections:['graphics','controls','crosshair','looks','audio']})
   const tabs=['Grafik','Steuerung','Fadenkreuz','Looks','Audio']
   const volumes=Object.keys(ranges).filter(k=>k.startsWith('vol'))
   const styles=[
@@ -227,8 +228,7 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
   }).catch(()=>{})
   function select(index){
     tab=index
-    all('[data-tab]').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
-    all('section').forEach((el,i)=>el.hidden=i!==index)
+    menu.select(menu.ids[index],all('[data-tab]'),all('section'))
     find('.st-body').scrollTop=0
     status.textContent=''
     find('[data-reset]').title=tabs[tab]+' zurücksetzen'
@@ -267,7 +267,7 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
   panel.oncancel=e=>{e.preventDefault();close()}
   panel.oninput=e=>{
     const el=e.target
-    group(el.name)[el.name]=el.type==='checkbox'?el.checked:el.type==='range'?el.valueAsNumber:el.value
+    group(el.name)[el.name]=menu.read(el)
     commit()
   }
   let suppressClick=false
@@ -288,7 +288,7 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
     if(d.color){cfg.crosshair.color=d.color;commit()}
     if(d.slot!==undefined){cfg.variants[d.slot]=+d.variant;commit()}
     if(d.reset!==undefined){
-      const ok=preferences.reset(['graphics','controls','crosshair','looks','audio'][tab])
+      const ok=menu.reset()
       status.textContent=ok?tabs[tab]+' zurückgesetzt':'Nur für diese Sitzung'
       render()
       onChange(cfg)
@@ -297,16 +297,14 @@ export function createSettings(onChange=()=>{},onClose=()=>{}){
   function capture(e){
     if(e.type==='mousedown')suppressClick=!!binding
     if(!binding||!panel.open)return
-    e.preventDefault()
-    e.stopImmediatePropagation()
-    if(e.repeat)return
-    const code=inputCode(e)
-    if(code==='Escape'){binding=null;render();status.textContent='Abgebrochen';return}
-    if(!code||code==='Unidentified'||code.startsWith('Meta')){status.textContent='Andere Taste wählen';return}
-    const result=keys.bind(cfg.bindings,binding,code)
-    if(!result){status.textContent='Zum Halten eine Taste wählen';return}
-    binding=null
-    commit(result==='swapped'?'Belegung getauscht':'Gespeichert')
+    captureBinding(e,()=>{
+      binding=null;render();status.textContent='Abgebrochen'
+    },code=>{
+      const result=keys.bind(cfg.bindings,binding,code)
+      if(!result){status.textContent='Zum Halten eine Taste wählen';return}
+      binding=null
+      commit(result==='swapped'?'Belegung getauscht':'Gespeichert')
+    },()=>{status.textContent='Andere Taste wählen'})
   }
   for(const name of ['keydown','mousedown','wheel'])panel.addEventListener(name,capture,{capture:true,passive:false})
   return {
