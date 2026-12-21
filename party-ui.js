@@ -35,7 +35,7 @@ function resetDamage(){
   $('duel-hud').classList.remove('pt-low','pt-shield-hit')
 }
 
-export function createPartyUI({send,leave,equipment}){
+export function createPartyUI({voicePosition,send,leave,equipment}){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const lobby=$('lobby')
   document.body.insertAdjacentHTML('beforeend',`
@@ -358,6 +358,7 @@ export function createPartyUI({send,leave,equipment}){
     }else note.textContent=message
   }
   session.party.mount({
+      voicePosition,
       busy:()=>!!(state||pending),
       leave,
       socialReady(openSocial){

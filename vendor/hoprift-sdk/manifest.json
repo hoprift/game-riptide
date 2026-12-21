@@ -1,11 +1,13 @@
 {
-  "version": "1.9.0",
+  "version": "1.10.0",
   "hashes": {
-    "game.js": "5bb4eb3736b0898b553180cd256724d59aca8ac9c4a4ac67eb6e13df2c9315b7",
+    "game.js": "328f01d22ca221368e91379c7ab6a1c4f46e693bd22ac3bde3c72e02dbfdbd94",
     "connection.js": "9619bca1f53ea588212a5b0243ea351524058fbc2272aeecbd0a219512b2ae84",
     "connection.d.ts": "c3e8bd24b4d63ed780279ac45e0c6f9f01fdbd00247f26beb74b7ea6ef1e9bc2",
     "server.js": "913a94c5eec3ff5f57fcca5dd0718fd5e434fa29c1aa99797a2aea99bc7cdc8c",
     "storage.js": "9ac0fd30c96421d26a2aeb9831912d0d58716c597440790214f446c9c4aa7ad2",
+    "voice-keys.js": "30b0280907b45fa10c1d57edc077d0727c25d6db561ebf2a10323da6139ff32f",
+    "voice-keys.d.ts": "46f8f100a6d698337ec452129a17c037b414884ca738a71e01506b4186b1f8c0",
     "rooms.js": "76ccf9c06fdfcfa40ebca8087ae17800cc94921d3356b22414dea8061913ae66",
     "rooms.d.ts": "8d86a63569032a62f5f6cca0416106e0cb101d9d0fc73adeea8ab94fe819426b",
     "persistence.js": "023d201f6187391bebf17c3d470d50ac712c361d0df08b5ed9de6c904d0cd0cf",
@@ -13,7 +15,7 @@
     "audio.js": "a1df1f71f9e58d267b1a59ad9a5497d8b68c1906dfb0fcd90ad8d96a6b8d5700",
     "audio.d.ts": "29b123641f34fb53f9631ed28e9b2cccc4dc738c63ce70dffb1658bd39bb24a3",
     "hosts.js": "e93ddbd11bc0143125e5cf7ae7a47f7d076cc486f508fb64b588d10136bc6892",
-    "game.d.ts": "d06c4542ba099e184d063745f140189e71cafd4833c8f5cf354517aab1a2b57c",
+    "game.d.ts": "9977ea9e309bb162fd1749c8f8a36219780cb9ffa20851540a33bb94161c4e29",
     "bindings.js": "8ce6fc2a1404123599d92d02fe13579da65dd6f3128787d12003fef4a6d2769d",
     "bindings.d.ts": "1958f331929afc01fe120fecfc938db330581f20687738c64a253d230aa5c690",
     "controls.js": "20956c1dbc1b12009d20edd53ef09631e6bfa68c931de022e2b68eb6be5f34bb",
@@ -25,13 +27,13 @@
     "interface.js": "f9010c63e73c4bc6febb048ac65b1abdd156c33ed9aa3ee556fb19132b0972ca",
     "interface.d.ts": "eca50f76f533e82bf0543765a6952cf4920d2d8a50a0d8a643ba61bf15b17cb6",
     "hoprift.ts": "18967c4a49c73dad818294fd257dc83be68a356d04b3c44b29017617e987fd14",
-    "settings.js": "5a0f982811b9c9bd80cda643846488ab2bcfa4ee5e97171f4fee967b842edb4d",
+    "settings.js": "704c51f691a652a90a0a834c2364bcd2f673d07365ef4afe01f500d71c2521a7",
     "settings.d.ts": "41c837b69e6ec445e72198e9b0ba5638b0de37b5e95487697a7ba1da90b80050",
     "creator.js": "546fc522c8da49e2767d4723f1d7cd4c23d4aba56c104509e5f7abd5f0efbdb9",
     "creator.d.ts": "56a8e1551c95da40b705183100179031b75c5f598898029433b1088e3bb61e13",
-    "runtime.js": "faa06a7f933a9917a84f75fdde247d556b9828a010b2fd799bb633597ae8929a",
+    "runtime.js": "fc655c68db677e2ec4b42291271ce62cc5994fe843010e10fb44fcc538709a2d",
     "runtime.d.ts": "8378d4d4eaec1cc0c61f3fa106d62dc40ab526871b4e5237ba74cc319f53e90a",
-    "VERSION": "c021e0d8343bf5e3b529ec992c3515926eb27b8dd829fe660b2e35c4f43d229e",
+    "VERSION": "6afc55a139b185d687bfb45dc5d6008f2ffab3e24e9f3c5e2ccc3a3c2294dbd9",
     "verify.mjs": "631f777c4df98591e897a30257c41b2cee17cce5a9f114a7b270e89455fdf791"
   }
 }

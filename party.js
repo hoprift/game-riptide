@@ -14,7 +14,7 @@ function endpoint(){
   return partyEndpoint()
 }
 
-export function createParty({stock,prepare,round,syncPlayers,exit,pose,hit,phase,emote,equipment}){
+export function createParty({voicePosition,stock,prepare,round,syncPlayers,exit,pose,hit,phase,emote,equipment}){
   const link=networkLink()
   let cosmetics=false
   const transport=partyConnection({windowMs:18000,delay:retryDelay})
@@ -150,7 +150,7 @@ export function createParty({stock,prepare,round,syncPlayers,exit,pose,hit,phase
     return true
   }
   publish.due=()=>refill!==undefined||shots.length>0||prediction.due
-  const ui=createPartyUI({send,leave,equipment})
+  const ui=createPartyUI({voicePosition,send,leave,equipment})
   return {
     networkStats:link.stats,leave,smooth:prediction.smooth,
     get state(){return state},
