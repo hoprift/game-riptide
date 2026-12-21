@@ -237,7 +237,6 @@ const thirdPerson=()=>world===solo?third:party.state?.third===true
 const arenas={}
 prepareGraphics()
 const party=createParty({
-  voicePosition:()=>world!==solo&&party.live?player.position:undefined,
   stock:data=>loadout.syncStock(data),
   equipment,
   emote:lobby.guestDance,
