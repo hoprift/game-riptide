@@ -29,7 +29,7 @@
     }
   },
   "dependencies": {
-    "@kern/runtime": "file:vendor/kern-runtime-0.42.0.tgz",
+    "@kern/runtime": "file:vendor/kern-runtime-0.50.0.tgz",
     "@vercel/functions": "^4.0.4",
     "playwright": "^1.66.0",
     "three": "^0.187.0",

@@ -1,10 +1,10 @@
 {
   "format": "forma.media-pack/1",
-  "key": "riptide@5",
-  "source": "Riptide tactical and empty reload sounds with visual kill notifications",
+  "key": "riptide@6",
+  "source": "Riptide · Kern 0.50.0 Zwei-Knochen-IK für Arme und Beine",
   "files": {
     "audio.js": "3bb24ea8e5744201ff297595cc67d5be2c534017a51f6da4ee334c1896039929",
-    "avatar-motion.js": "53b42d55d9ac956ca52b095cf4d6339440eb2bb5894b9e50d880e63ec6183608",
+    "avatar-motion.js": "80cccda0a2f2c444ded4f8f110d3aa44a17251b84d29ffe9cb5e808af922b575",
     "bayonet-animation.js": "a9ea32c60499e87da53ac96cde2b5c9da74eb97f3fb1c2dd260334dc2c963a5d",
     "bayonet.js": "ced2d47bcdf55da1dfb4461f2c9f1653f197ddb40ca4fb03f22896ce28f7a7af",
     "camera-motion.js": "8e1a6ed4b9405deb00ba0fd8a897bce1979bfc5bbe412d035cedaa7778fea454",

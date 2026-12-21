@@ -1,3 +1,4 @@
+import { solveTwoBone } from '@kern/runtime'
 import * as T from 'three'
 import { dancePose } from './emote.js'
 
@@ -57,19 +58,19 @@ export function bindAvatar(root) {
     s, arm:bone('arm'+s), lower:bone('lower'+s), palm:bone('palm'+s),
     thigh:bone('thigh'+s), shin:bone('shin'+s), shoe:bone('shoe'+s)
   }))
-  const direction=new V(), bend=new V(), tucked=new V()
+  const direction=new V(), tucked=new V()
   // Solve the joint in the plane specified by the elbow/knee hint.
   function solve(a,b,end,length,x,y,z){
-    direction.subVectors(end,a.position)
-    const span=direction.length()
-    direction.normalize()
-    bend.set(x,y,z)
-    bend.addScaledVector(direction,-bend.dot(direction)).normalize()
-    const offset=Math.sqrt(Math.max(.0009,length*length-span*span*.25))
-    b.position.lerpVectors(a.position,end,.5).addScaledVector(bend,offset)
+    // Preserve the authored stretch and minimum bend at full extension.
+    const span=end.distanceTo(a.position)
+    const reach=Math.max(length,Math.sqrt(span*span*.25+.0009))
+    const root=a.position.toArray()
+    const pole=[root[0]+x,root[1]+y,root[2]+z]
+    const joint=solveTwoBone(root,reach,reach,end.toArray(),pole)
+    b.position.fromArray(joint.mid)
     a.quaternion.setFromUnitVectors(down,direction.subVectors(b.position,a.position).normalize())
     b.quaternion.setFromUnitVectors(down,direction.subVectors(end,b.position).normalize())
-    a.scale.y=b.scale.y=Math.sqrt(span*span*.25+offset*offset)/length
+    a.scale.y=b.scale.y=reach/length
   }
   let phase=0, clock=0, skid=0, low=0, air=0, run=0, jog=0, sprint=0
   let lateral=0,longitudinal=0,quiet=0,compression=0
