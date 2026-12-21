@@ -57,3 +57,8 @@
   .lb-cards button{min-height:clamp(142px,28vh,214px);padding:14px}
 }
 
+
+@media(min-width:761px){
+  #lb-modes:has(#public-mode:not([hidden])){width:min(980px,94vw)}
+  .lb-cards:has(#public-mode:not([hidden])){grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))}
+}

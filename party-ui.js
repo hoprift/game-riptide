@@ -90,6 +90,7 @@ export function createPartyUI({send,leave,equipment}){
             <div class="pt-heading"><span class="ui-label" id="party-count"></span><span id="party-mode"></span></div>
             <div id="party-players"></div>
             <div id="party-note" role="status"></div>
+            <button id="party-queue" class="ui-button ui-secondary" hidden>Spiel suchen</button>
           </section>
         </div>
         <section class="ui-panel" id="party-settings" aria-label="Match-Einstellungen" hidden>
@@ -133,6 +134,8 @@ export function createPartyUI({send,leave,equipment}){
       </div>
     </section>`)
   const dialog=$('party-entry')
+  const queue=$('party-queue')
+  queue.onclick=()=>send({type:state.queued?'cancelQueue':'queue'})
   const ready=$('party-ready'),start=$('party-start')
   const room=$('party-room'),hud=$('duel-hud'),note=$('party-note'),status=$('party-status')
   const recap=createRecap(hud)
@@ -244,7 +247,16 @@ export function createPartyUI({send,leave,equipment}){
     ready.classList.toggle('ui-secondary',me.ready)
     ready.classList.toggle('ui-primary',!me.ready)
     start.hidden=!host
-    start.disabled=!canStart
+    queue.hidden=!state.queued&&(!host||count>=capacity||teams&&count>2)
+    queue.disabled=!state.queued&&(!connected||(session.party.match?.size??0)>count)
+    queue.textContent=state.queued?'Suche abbrechen':'Spiel suchen · '+state.mode.toUpperCase()
+    ready.disabled=!!state.queued
+    start.disabled=!canStart||state.queued
+    $('party-settings').inert=$('party-team').inert=!!state.queued
+    if(state.queued){
+      note.textContent='Suche läuft … Das Match startet automatisch.'
+      showSettings(false)
+    }
   }
   function tick(element,value,animate){
     if(element.textContent===String(value))return
@@ -356,6 +368,16 @@ export function createPartyUI({send,leave,equipment}){
       if(!dialog.open)dialog.showModal()
       status.textContent=message
     }else note.textContent=message
+  }
+  if(session.supports('multiplayer')){
+    $('public-mode').hidden=false
+    lobby.addEventListener('public-lobby',()=>{
+      if(state||pending)return
+      pending=true
+      status.textContent='Verbindung wird hergestellt …'
+      dialog.showModal()
+      send({type:'create',name:session.player?.name||'Spieler '+Math.floor(1000+Math.random()*9000)})
+    })
   }
   session.party.mount({
       busy:()=>!!(state||pending),

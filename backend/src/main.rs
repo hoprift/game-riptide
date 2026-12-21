@@ -113,6 +113,7 @@ impl Mode {
     }
 }
 struct Room {
+    queued: Option<Instant>,
     mode: Mode,
     third: bool,
     loadout: [usize; 2],
@@ -131,6 +132,7 @@ struct Room {
 impl Default for Room {
     fn default() -> Self {
         Self {
+            queued: None,
             mode: Mode::Duel,
             choice: "frostwerk",
             team_map: "sirocco",
@@ -169,7 +171,7 @@ impl Room {
             .map(|p| json!({"preference":p.preference,"team":p.team,"start":p.start,"kills":p.kills,"deaths":p.deaths,"dealt":p.dealt,"received":200-p.hp-p.shield,"killer":p.killer,"id":p.id,"name":p.name,"ping":p.ping,"connected":p.expires.is_none(),"ready":p.ready,"rematch":p.rematch,"hp":p.hp,"shield":p.shield,"score":p.score}))
             .collect();
         for p in &self.players {
-            p.send(&json!({"type":"state","mode":self.mode.name(),"token":p.token,"third":self.third,"loadout":self.loadout,"free":self.free,"choice":if self.mode==Mode::Teams {self.map}else{self.choice},"map":self.map,"you":p.id,"host":host.id,"code":code,"players":players,"phase":self.phase,"round":self.round,"goal":self.goal,"winner":self.winner,"remaining":self.seconds*1000}));
+            p.send(&json!({"type":"state","queued":self.queued.is_some(),"mode":self.mode.name(),"token":p.token,"third":self.third,"loadout":self.loadout,"free":self.free,"choice":if self.mode==Mode::Teams {self.map}else{self.choice},"map":self.map,"you":p.id,"host":host.id,"code":code,"players":players,"phase":self.phase,"round":self.round,"goal":self.goal,"winner":self.winner,"remaining":self.seconds*1000}));
         }
     }
     fn phase(&mut self, phase: &'static str, seconds: u64, now: Instant) {
@@ -178,6 +180,7 @@ impl Room {
         self.deadline = (seconds > 0).then(|| now + Duration::from_secs(seconds));
     }
     fn lobby(&mut self) {
+        self.queued = None;
         self.phase("lobby", 0, Instant::now());
         self.round = 0;
         self.winner = None;
@@ -421,7 +424,20 @@ impl Room {
             if self.phase != "lobby" {
                 return Err("Das Match läuft bereits.");
             }
+            if self.queued.is_some() && kind != "cancelQueue" {
+                return Err("Bitte zuerst die Suche abbrechen.");
+            }
             match kind {
+                "cancelQueue" => self.queued = None,
+                "queue" => {
+                    if i != 0 || self.players.len() >= self.mode.capacity()
+                        || (self.mode == Mode::Teams && self.players.len() > 2)
+                        || self.players.iter().any(|p| p.expires.is_some())
+                    {
+                        return Err("Suche mit dieser Gruppe nicht möglich.");
+                    }
+                    self.queued = Some(now);
+                }
                 "team" if self.mode == Mode::Teams => {
                     let team = match v.get("team") {
                         Some(Value::Null) => None,
@@ -663,7 +679,7 @@ fn request_in(
                 v["code"].as_str().unwrap_or("").trim().to_owned()
             };
             let room = rooms.get_mut(&code).ok_or("Party nicht gefunden.")?;
-            if room.phase != "lobby" || room.players.len() >= room.mode.capacity() {
+            if room.queued.is_some() || room.phase != "lobby" || room.players.len() >= room.mode.capacity() {
                 return Err("Die Party ist voll.");
             }
             room.players.push(Player {
@@ -739,6 +755,7 @@ fn disconnect(rooms: &mut Rooms, code: &str, id: &str, tx: &Tx, now: Instant) {
             .iter_mut()
             .find(|p| p.id == id && p.tx.same_channel(tx))
     {
+        room.queued = None;
         p.expires = Some(now + RESUME);
         p.ready = false;
         p.rematch = false;
@@ -792,7 +809,10 @@ async fn session(mut socket: WebSocket, rooms: Shared, account: Option<String>) 
         Message::Text(s)=>{
         let Ok(v)=serde_json::from_str::<Value>(&s) else{continue};
         let Some(v)=wire::expand(v) else{continue};
-        let (shard,mut locked)=if party.is_none()&&v["type"]=="create"{
+        let search=v["type"]=="queue";
+        let (shard,mut locked)=if let Some(code)=party.as_mut(){
+            rooms.locate(code,&id)
+        }else if v["type"]=="create"{
             rooms.available()
         }else{
             let code=party.as_deref().or_else(||v["code"].as_str()).unwrap_or("");
@@ -822,6 +842,8 @@ async fn session(mut socket: WebSocket, rooms: Shared, account: Option<String>) 
             && let Some(p)=party.as_ref().and_then(|code|locked.get_mut(code)).and_then(|r|r.players.iter_mut().find(|p|p.id==id)){
             p.account=account.clone();
         }
+        drop(locked);
+        if search && result.is_ok(){rooms.match_queue(Instant::now());}
         if let Err(message)=result{
         let _=tx.try_send(json!({"type":"error","message":message}).to_string());
         }
@@ -835,8 +857,9 @@ async fn session(mut socket: WebSocket, rooms: Shared, account: Option<String>) 
             break;
         }
     }
-    if let Some(code) = party {
-        disconnect(&mut rooms.lookup(&code).1, &code, &id, &tx, Instant::now())
+    if let Some(mut code) = party {
+        let mut locked = rooms.locate(&mut code, &id).1;
+        disconnect(&mut locked, &code, &id, &tx, Instant::now())
     }
 }
 async fn upgrade(

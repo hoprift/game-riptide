@@ -125,3 +125,7 @@ Riptide is designed for private matches. The browser predicts movement and the s
 The client and server share [balance.json](balance.json). Keep entries in model ID order so saved selections stay valid. After changes, restart the Rust server and rebuild the production client.
 
 For visual reviews, use the [map view](http://127.0.0.1:4180/?map) or [movement comparison](http://127.0.0.1:4180/?polish) in the studio. Run `node capture.mjs` with the dev server, Playwright Chromium and FFmpeg available to record clips in `progress/`. Copy selected recordings to `public/live/` to show them in the studio.
+
+## Öffentliche Spielsuche
+
+Über die Modusauswahl „Spiel suchen“ öffnen, dann 1v1, 2v2 oder FFA einstellen und die Suche starten. In einer bestehenden Party übernimmt das der Host. Bis zur Zuteilung kann jedes Mitglied abbrechen. Die älteste passende Lobby bestimmt die Einstellungen. 1v1 startet mit zwei Spielern, FFA mit zwei bis vier, 2v2 mit vier. Zweiergruppen bleiben beim 2v2 im selben Team. Volle Gruppen können privat starten.

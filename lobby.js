@@ -31,6 +31,10 @@ function controls(onPlay,onSettings){
           <small>Cala Sol　/　Solo</small><strong>Shooting Range</strong>
           <span>Trainiere allein in der Markthalle.</span>
         </button>
+        <button id="public-mode" hidden data-mode="public" aria-pressed="false">
+          <small>Multiplayer　/　Öffentlich</small><strong>Spiel suchen</strong>
+          <span>Wähle 1v1, 2v2 oder FFA und finde Mitspieler.</span>
+        </button>
         <button id="duel-mode" hidden data-mode="duel" aria-pressed="false">
           <small>Multiplayer　/　Party</small><strong>1v1 · 2v2 · FFA</strong>
           <span>Wählt eure Karte und spielt 1v1, 2v2 oder FFA.</span>
@@ -58,7 +62,7 @@ function controls(onPlay,onSettings){
     choice.close()
     mode.focus()
   }
-  el.querySelector('#play').onclick=()=>duel?el.dispatchEvent(new Event('open-social')):onPlay()
+  el.querySelector('#play').onclick=()=>mode.dataset.mode==='public'?el.dispatchEvent(new Event('public-lobby')):duel?el.dispatchEvent(new Event('open-social')):onPlay()
   el.querySelector('#options').onclick=onSettings
   return el
 }
