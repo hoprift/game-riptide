@@ -117,7 +117,7 @@ test('New firearms have distinct local and positional shots',t=>{
   for(const name of ['shot','remoteShot']){
     const signatures=new Set()
     for(const weapon of [6,7,8,9]){
-      const {starts,signature,pans}=play(name,name==='remoteShot'?{weapon,distance:10,pan:-.6}:weapon,1.5)
+      const {signature,pans}=play(name,name==='remoteShot'?{weapon,distance:10,pan:-.6}:weapon,1.5)
       if(name==='remoteShot')assert.ok(pans.every(p=>p<0))
       signatures.add(signature)
     }

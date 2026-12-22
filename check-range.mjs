@@ -32,7 +32,7 @@ try{
   await shot('68-Halle',-3.2,-35)
   await shot('69-Galerie',11,-36)
   const result=await page.evaluate(()=>{
-    const {targets,discs,boxes,player}=window.checkRange
+    const {targets,discs,boxes}=window.checkRange
     const blocked=(x,z)=>boxes.some(b=>b.min.y<1.8&&b.max.y>.36&&x>b.min.x-.34&&x<b.max.x+.34&&z>b.min.z-.34&&z<b.max.z+.34)
     // Flood-fill the actual movement boxes at half-metre intervals.
     const queue=[[0,18]],seen=new Set(['0,18'])

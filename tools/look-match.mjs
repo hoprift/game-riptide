@@ -59,7 +59,7 @@ try{
   await a.keyboard.down('w')
   await a.waitForTimeout(420)
   await a.keyboard.up('w')
-  await a.screenshot({path:'progress/riptide-look/match/'+map+'.jpg',quality:94})
+  await a.screenshot({path:'progress/riptide-'+(process.argv[2]||'look')+'/match/'+map+'.jpg',quality:94})
   console.log(map,'live',await a.innerText('#duel-hp'))
   await Promise.all([a,...others].map(p=>p.close()))
  }

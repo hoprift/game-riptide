@@ -18,7 +18,7 @@ export function createParty({stock,prepare,round,syncPlayers,exit,pose,hit,phase
   const link=networkLink()
   let cosmetics=false
   const transport=partyConnection({windowMs:18000,delay:retryDelay})
-  let socket,state,attempt=0,latency=0
+  let socket,state,attempt=0
   const prediction=createPrediction(),shots=[]
   let refill,stockAfter=0
   function clearMotion(){
@@ -32,7 +32,6 @@ export function createParty({stock,prepare,round,syncPlayers,exit,pose,hit,phase
   function reset(error){
     attempt++
     clearMotion()
-    latency=0
     const wasPlaying=playing()
     transport.close()
     socket=state=null
@@ -70,7 +69,6 @@ export function createParty({stock,prepare,round,syncPlayers,exit,pose,hit,phase
       case 'pong':{
         cosmetics=message.cosmetics===true
         const ms=Math.round(link.pong(performance.now()-message.at,message.controls,message.packedInputs))
-        latency=ms
         ui.ping(ms)
         const me=state?.players.find(p=>p.id===state.you)
         if(me){me.ping=ms;transmit({type:'latency',ms})}
