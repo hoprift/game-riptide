@@ -253,7 +253,11 @@ impl Authority {
                 self.seq = seq;
                 return None;
             }
-            if !traversal::traverse(&mut p, &self.movement_boxes, BALANCE[index]["melee"] == true) {
+            if !traversal::traverse(
+                &mut p,
+                &self.movement_boxes,
+                BALANCE[index]["melee"] == true,
+            ) {
                 return None;
             }
         }
@@ -333,7 +337,10 @@ impl Authority {
             data.insert(k.into(), json!(val));
         }
         let capacity = BALANCE[index]["max"].as_u64().unwrap();
-        data.insert("reloadEmpty".into(), json!(capacity > 0 && self.used[index] == capacity));
+        data.insert(
+            "reloadEmpty".into(),
+            json!(capacity > 0 && self.used[index] == capacity),
+        );
         if matches!(index, 8 | 12) {
             // Cosmetic only. The pose arrives before the corresponding shot.
             let next_right = self.used[index].is_multiple_of(2);

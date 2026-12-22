@@ -33,7 +33,8 @@ pub fn expand(packet: Value) -> Option<Value> {
     };
     // Keep the original tuple for default cosmetics and older clients.
     let cosmetics = values.len() == FIELDS.len() + 3;
-    if (!cosmetics && values.len() != FIELDS.len() + 1) || (values[0] != "p1" && values[0] != "p2") {
+    if (!cosmetics && values.len() != FIELDS.len() + 1) || (values[0] != "p1" && values[0] != "p2")
+    {
         return None;
     }
     let packed = values[0] == "p2";
@@ -164,8 +165,8 @@ fn compact_cosmetics_preserve_controls_and_validate_ranges() {
     for version in ["p1", "p2"] {
         let mut packet = vec![Value::Null; 26];
         packet[0] = json!(version);
-        for n in 5..=9 {
-            packet[n] = json!(0);
+        for value in &mut packet[5..=9] {
+            *value = json!(0);
         }
         packet[10] = json!([]);
         packet[21] = json!(0.2);

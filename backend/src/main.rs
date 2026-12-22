@@ -274,7 +274,9 @@ impl Room {
             return Ok(());
         }
         if kind == "emote" {
-            if self.phase == "lobby" && self.players.len() == 2 && v["on"].is_boolean()
+            if self.phase == "lobby"
+                && self.players.len() == 2
+                && v["on"].is_boolean()
                 && valid_emote(v)
             {
                 self.players[1 - i].send(&json!({"type":"emote","on":v["on"],"emoteId":v["emoteId"].as_u64().unwrap_or(0)}));
@@ -430,7 +432,8 @@ impl Room {
             match kind {
                 "cancelQueue" => self.queued = None,
                 "queue" => {
-                    if i != 0 || self.players.len() >= self.mode.capacity()
+                    if i != 0
+                        || self.players.len() >= self.mode.capacity()
                         || (self.mode == Mode::Teams && self.players.len() > 2)
                         || self.players.iter().any(|p| p.expires.is_some())
                     {
@@ -572,7 +575,8 @@ impl Room {
     }
 }
 fn valid_emote(v: &Value) -> bool {
-    v.get("emoteId").is_none_or(|id| id.as_u64().is_some_and(|id| id <= 4))
+    v.get("emoteId")
+        .is_none_or(|id| id.as_u64().is_some_and(|id| id <= 4))
 }
 
 fn valid_pose(v: &Value, min_z: f64) -> bool {
@@ -586,7 +590,8 @@ fn valid_pose(v: &Value, min_z: f64) -> bool {
             .iter()
             .all(|k| v.get(*k).is_none_or(Value::is_boolean))
         && valid_emote(v)
-        && v.get("variant").is_none_or(|id| id.as_u64().is_some_and(|id| id <= 2))
+        && v.get("variant")
+            .is_none_or(|id| id.as_u64().is_some_and(|id| id <= 2))
         && v.get("emoteTime")
             .is_none_or(|v| v.is_null() || v.as_f64().is_some_and(|n| (0.0..=8.).contains(&n)))
         && v.get("miss").is_none_or(|a| {
@@ -679,7 +684,10 @@ fn request_in(
                 v["code"].as_str().unwrap_or("").trim().to_owned()
             };
             let room = rooms.get_mut(&code).ok_or("Party nicht gefunden.")?;
-            if room.queued.is_some() || room.phase != "lobby" || room.players.len() >= room.mode.capacity() {
+            if room.queued.is_some()
+                || room.phase != "lobby"
+                || room.players.len() >= room.mode.capacity()
+            {
                 return Err("Die Party ist voll.");
             }
             room.players.push(Player {

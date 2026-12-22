@@ -619,7 +619,7 @@ fn team_maps_are_exclusive_and_restore_previous_selection() {
     assert!(!r.players[0].ready);
     assert!(r.handle(&code, "a", &map("momiji"), now).is_err());
     assert!(r.handle(&code, "a", &map("random"), now).is_err());
-    let pose = json!({"x":2,"z":-58,"y":0,"yaw":3.14,"pitch":0});
+    let pose = json!({"x":2,"z":-58,"y":0,"yaw":std::f64::consts::PI,"pitch":0});
     assert!(valid_pose(&pose, Authority::min_z(r.map)));
     r.handle(&code, "a", &mode("ffa"), now).unwrap();
     assert_eq!(r.map, "momiji");
@@ -652,7 +652,12 @@ fn lobby_emotes_relay_valid_ids_and_support_legacy_dance() {
     let (mut rooms, code, mut rx) = pair();
     let room = rooms.get_mut(&code).unwrap();
     while rx.try_recv().is_ok() {}
-    for (on, id) in [(true, Some(4)), (false, None), (true, None), (true, Some(5))] {
+    for (on, id) in [
+        (true, Some(4)),
+        (false, None),
+        (true, None),
+        (true, Some(5)),
+    ] {
         let mut message = json!({"type":"emote","on":on});
         if let Some(value) = id {
             message["emoteId"] = json!(value);
